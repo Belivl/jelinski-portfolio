@@ -1,18 +1,18 @@
 import { motion } from "motion/react";
-import { Power, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Power } from "lucide-react";
 import { RetroDisplay } from "./RetroDisplay";
-import { MechanicalButton } from "./MechanicalButton";
-import { AnalogDial } from "./AnalogDial";
 import { MechanicalSocialBar } from "./MechanicalSocialBar";
-import { GlowContent } from "./GlowContent";
-
+import KeyCapButton from "../ui/KeyCapButton";
+import { MechanicalDialCounter } from "./MechanicalDialCounter";
 interface ScannerControlsProps {
-  currentIndex: number;
-  totalPhotos: number;
+  currentIndex?: number;
+  totalPhotos?: number;
   onPrev: () => void;
   onNext: () => void;
-  onIndexChange: (index: number) => void;
+  onIndexChange?: (index: number) => void;
   onClose: () => void;
+  isLoupeActive?: boolean;
+  onToggleLoupe?: () => void;
   currentPhoto: {
     id?: string;
     title?: string;
@@ -28,45 +28,31 @@ export function ScannerControls({
   totalPhotos,
   onPrev,
   onNext,
-  onIndexChange,
   onClose,
   currentPhoto,
   onCommentClick,
 }: ScannerControlsProps) {
   return (
-    <div className="fixed bottom-0 inset-x-0 z-50 flex items-center justify-center  pointer-events-none">
+    <div className="bottom-0 z-50 fixed inset-x-0 flex justify-center px-2 md:px-4 pb-2 md:pb-4 pointer-events-none w-fit mx-auto">
       {/* Main Control Panel - Floating/Docked */}
       <motion.div
-        initial={{ y: 100, opacity: 0 }}
+        initial={{ y: 140, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 100, opacity: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30, delay: 1 }}
-        className="pointer-events-auto bg-[#1a1a1a] border-t-2 border-l border-white/5 shadow-[0_-10px_50px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.05)] rounded-t-xl md:rounded-xl px-2 md:px-4 flex flex-col md:flex-row items-center gap-4 md:gap-8 max-w-6xl w-full plastic-texture overflow-hidden"
+        exit={{
+          y: 140,
+          opacity: 0,
+          transition: { duration: 0.25, ease: [0.4, 0, 1, 1], delay: 0 },
+        }}
+        transition={{
+          duration: 0.45,
+          ease: [0.16, 1, 0.3, 1],
+          delay: 0.55,
+        }}
+        className="flex md:flex-row flex-col items-center gap-4 md:gap-8 bg-[#1a1a1a] shadow-[0_-10px_50px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.05)] px-2 md:px-4 border-white/5 border-t-2 border-l md:rounded-xl rounded-t-xl w-full max-w-6xl overflow-hidden pointer-events-auto plastic-texture"
       >
         {/* Left Section: Power & Nav */}
-        <div className="flex items-center gap-6">
-          <div className="hidden md:block scale-75 origin-center">
-            <div className="w-[140px] h-[140px] grid place-items-center  bg-black rounded-full">
-              <AnalogDial
-                currentIndex={currentIndex}
-                totalPhotos={totalPhotos}
-                onIndexChange={onIndexChange}
-              />
-            </div>
-          </div>
-
-          {/* Reusing SocialBar logic but wrapping in buttons if needed, or just placing it.
-               The user asked for mechanical buttons. Let's wrap social interactions.
-           */}
+        <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            {/* We can use the existing SocialBar or rebuild manual triggers. 
-                 For now, let's keep it simple and authentic to the request.
-                 I'll add a comment trigger manually since SocialBar handles its own state mostly.
-                 But Social Bar is complex (likes, views). Let's just drop SocialBar here but styled?
-                 Actually, fitting SocialBar into this "Scanner" theme is tricky.
-                 Let's maintain the "Scanner" vibe but allow SocialBar to exist or reconstruct it.
-                 For now, let's just add the Comment toggle ensuring functionality.
-             */}
             {currentPhoto.id && !currentPhoto.id.startsWith("gallery-") && (
               <MechanicalSocialBar
                 photoId={currentPhoto.id}
@@ -75,52 +61,91 @@ export function ScannerControls({
             )}
           </div>
         </div>
+        {/* Mechanical Dial Counter (Left of RetroDisplay) */}
+        <MechanicalDialCounter
+          currentIndex={currentIndex}
+          totalPhotos={totalPhotos}
+        />
         {/* Center Section: Display */}
-        <div className="flex-1 w-full md:w-auto">
+        <div className=" py-3 w-full md:w-fit ">
           <RetroDisplay
             title={currentPhoto.title}
             place={currentPhoto.place}
             date={currentPhoto.date}
             camera={currentPhoto.camera}
-            className="w-full"
+            currentIndex={currentIndex}
+            totalPhotos={totalPhotos}
+            className="w-fit"
           />
         </div>
 
-        {/* Right Section: Analog Control & Social */}
-        <div className="flex items-center gap-12">
-          <div className="flex gap-4">
-            <div className="grid place-items-center p-[2px] bg-black rounded-sm">
-              <MechanicalButton
+        {/* Right Section: Analog Control & Actions */}
+        <div className="flex items-center gap-4 md:gap-6 py-2">
+          <div className="flex items-center gap-2.5">
+            {/* {onToggleLoupe && (
+              <KeyCapButton
+                onClick={onToggleLoupe}
+                withSocket={true}
+                active={isLoupeActive}
+                size="xl"
+                className="w-full sm:w-auto"
+                innerClassName="px-3 py-3 text-base font-semibold"
+                aria-label="Toggle fluid glass zoom loupe (Z)"
+              >
+                <ZoomIn className="w-4 h-4 text-white group-hover:text-neutral-400 shrink-0 transition-all duration-300" />
+              </KeyCapButton>
+            )} */}
+
+            <div className="inline-flex gap-3 items-center justify-center p-1.5 rounded-xl select-none transition-all duration-300 bg-[#0a0a0c] border border-black/90 border-b-gray-600 shadow-[inset_0_3px_7px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(255,255,255,0.08)]">
+              <KeyCapButton
                 onClick={onPrev}
-                className="w-14 h-14 -translate-y-[2px]"
+                aria-label="Previous photo"
+                withSocket={false}
+                size="xl"
+                className="w-full sm:w-auto"
+                innerClassName="px-6 py-3 text-base font-semibold"
               >
-                <GlowContent blurAmount="blur-sm" glowOpacity="opacity-40">
-                  <ArrowLeft className="w-6 h-6" />
-                </GlowContent>
-              </MechanicalButton>
-            </div>
-            <div className="grid place-items-center p-[2px] bg-black rounded-sm">
-              <MechanicalButton
+                <ArrowLeft className="w-4 h-4 stroke-[2.5] text-white group-hover:text-neutral-400 shrink-0 transition-all duration-300" />
+              </KeyCapButton>
+              <KeyCapButton
                 onClick={onNext}
-                className="w-14 h-14 -translate-y-[2px]"
+                aria-label="Next photo"
+                withSocket={false}
+                size="xl"
+                className="w-full sm:w-auto"
+                innerClassName="px-6 py-3 text-base font-semibold"
               >
-                <GlowContent blurAmount="blur-sm" glowOpacity="opacity-40">
-                  <ArrowRight className="w-6 h-6" />
-                </GlowContent>
-              </MechanicalButton>
+                <ArrowRight className="w-4 h-4 stroke-[2.5] text-white group-hover:text-neutral-400 shrink-0 transition-all duration-300" />
+              </KeyCapButton>
             </div>
+
+            {/* Loupe Toggle Key */}
+            {/* {onToggleLoupe && (
+              <KeyButton
+                onClick={onToggleLoupe}
+                subLegend="ZOOM"
+                active={isLoupeActive}
+                hasLed={true}
+                ledColor="amber"
+                colorScheme={isLoupeActive ? "orange" : "dark"}
+                aria-label="Toggle fluid glass zoom loupe (Z)"
+              >
+                <Search className="w-4 h-4 stroke-[2.5]" />
+              </KeyButton>
+            )} */}
           </div>
-          <div className="grid place-items-center p-[2px] bg-black rounded-sm mr-4">
-            <MechanicalButton
-              onClick={onClose}
-              variant="danger"
-              active={true}
-              className="w-14 h-14 -translate-y-[2px]"
-              aria-label="Close"
-            >
-              <Power className="w-6 h-6" />
-            </MechanicalButton>
-          </div>
+          <span className="border-l border-white/20 h-8" />
+          <KeyCapButton
+            onClick={onClose}
+            withSocket={true}
+            size="xl"
+            className="w-full sm:w-auto"
+            innerClassName="px-3 py-3 text-base font-semibold"
+            aria-label="Close lightbox"
+          >
+            <Power className="w-4 h-4 stroke-[2.5] text-red-300 group-hover:text-red-500 shrink-0 transition-all duration-300" />
+          </KeyCapButton>
+
         </div>
       </motion.div>
     </div>

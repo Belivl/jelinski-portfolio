@@ -11,26 +11,24 @@ export const siteConfig = {
         description: "Capturing life's most precious moments with a cinematic touch. Specializing in portraits, events, and fine art photography.",
     },
 
-    // Contact Information
-    contact: {
-        email: 'mich.jelin1@gmail.com',
-    },
+    // Contact: no email address or phone number lives in the client code (it would be readable
+    // by scrapers in the public JS bundle). Visitors write through the contact form (EmailJS).
 
     // External Data (Google Sheets)
     externalData: {
         useExternal: true,
         sheetID: '1rMAlN6YwTkYbDk0A_j_e6CF7xyGeRDtW7QU1BUcZ9bg',
         testimonialsId: '0',
-        testimonialsSheetName: 'Testimonials', 
+        testimonialsSheetName: 'Testimonials',
         playlistId: '1292124055',
-        playlistSheetName: 'Playlists', 
+        playlistSheetName: 'Playlists',
         obsessionsId: '1794714348',
         obsessionsSheetName: 'Obsession',
         photographerImagesId: '458562337',
         photographerImagesSheetName: 'photoImages',
         designerImagesId: '65051388',
         designerImagesSheetName: 'designerImages',
-        feautredPhotoId:'1109124500',
+        feautredPhotoId: '1109124500',
         feautredPhotoSheetName: 'feautredPhotos',
     },
 
@@ -41,7 +39,10 @@ export const siteConfig = {
         linkedin: 'https://www.linkedin.com/in/michal-jelinski1/',
         youtube: 'https://www.youtube.com/@BelialDesign/videos',
         behance: 'https://www.behance.net/michajeliski1',
-        email: 'mailto:mich.jelin1@gmail.com',
+        facebook: 'https://facebook.com/jelinski_photo',
+        messenger: 'https://m.me/jelinski_photo',
+        tiktok: 'https://www.tiktok.com/@jelinski_photo',
+        twitter: 'https://x.com/jelinski_photo',
     },
     socialName: {
         instagram: '@jelinski_photo',
@@ -49,15 +50,41 @@ export const siteConfig = {
         linkedin: 'Michal Jelinski',
         youtube: '@BelialDesign',
         behance: 'michajeliski1',
-        email: 'mich.jelin1@gmail.com',
+        facebook: 'Michal Jelinski',
+        messenger: 'm.me/jelinski_photo',
+        tiktok: '@jelinski_photo',
+        twitter: '@jelinski_photo',
     },
 
-    // Booking Info
+    // Global Social Links Visibility Switches (set to false to hide platform across the site)
+    socialEnabled: {
+        instagram: true,
+        instagram2: true,
+        linkedin: true,
+        youtube: true,
+        behance: false,
+        facebook: true,
+        messenger: true,
+        tiktok: false, 
+        twitter: false,
+    },
+
+    // Booking & Scheduling Info (Cal.com)
     booking: {
-        status: 'closed', // 'open' | 'limited' | 'closed'
+        status: 'open', // 'open' | 'limited' | 'closed'
         currentSeason: '2026',
-        availability: 'Limited spots available for June & July.',
-        bookingUrl: '#', // Link to booking form or calendar
+        availability: 'Booking currently open for Tricity & traveling projects.',
+        calcomUsername: 'jelinski-photo', // Your Cal.com username
+        calcomLink: 'https://cal.com/jelinski-photo',
+        eventTypes: {
+            portrait: 'jelinski-photo/30min',
+            brand: 'jelinski-photo/30min',
+            event: 'jelinski-photo/30min',
+            consultation: 'jelinski-photo/15min',
+            '15min': 'jelinski-photo/15min',
+            '30min': 'jelinski-photo/30min',
+        },
+        bookingUrl: '/contact',
     },
 
     // About Section
@@ -67,6 +94,13 @@ export const siteConfig = {
 
     // Experience/Work History
     experience: [
+        {
+            role: 'Photographer',
+            company: 'Jelinski Photo',
+            period: '2023.09 - Present',
+            description: 'Editorial shoots, fashion weeks, and celebrity portraits.',
+            place: 'Tricity, Poland',
+        },
         {
             role: 'UI/UX Designer & Frontend Developer',
             company: 'FastTony',
@@ -96,8 +130,7 @@ export const siteConfig = {
         { title: 'PL Rap', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5Zp4QqYVrk2uI-DbbOPu2xp&si=fuHiZNGuCJv6EFOE' },
         { title: 'Indie', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5b0y3i4VHXOebhKI4boH9V4&si=PB7u3hkh-t2IOpZT' },
         { title: 'Rock', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5bBJ2HdptokOt_rhZDJt4LP&si=sh02LbCkMacgaPlT' },
-        { title: 'Electro', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5bBJ2HdptokOt_rhZDJt4LP&si=sh02LbCkMacgaPlT' },
-        { title: 'Rock', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5bBJ2HdptokOt_rhZDJt4LP&si=HJ0miFbVk7VLZME1' },
+        { title: 'Electro', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5Zab4yZIs8vjlGxxMtdj7n0&si=lBNOpvRyAo_UDI4B' },
         { title: 'House', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5ZdoZi5UBBNZmNKZTDu1yOH&si=Ri3BYnEaleirb176' },
         { title: 'International Rap', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5ZAmeURtf2B5onc7Kkny1P6&si=pyeHnm6NsUD2kp6T' },
         { title: 'Drumm & Bass', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5Zp8R0Eobcu0Xx4HaEoQyiU&si=sqQ6BGZGbGj9jaqV' },
@@ -105,15 +138,15 @@ export const siteConfig = {
         { title: 'Rap', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5bntSETieU77S1b42qkuwAZ&si=hQifltR706Q9xX-P' },
         { title: 'Shadow', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5a4fs8sIoHT6DugTtg2VvMJ&si=DuEOpFYBHyENd5Cd' },
         { title: 'Big Room', platform: 'Youtube', url: 'https://youtube.com/playlist?list=PLrrdqmv-Sk5aRFl9t6eSBunkZRm9wtia0&si=rfaApFBoB3gu903t' },
-        { 
-            title: '1-800 Oswiecenie NoSkit', 
-            platform: 'Spotify', 
+        {
+            title: '1-800 Oswiecenie NoSkit',
+            platform: 'Spotify',
             url: 'https://open.spotify.com/playlist/6VDbcculglYwX1aHcYXQ6u?si=b251d2b4f59d42be',
             thumbnail: 'https://i.scdn.co/image/ab67616d00001e020b7d805ca76219f2be598ccf'
         },
-        { 
-            title: 'Drumm & Bass', 
-            platform: 'SoundCloud', 
+        {
+            title: 'Drumm & Bass',
+            platform: 'SoundCloud',
             url: 'https://soundcloud.com/micha-jeli-ski/sets/drumm-bass/s-sB27kgWoa4T?si=2410ab0c2fc240f39117db45c22eb416&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing',
             thumbnail: 'https://i1.sndcdn.com/artworks-ZTb354X9GYiJpUWT-42eqMA-t200x200.jpg'
         },
@@ -122,7 +155,7 @@ export const siteConfig = {
     // SEO & Metadata
     seo: {
         title: 'Michal Jelinski - Professional Photography Portfolio',
-        description: 'High-fidelity photography portfolio showcasing portraits, events, and fine art photography.',
+        description: 'High-fidelity photography portfolio showcasing portraits, events photography.',
         keywords: ['photography', 'portfolio', 'photographer', 'professional photography', 'portraits', 'events'],
         author: 'Michal Jelinski',
         twitterHandle: '@jelinski_',
@@ -136,9 +169,30 @@ export const siteConfig = {
         copyrightHolder: 'Michal Jelinski Photography',
     },
 
+    // Gallery Page Filter Bar Configuration
+    // As a developer, customize which categories display and their order on the Gallery page
+    gallery: {
+        displayCategories: [
+            // "session" photos are shown as "portrait" (see normalizeCategory in gallery/categories.ts)
+            "portrait",
+            "birthday",
+            "wedding",
+            "event",
+            "social-event",
+            "client",
+            "travel",
+            "street",
+            "architecture",
+            "cars",
+            "various",
+        ],
+        // Set to true to show all configured categories above; set to false to hide categories with 0 photos
+        showEmptyCategories: true,
+    },
+
     // Features
     features: {
-        enableBlog: true,
+        enableBlog: false,
         enableBooking: false,
         enableGalleryFilters: true,
         enableLanguageSwitcher: true,

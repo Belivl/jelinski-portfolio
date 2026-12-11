@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { translations } from "./translations";
 import type { Language } from "./translations";
@@ -23,6 +23,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (browserLang === "pl") return "pl";
     return "en";
   });
+
+  // Keep <html lang> in step with the UI language (screen readers, hyphenation, translate prompts).
+  // The only place that sets it (Helmet's htmlAttributes removes the attribute under React 19).
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
     localStorage.setItem("language", lang);

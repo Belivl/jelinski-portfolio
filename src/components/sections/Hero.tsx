@@ -1,85 +1,62 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Button } from "@/components/ui/button";
-import { SakuraRain2 } from "@/components/ui/SakuraRain2";
 import { useLanguage } from "@/lib/LanguageContext";
-import { Link } from "react-router-dom";
-import { GoldButton } from "@/components/ui/GoldButton";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { debounce } from "@/lib/utils";
-import { ArrowRight, ArrowBigDown, Camera, Brush } from "lucide-react";
-import {
-  HOME_PHOTOGRAPHER_IMAGES,
-  HOME_DESIGNER_IMAGES,
-  HERO_IMAGES,
-} from "@/data/home";
+import { ArrowRight } from "lucide-react";
+import { HERO_IMAGES } from "@/data/home";
 import { SmartImage } from "@/components/ui/SmartImage";
-import { CornerBorders } from "@/components/ui/CornerBorders";
+import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
 
 export function Hero() {
   const { t } = useLanguage();
-  const [hovered, setHovered] = useState<"photographer" | "designer" | null>(
-    null,
-  );
+
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
-  const [dynamicPhotographerImages, setDynamicPhotographerImages] = useState<
-    string[]
-  >(HOME_PHOTOGRAPHER_IMAGES);
-  const [dynamicDesignerImages, setDynamicDesignerImages] =
-    useState<string[]>(HOME_DESIGNER_IMAGES);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.innerWidth > 768,
+  );
 
-  useEffect(() => {
-    const loadImages = async () => {
-      const { siteConfig } = await import("@/config/site");
-      const { getExternalDataWithFallback } =
-        await import("@/lib/googleSheets");
-
-      const pImages = await getExternalDataWithFallback<{ url: string }>(
-        siteConfig.externalData.sheetID,
-        siteConfig.externalData.photographerImagesId,
-        HOME_PHOTOGRAPHER_IMAGES.map((url) => ({ url })),
-        siteConfig.externalData.useExternal,
-      );
-      setDynamicPhotographerImages(
-        pImages.map((item) => item.url).filter(Boolean),
-      );
-
-      const dImages = await getExternalDataWithFallback<{ url: string }>(
-        siteConfig.externalData.sheetID,
-        siteConfig.externalData.designerImagesId,
-        HOME_DESIGNER_IMAGES.map((url) => ({ url })),
-        siteConfig.externalData.useExternal,
-      );
-      setDynamicDesignerImages(dImages.map((item) => item.url).filter(Boolean));
-    };
-
-    loadImages();
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentPhotoIndex((prev) => (prev + 1) % HERO_IMAGES.length);
-    }, 7000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const [isDesktop, setIsDesktop] = useState(false);
-
+  // Curate top hero photos for high-impact showcase
+  const topHeroPhotos = HERO_IMAGES.slice(0, 16);
   useEffect(() => {
     const checkIsDesktop = () => {
       setIsDesktop(window.innerWidth > 768);
     };
 
-    // Initial check
     checkIsDesktop();
-
     const debouncedCheck = debounce(checkIsDesktop, 200);
     window.addEventListener("resize", debouncedCheck);
 
     return () => window.removeEventListener("resize", debouncedCheck);
   }, []);
 
-  const currentPhoto = HERO_IMAGES[currentPhotoIndex];
+  // Hold the n+1 prefetch until the page has loaded so it never competes with the LCP image.
+  const [canPrefetch, setCanPrefetch] = useState(
+    () => typeof document !== "undefined" && document.readyState === "complete",
+  );
+  useEffect(() => {
+    if (canPrefetch) return;
+    const onLoad = () => setCanPrefetch(true);
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, [canPrefetch]);
+
+  // Slideshow auto-rotation with pause capability
+  const nextPhoto = useCallback(() => {
+    setCurrentPhotoIndex((prev) => (prev + 1) % topHeroPhotos.length);
+  }, [topHeroPhotos.length]);
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = setInterval(() => {
+      nextPhoto();
+    }, 6500);
+
+    return () => clearInterval(interval);
+  }, [isPaused, nextPhoto]);
+
+  const currentPhoto = topHeroPhotos[currentPhotoIndex];
   const photoUrl =
     typeof currentPhoto === "string" ? currentPhoto : currentPhoto.url;
   const isObjectTop =
@@ -87,314 +64,148 @@ export function Hero() {
   const objectPosition =
     typeof currentPhoto !== "string" ? currentPhoto.objectPosition : undefined;
 
+  // q80 is indistinguishable from q95 at this size under the scrim, at roughly half the bytes.
+  const heroTransformation = isDesktop
+    ? [{ width: 2200, quality: 80 }]
+    : [{ width: 900, quality: 80 }];
+
+  // Warm the next slide during the 6.5s dwell so it doesn't pop in. Same
+  // component and props, so the browser picks the same srcset candidate.
+  const nextHeroPhoto =
+    topHeroPhotos[(currentPhotoIndex + 1) % topHeroPhotos.length];
+  const nextPhotoUrl =
+    typeof nextHeroPhoto === "string" ? nextHeroPhoto : nextHeroPhoto.url;
+
   return (
-    <section className="relative min-h-dvh md:min-h-screen flex items-center overflow-hidden bg-background pt-20 border-b border-neutral-400 dark:border-neutral-800">
-      <div className="absolute inset-0 z-0 w-full h-full dark:bg-neutral-900 bg-neutral-100">
-        <AnimatePresence mode="popLayout">
+    <section
+      className="relative min-h-[76vh] md:min-h-[80vh] flex items-center justify-between overflow-hidden bg-neutral-950  pb-14 md:pb-16 border-b border-neutral-800/80"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* 1. Cinematic Background Photo with Ken Burns Smooth Transition */}
+      <div className="absolute inset-0 z-0 w-full h-full overflow-hidden bg-neutral-950">
+        <AnimatePresence mode="sync">
           <motion.div
-            key={photoUrl}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            key={`${photoUrl}-${objectPosition || ""}-${isObjectTop ? "top" : ""}`}
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.5, ease: "easeInOut" }}
+            transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1.0] }}
+            className="absolute inset-0 w-full h-full"
           >
             <SmartImage
               src={photoUrl}
-              priority={true}
-              alt=""
+              // Only slide 1 is the LCP image; later slides load normally.
+              priority={currentPhotoIndex === 0}
+              alt="Michal Jelinski Photography Highlight"
               objectTop={isObjectTop}
               objectPosition={objectPosition}
-              transformation={!isDesktop ? [{ width: 400 }] : undefined}
-              className={`absolute inset-0 w-full h-full object-cover`}
+              transformation={heroTransformation}
+              className="w-full h-full object-cover select-none"
             />
           </motion.div>
         </AnimatePresence>
-        <div className="absolute z-10 w-full h-full inset-0 bg-white opacity-60 dark:bg-black dark:opacity-70"></div>
+
+        {/* Prefetch for slide n+1: invisible, lazy (in viewport, so it loads after the LCP image). */}
+        {canPrefetch && nextPhotoUrl !== photoUrl && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-0 pointer-events-none"
+          >
+            <SmartImage
+              key={nextPhotoUrl}
+              src={nextPhotoUrl}
+              alt=""
+              showAltOnHover={false}
+              transformation={heroTransformation}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
+        {/* Multi-layer Gradient Scrim for Flawless Text Contrast */}
+        {/* Desktop: Left-to-right gradient scrim + radial vignette */}
+        <div className="hidden md:block absolute inset-0 z-10 bg-linear-to-r from-neutral-950/90 via-neutral-950/65 to-neutral-950/20 pointer-events-none" />
+
+        {/* Mobile: Bottom-to-top heavy scrim ensuring text readability on portrait viewports */}
+        <div className="md:hidden absolute inset-0 z-10 bg-linear-to-t from-neutral-950/95 via-neutral-950/70 to-neutral-950/40 pointer-events-none" />
+
+        {/* Vignette border */}
+        <div className="absolute inset-0 z-10 shadow-[inset_0_0_120px_rgba(0,0,0,0.8)] pointer-events-none" />
       </div>
-      {isDesktop && <SakuraRain2 />}
+      {/* 2. Main Content Container */}
+      <div className="container relative z-20 px-6 mx-auto flex flex-col justify-center min-h-[60vh] md:min-h-auto max-w-7xl">
+        <div className="max-w-3xl">
+          {/* Overline with Name & Location */}
 
-      <div className="container relative z-10 px-6 mx-auto">
-        <motion.div
-          role="heading"
-          aria-level={1}
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-3xl sm:text-4xl md:text-6xl text-shadow-[0_8px_10px_rgba(0,0,0,0.5)] lg:text-7xl xl:text-8xl font-black tracking-tighter mb-6 text-foreground mix-blend-difference dark:mix-blend-normal relative uppercase z-50 px-2"
-        >
-          <div className="text-truncate cursor-default ">
-            <span className=" tracking-normal text-truncate">
-              {t.hero.name}
-            </span>
-          </div>
-          <div className="flex flex-col items-start gap-2 w-fit my-4 text-truncate ">
-            <Link
-              to="/blog"
-              className="group relative font-black tracking-normal z-50 hover:text-amber-500 hover:scale-110 transition-transform hover:text-shadow-[0_8px_10px_#432100]"
-              onMouseEnter={() => setHovered("photographer")}
-              onMouseLeave={() => setHovered(null)}
+          {/* Main Cinematic Headline (Interactive Camera Burst) */}
+          <div className="relative inline-block">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.8,
+                delay: 0.18,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="group relative text-6xl sm:text-8xl md:text-9xl font-cinematic font-bold tracking-tight mb-4 text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] leading-[0.92] select-none"
             >
-              <div className="relative z-200 flex items-center gap-2 group">
-                <Camera className="w-8 h-8 md:w-24 md:h-24 lg:w-16 lg:h-16 xl:w-20 xl:h-20 group-hover:-rotate-15 transition-all group-hover:drop-shadow-[0_8px_10px_#432100]" />
-                {t.hero.photographer}
-              </div>
+              <span>{t.hero.photographer}</span>
+            </motion.h1>
+          </div>
 
-              <AnimatePresence>
-                {hovered === "photographer" && (
-                  <>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: -10,
-                        scale: 0.8,
-                        x: 20,
-                        y: -40,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: -15,
-                        scale: 1,
-                        x: -40,
-                        y: -100,
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "0%", top: "0%" }}
-                    >
-                      <div className="bg-white p-1 md:p-3 pb-3 md:pb-8 shadow-xl rotate-[-5deg] md:w-48 w-24">
-                        <SmartImage
-                          src={dynamicPhotographerImages[0]}
-                          alt="Photo 1"
-                          className="w-full h-auto aspect-3/4 object-cover bg-gray-100"
-                        />
-                      </div>
-                    </motion.div>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: -5,
-                        scale: 0.8,
-                        x: 90,
-                        y: 30,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: -5,
-                        scale: 1.2,
-                        x: 50,
-                        y: -40,
-                        transition: {
-                          delay: 0.1,
-                        },
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "20%", top: "100%" }}
-                    >
-                      <div className="bg-white p-1 md:p-3 pb-3 md:pb-8 shadow-xl -rotate-2 w-24 md:w-44">
-                        <SmartImage
-                          src={
-                            dynamicPhotographerImages[2] ||
-                            dynamicPhotographerImages[0]
-                          }
-                          alt="Photo 3"
-                          className="w-full h-auto aspect-3/4 object-cover bg-gray-100"
-                        />
-                      </div>
-                    </motion.div>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: 10,
-                        scale: 0.8,
-                        x: 30,
-                        y: -60,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: 10,
-                        scale: 1,
-                        x: 70,
-                        y: -110,
-                        transition: {
-                          delay: 0.2,
-                        },
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "50%", top: "0%" }}
-                    >
-                      <div className="bg-white p-1 md:p-3 pb-3 md:pb-8 shadow-xl rotate-[5deg] w-24 md:w-40">
-                        <SmartImage
-                          src={
-                            dynamicPhotographerImages[1] ||
-                            dynamicPhotographerImages[0]
-                          }
-                          alt="Photo 2"
-                          className="w-full h-auto aspect-3/4 object-cover bg-gray-100"
-                        />
-                      </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
-            </Link>{" "}
-            <Link
-              to="/projects"
-              className="relative group font-black  duration-300 tracking-normal z-50 inline-block hover:text-amber-500 hover:scale-110 transition-all hover:text-shadow-[0_8px_10px_#432100]"
-              onMouseEnter={() => setHovered("designer")}
-              onMouseLeave={() => setHovered(null)}
-            >
-              <span className="relative z-200 flex items-center gap-4">
-                <span className="font-black lowercase">{t.hero.and}</span>{" "}
-                {t.hero.designer}{" "}
-                <Brush className="w-8 h-8 md:w-24 md:h-24 lg:w-16 lg:h-16 xl:w-20 xl:h-20 group-hover:-rotate-15 transition-all group-hover:drop-shadow-[0_8px_10px_#432100]" />
-              </span>
-              <AnimatePresence>
-                {hovered === "designer" && (
-                  <>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: -10,
-                        scale: 0.8,
-                        x: -100,
-                        y: 0,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: 5,
-                        scale: 1,
-                        x: -100,
-                        y: -60,
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "0%", top: "0%" }}
-                    >
-                      <div className="bg-white p-1 shadow-2xl md:w-56 w-24 border border-white/20 ">
-                        <SmartImage
-                          src={dynamicDesignerImages[0]}
-                          alt="Design 1"
-                          className="w-full h-auto object-cover"
-                        />
-                      </div>
-                    </motion.div>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: 0,
-                        scale: 0.8,
-                        x: 0,
-                        y: 0,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: -5,
-                        scale: 1.2,
-                        x: 50,
-                        y: -70,
-                        transition: {
-                          delay: 0.1,
-                        },
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "50%", top: "0%" }}
-                    >
-                      <div className="bg-white p-1 shadow-2xl w-24 md:w-48 border border-black/10">
-                        <SmartImage
-                          src={
-                            dynamicDesignerImages[1] || dynamicDesignerImages[0]
-                          }
-                          alt="Design 2"
-                          className="w-full h-auto object-cover"
-                        />
-                      </div>
-                    </motion.div>
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        rotate: 0,
-                        scale: 0.8,
-                        x: -40,
-                        y: 10,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: 10,
-                        scale: 1,
-                        x: -70,
-                        y: -50,
-                        transition: {
-                          delay: 0.2,
-                        },
-                      }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      className="absolute z-100 pointer-events-none"
-                      style={{ left: "30%", top: "100%" }}
-                    >
-                      <div className="bg-white p-1 shadow-2xl w-24 md:w-52 border border-white/10">
-                        <SmartImage
-                          src={
-                            dynamicDesignerImages[2] || dynamicDesignerImages[0]
-                          }
-                          alt="Design 3"
-                          className="w-full h-auto object-cover"
-                        />
-                      </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
-            </Link>{" "}
-          </div>
-          <div className="text-truncate  cursor-default">{t.hero.location}</div>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className=" z-0  mt-16  lg:w-fit"
-        >
-          <div className="flex gap-3 md:gap-6 flex-col md:flex-row ml-4">
-            <Link to="/contact" className="w-full sm:w-auto">
-              <GoldButton className="w-full sm:w-auto hover:ring-2 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background transition-all duration-300 ease-out">
-                {t.hero.contact}{" "}
-                <ArrowRight className="ml-2 w-5 h-5 text-neutral-800 stroke-[3px] group-hover:-rotate-45 transition-all duration-300 ease-out" />
-              </GoldButton>
-            </Link>
-            <Link to="/gallery" className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="lg"
-                className=" w-full sm:w-auto group relative px-8 dark:border-neutral-700 border-neutral-400  dark:hover:bg-neutral-800 hover:bg-neutral-200 text-foreground overflow-visible"
+          {/* Subtitle / Description */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-base sm:text-2xl text-neutral-300 font-semibold leading-relaxed max-w-2xl mb-8 drop-shadow-md "
+            style={{ textWrap: "balance" }}
+          >
+            {t.hero.description}
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.45 }}
+          >
+            {/* Stacked full-width on mobile so neither label overflows; side by side from sm */}
+            <KeyCapSocket className="flex w-full flex-col items-stretch sm:inline-flex sm:w-auto sm:flex-row sm:items-center">
+              <KeyCapButton
+                to="/gallery"
+                withSocket={false}
+                size="xl"
+                trackEvent="cta-portfolio"
+                trackData={{ section: "hero" }}
+                className="w-full sm:w-auto"
+                innerClassName="px-8 py-3 text-base font-semibold"
               >
-                <CornerBorders
-                  isVisible={false}
-                  offset="-8px"
-                  size="w-3 h-3"
-                  className="border-amber-500"
-                  thickness="border-t-2"
-                />
-                {t.hero.portfolio}
-              </Button>
-            </Link>
-          </div>
-        </motion.div>
-      </div>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 0.8, y: 0 }}
-        transition={{ delay: 3, duration: 1 }}
-        viewport={{ once: true }}
-        className="animate-bounce absolute bottom-2 md:bottom-10 left-1/2 transform -translate-x-1/2 opacity-50"
-      >
-        <div className="flex items-center flex-col font-black uppercase text-sm md:text-xl gap-1  animate-pulse  cursor-default">
-          {t.hero.more}
-          <ArrowBigDown className="w-5 h-5 dark:text-neutral-100  stroke-[3px] group-hover:-rotate-45 transition-all duration-300 ease-out" />
+                <span>{t.hero.portfolio}</span>
+              </KeyCapButton>
+              <KeyCapButton
+                variant="gold"
+                className="w-full sm:w-auto"
+                to="/contact"
+                size="xl"
+                withSocket={false}
+                trackEvent="cta-book"
+                trackData={{ section: "hero" }}
+              >
+                <div className="flex items-center gap-2 ">
+                  <span>{t.hero.bookSession}</span>
+                  <ArrowRight className="w-5 h-5 text-gray-900  ml-1 stroke-3 transition-transform group-hover:-rotate-45 duration-150 ease-out" />
+                </div>
+              </KeyCapButton>
+            </KeyCapSocket>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
+
+      {/* 3. Fun Holographic Vintage Seal Scroll Cue (Bottom-Right Collector Seal) */}
+
+      {/* 4. Interactive Slideshow Controller & Live Photo Indicators (Bottom-Right Corner with Padding) */}
     </section>
   );
 }

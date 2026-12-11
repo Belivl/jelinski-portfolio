@@ -3,89 +3,119 @@ import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Link } from "react-router-dom";
 import { useRef, useMemo } from "react";
-import {
-  BriefcaseBusiness,
-  Calendar,
-  Camera,
-  MapPin,
-  Tickets,
-  Plane,
-  Smartphone,
-  User,
-} from "lucide-react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { SmartImage } from "./SmartImage";
+import { getStoryCoverPosition } from "@/data/storyCovers";
+import {
+  PostageStamp,
+  getDeterministicStampTransform,
+} from "@/components/ui/PostageStamp";
+import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
 
 type Props = {
   post: any;
+  columns?: 2 | 3 | 4 | 5;
+  /** Load the cover eagerly at high priority (true in grids above the fold). */
+  priority?: boolean;
 };
-export function PostCard({ post }: Props) {
+
+export function PostCardSkeleton({ columns = 3 }: { columns?: 2 | 3 | 4 | 5 }) {
+  const cardPadding =
+    columns === 2
+      ? "p-2 pb-0 md:p-4 md:pb-0"
+      : columns === 4
+        ? "p-1.5 pb-0 md:p-2.5 md:pb-0"
+        : columns === 5
+          ? "p-1 pb-0 md:p-2 md:pb-0"
+          : "p-1.5 pb-0 md:p-3 md:pb-0";
+
+  return (
+    <div
+      className={`relative w-full flex flex-col rounded-md dark:shadow-xl shadow-2xl dark:bg-neutral-100 bg-neutral-800 ${cardPadding} animate-pulse`}
+    >
+      {/* Stamp Skeleton */}
+      <div className="top-2 right-2 z-20 absolute bg-neutral-700/80 shadow-md rounded w-10 h-12" />
+
+      {/* Media skeleton */}
+      <div className="flex justify-center items-center bg-neutral-900 border border-neutral-700/80 rounded-sm aspect-video overflow-hidden">
+        <Skeleton className="bg-neutral-700/50 rounded-none w-full h-full" />
+      </div>
+
+      {/* Metadata Skeleton */}
+      <div className="flex flex-row justify-between items-center px-1 py-2 w-full">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Skeleton className="bg-neutral-700/60 rounded w-16 h-3.5" />
+          <Skeleton className="bg-neutral-700/60 rounded w-20 h-3.5" />
+        </div>
+        <Skeleton className="bg-neutral-700/50 rounded w-12 h-3.5" />
+      </div>
+    </div>
+  );
+}
+
+export function PostCard({ post, columns = 3, priority = true }: Props) {
   const { t } = useLanguage();
   const boundingRef = useRef<DOMRect | null>(null);
 
   const translated = (t.data.blog as any)[post.id] || {};
   const title = translated.title || post.title;
+  const locationText =
+    translated.place ||
+    translated.city ||
+    post.place ||
+    post.city ||
+    t.postcard.unknownLocation;
 
-  // Generate stamp style based on category
-  const { stampColor, StampIcon } = useMemo(() => {
-    const category = post.category?.toLowerCase();
-    switch (category) {
-      case "travel":
+  const { rotation, offsetX, offsetY } = useMemo(() => {
+    return getDeterministicStampTransform(post.id || title);
+  }, [post.id, title]);
+
+  // Dynamic typography and spacing based on column density
+  const typography = useMemo(() => {
+    switch (columns) {
+      case 2:
         return {
-          stampColor: "bg-blue-700",
-          StampIcon: Plane,
+          titleClass: "text-3xl sm:text-4xl md:text-5xl lg:text-6xl px-6",
+          metaClass: "text-xs md:text-sm",
+          iconClass: "w-4 h-4 md:w-4.5 md:h-4.5",
+          btnTextClass: "text-xs md:text-sm",
+          cardPadding: "p-2 pb-0 md:p-4 md:pb-0",
+          stampSize: "lg" as const,
         };
-      case "street":
+      case 4:
         return {
-          stampColor: "bg-zinc-800",
-          StampIcon: Camera,
+          titleClass: "text-xl sm:text-2xl md:text-3xl lg:text-3xl px-3",
+          metaClass: "text-[11px] md:text-xs",
+          iconClass: "w-3 h-3 md:w-3.5 md:h-3.5",
+          btnTextClass: "text-[11px] md:text-xs",
+          cardPadding: "p-1.5 pb-0 md:p-2.5 md:pb-0",
+          stampSize: "sm" as const,
         };
-      case "session":
+      case 5:
         return {
-          stampColor: "bg-yellow-700",
-          StampIcon: User,
+          titleClass: "text-base sm:text-lg md:text-xl lg:text-2xl px-2",
+          metaClass: "text-[10px] md:text-[11px]",
+          iconClass: "w-3 h-3",
+          btnTextClass: "text-[10px] md:text-[11px]",
+          cardPadding: "p-1 pb-0 md:p-2 md:pb-0",
+          stampSize: "sm" as const,
         };
-      case "event":
-        return {
-          stampColor: "bg-rose-500",
-          StampIcon: Tickets,
-        };
-      case "client":
-        return {
-          stampColor: "bg-emerald-700",
-          StampIcon: BriefcaseBusiness,
-        };
-      case "mobile":
-        return {
-          stampColor: "bg-amber-500",
-          StampIcon: Smartphone,
-        };
+      case 3:
       default:
         return {
-          stampColor: "bg-amber-800",
-          StampIcon: MapPin,
+          titleClass: "text-2xl sm:text-3xl md:text-4xl lg:text-4xl px-4",
+          metaClass: "text-xs md:text-sm",
+          iconClass: "w-3.5 h-3.5 md:w-4 md:h-4",
+          btnTextClass: "text-xs md:text-sm",
+          cardPadding: "p-1.5 pb-0 md:p-3 md:pb-0",
+          stampSize: "md" as const,
         };
     }
-  }, [post.category]);
+  }, [columns]);
 
-  var plusOrMinus = Math.random() < 0.5 ? -1 : 1;
-  const maxRotation = 30;
-  const maxOffset = 30;
-
-  const stampOffset = useMemo(() => {
-    const offsetRND =
-      Math.floor(Math.random() * (maxOffset - 0 + 1)) * plusOrMinus;
-    const offset = [offsetRND, offsetRND];
-    return offset;
-  }, [title]);
-
-  const stampRotation = useMemo(() => {
-    const rotation =
-      Math.floor(Math.random() * (maxRotation - 0 + 1)) * plusOrMinus;
-    return rotation;
-  }, [title]);
   return (
     <Link to={`/blog/${post.id}`}>
-      <div className="flex flex-col perspective-midrange group">
+      <div className="group flex flex-col text-sm perspective-midrange">
         <div
           onMouseLeave={() => (boundingRef.current = null)}
           onMouseEnter={(ev) => {
@@ -111,33 +141,42 @@ export function PostCard({ post }: Props) {
             ev.currentTarget.style.setProperty("--x", `${xPercentage * 100}%`);
             ev.currentTarget.style.setProperty("--y", `${yPercentage * 100}%`);
           }}
-          className="group relative w-full flex flex-col rounded-md  dark:shadow-xl shadow-2xl  dark:bg-neutral-100 bg-neutral-800 p-1 pb-0 md:p-4 md:pb-0 text-neutral-700 transition-transform ease-out hover:transform-[rotateX(var(--x-rotation))_rotateY(var(--y-rotation))_scale(1.05)]"
+          className={`group relative w-full flex flex-col rounded-md shadow-[0_4px_20px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.18)] dark:bg-neutral-100 bg-neutral-800 ${typography.cardPadding} text-neutral-700 transition-transform ease-out hover:transform-[rotateX(var(--x-rotation))_rotateY(var(--y-rotation))_scale(1.03)]`}
         >
-          {/* <figure className="rounded-md mix-blend-multiply bg-[radial-gradient(at_70%_40%,transparent_30%,currentColor_40%),url(/noise.svg)]" /> */}
+          {/* Adapted Tactile Postcard Cardstock Texture */}
+          <div className="absolute inset-0 rounded-md overflow-hidden pointer-events-none z-0">
+            <AdaptedPaperTexture
+              variant="postcard"
+              className="w-full h-full opacity-70 dark:opacity-85 mix-blend-multiply dark:mix-blend-normal"
+            />
+          </div>
+
+          {/* Physical Postage Stamp */}
           <div
-            className="absolute w-12 h-12  -right-2 -top-5 bg-black/40 z-30 blur-xs"
+            className="top-2 right-2 z-30 absolute"
             style={{
-              transform: `rotate(${stampRotation}deg)`,
-              translate: `-${stampOffset[0]}px ${stampOffset[1]}px`,
-            }}
-          />
-          <div
-            className={`${stampColor} z-30 wavy-border flex items-center justify-center -right-2 -top-6 absolute group-hover:rotate-5 transition-all duration-200`}
-            style={{
-              transform: `rotate(${stampRotation}deg)`,
-              translate: `-${stampOffset[0]}px ${stampOffset[1]}px`,
+              transform: `rotate(${rotation}deg) translate(${offsetX}px, ${offsetY}px)`,
             }}
           >
-            <StampIcon className={`w-5 h-5 text-white`} />
+            <PostageStamp
+              category={post.category}
+              place={post.place}
+              city={post.city}
+              title={title}
+              id={post.id}
+              size={typography.stampSize}
+              drawn
+            />
           </div>
-          <div className="rounded-sm overflow-hidden border border-t-neutral-600 border-b-neutral-200 border-x-neutral-400">
-            <div className="relative group-hover:scale-105 transition-all duration-700 ">
+
+          <div className="border border-x-neutral-400 border-t-neutral-600 border-b-neutral-200 rounded-sm overflow-hidden relative z-10">
+            <div className="relative transition-all duration-700">
               <h2
                 style={{
                   WebkitTextStrokeWidth: "0.5px",
                   WebkitTextStrokeColor: "rgba(0, 0, 0, 0.5)",
                 }}
-                className="text-3xl md:text-6xl z-10 text-white text-shadow-[0_2px_2px_rgba(0,0,0,0.5)] opacity-90 group-hover:text-shadow-[0_8px_10px_#432100]  absolute w-full h-full flex items-center justify-center font-script1 group-hover:text-amber-700 dark:group-hover:text-amber-400  leading-tight group-hover:scale-105 transition-all duration-200"
+                className={`${typography.titleClass} text-debossed mix-blend-hard-light text-center z-10 opacity-95 absolute inset-0 flex items-center justify-center font-script1 leading-tight transition-all duration-200 text-balance`}
               >
                 {title}
               </h2>
@@ -145,44 +184,76 @@ export function PostCard({ post }: Props) {
               <img
                 src="/noise.svg"
                 alt="noise"
-                className="absolute inset-0 z-10 opacity-40 "
+                className="z-10 absolute inset-0 opacity-40 pointer-events-none"
               />
-              <div className="absolute inset-0 bg-black/10 z-10" />
-              <SmartImage
-                src={`${post.coverImage}`}
-                alt={title}
-                className={`w-full aspect-video object-cover object-${post.coverImageCrop} overflow-hidden`}
-                priority={true}
-                loading="eager"
-              />
+              <div className="z-10 absolute inset-0 bg-black/15" />
+              {post.coverImage ? (
+                <SmartImage
+                  src={`${post.coverImage}`}
+                  alt={title}
+                  objectPosition={
+                    getStoryCoverPosition(post.id) ||
+                    getStoryCoverPosition(post.coverImage) ||
+                    (post.coverImageCrop === "top" ? "50% 0%" : undefined)
+                  }
+                  className={`w-full aspect-video object-cover ${post.coverImageCrop && !getStoryCoverPosition(post.id) && !getStoryCoverPosition(post.coverImage) ? `object-${post.coverImageCrop}` : "object-center"} overflow-hidden`}
+                  priority={priority}
+                />
+              ) : (
+                <div className="flex justify-center items-center bg-neutral-900 w-full aspect-video">
+                  <Skeleton className="rounded-none w-full h-full" />
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-row justify-between items-center w-full h-fit pl-2 dark:text-neutral-900 text-neutral-100">
-            <div className="flex items-center gap-2 md:gap-4 ">
-              <div className="flex items-center gap-2 text-xs md:text-base truncate">
-                <Calendar className="w-4 h-4" /> <span>{post.date}</span>
+          <div className="flex flex-row justify-between items-center px-1 py-1.5 w-full h-fit text-white relative z-10">
+            <div className="flex items-center gap-2 md:gap-3 min-w-0 font-bold uppercase">
+              <div
+                className={`flex items-top gap-0.5 shrink-0 ${typography.metaClass}`}
+              >
+                <span className="tabular-nums text-neutral-500 group-hover:text-neutral-400 font-bold">
+                  {post.date}
+                </span>
               </div>
-              <div className="flex items-center gap-1 md:gap-2 text-xs md:text-base truncate">
-                <MapPin className="w-4 h-4 md:w-6 md:h-6" />{" "}
-                <span className="truncate w-[1/3] md:w-full">
-                  {post.city || "Unknown Location"}
+              <div
+                className={`flex items-top gap-0.5 min-w-0 truncate ${typography.metaClass}`}
+              >
+                <span className="truncate text-neutral-500 group-hover:text-neutral-400 font-bold">
+                  {locationText}
                 </span>
               </div>
             </div>
             <Button
               variant="link"
-              className="text-neutral-500 cursor-pointer dark:text-neutral-700 font-semibold text-xs hover:no-underline group-hover:scale-105 transition-transform gap-1 items-center flex group-hover:text-amber-700 dark:group-hover:text-amber-500"
+              className={`text-neutral-500 uppercase font-bold cursor-pointer ${typography.btnTextClass} hover:no-underline transition-transform gap-1 items-center flex group-hover:text-neutral-400 shrink-0 p-0 h-auto`}
             >
-              <span className="md:block hidden">
-                {t.blog.viewPostcard || "View Postcard"}
+              <span className={columns >= 4 ? "hidden" : "sm:block hidden"}>
+                {t.blog.viewPostcard}
               </span>
-              <span className="block md:hidden">{t.gallery.view}</span>
-              <ArrowRight className="w-4 h-4  group-hover:-rotate-45 transition-transform" />
+              <span className={columns >= 4 ? "block" : "block sm:hidden"}>
+                {t.gallery.view}
+              </span>
+              <ArrowRight className="stroke-4 w-3.5 h-3.5 group-hover:-rotate-45 transition-transform text-neutral-500 group-hover:text-neutral-400" />
             </Button>
           </div>
 
-          <div className="pointer-events-none absolute inset-0 group-hover:bg-[radial-gradient(at_var(--x)_var(--y),rgba(255,255,255,0.1)_20%,transparent_90%)]" />
+          {/* Prominent noticeable light / glare under cursor on hover */}
+          <div
+            className="absolute inset-0 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+            style={{
+              background:
+                "radial-gradient(circle 350px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.12) 40%, transparent 75%)",
+              mixBlendMode: "soft-light",
+            }}
+          />
+          <div
+            className="absolute inset-0 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+            style={{
+              background:
+                "radial-gradient(circle 240px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.25), transparent 70%)",
+            }}
+          />
         </div>
       </div>
     </Link>

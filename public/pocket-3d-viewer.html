@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Pokémon TCG Pocket 3D Card</title>
+    <link rel="preconnect" href="https://ptcgp-assets.centropkmn.com" crossorigin />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.72));
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #spinner {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" role="img" aria-label="Pokémon card"></canvas>
+    <div id="spinner" aria-hidden="true"></div>
+    <script>
+      (function () {
+        // Intercept __viewerNotify so parent window gets immediate ready/error events on any origin
+        let internalNotify = null;
+        Object.defineProperty(window, "__viewerNotify", {
+          configurable: true,
+          enumerable: true,
+          get() {
+            return internalNotify;
+          },
+          set(fn) {
+            internalNotify = function (status, payload) {
+              try {
+                if (typeof fn === "function") fn(status, payload);
+              } catch {}
+              try {
+                const params = new URLSearchParams(location.search);
+                window.parent.postMessage(
+                  {
+                    type: "pocket-3d-viewer",
+                    status: status,
+                    card: (payload && payload.card) || params.get("card"),
+                    exp: (payload && payload.exp) || params.get("exp"),
+                    lang: (payload && payload.lang) || params.get("lang"),
+                    ...(payload || {}),
+                  },
+                  "*"
+                );
+              } catch {}
+            };
+          },
+        });
+
+        // Allow same-origin or parent message control to switch cards or reset sway
+        window.addEventListener("message", function (event) {
+          const data = event.data;
+          if (!data || typeof data !== "object") return;
+          if (data.type === "pocket-3d-load" && data.card && data.exp) {
+            const lang = data.lang || "en_US";
+            const url = new URL(location.href);
+            url.searchParams.set("card", data.card);
+            url.searchParams.set("exp", data.exp);
+            url.searchParams.set("lang", lang);
+            history.replaceState(null, "", url.toString());
+            if (typeof window.__viewerLoadCard === "function") {
+              window.__viewerLoadCard({ card: data.card, exp: data.exp, lang: lang });
+            }
+          } else if (data.type === "pocket-3d-reset") {
+            if (typeof window.__viewerRestartSway === "function") {
+              window.__viewerRestartSway();
+            }
+          } else if (data.type === "pocket-3d-dispose") {
+            if (typeof window.__viewerDisposeCard === "function") {
+              window.__viewerDisposeCard();
+            }
+          }
+        });
+      })();
+    </script>
+    <script
+      type="module"
+      src="https://ptcgp-assets.centropkmn.com/3d_cards/viewer.js?v=6fa0dd480c21"
+      crossorigin
+    ></script>
+  </body>
+</html>

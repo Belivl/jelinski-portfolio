@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 import * as React from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -50,9 +52,14 @@ function getTomorrowFormattedDate() {
 export function DatePickerInput({
   value: externalValue,
   onChange: externalOnChange,
+  hideLabel = false,
+  groupClassName,
 }: {
   value?: string;
   onChange?: (value: string) => void;
+  hideLabel?: boolean;
+  /** Restyle the field (e.g. for light paper backgrounds). */
+  groupClassName?: string;
 }) {
   const { t } = useLanguage();
   const [open, setOpen] = React.useState(false);
@@ -68,8 +75,10 @@ export function DatePickerInput({
   today.setHours(0, 0, 0, 0);
   return (
     <Field className="mx-auto w-full gap-1">
-      <FieldLabel htmlFor="date">{t.contact.inquiry.form.date}</FieldLabel>
-      <InputGroup>
+      {!hideLabel && (
+        <FieldLabel htmlFor="date">{t.contact.inquiry.form.date}</FieldLabel>
+      )}
+      <InputGroup className={cn("h-10 rounded-md bg-neutral-950 border-neutral-800", groupClassName)}>
         <InputGroupInput
           id="date"
           value={value}

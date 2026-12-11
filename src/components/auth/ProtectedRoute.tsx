@@ -6,8 +6,16 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isChecking } = useAuth();
   const location = useLocation();
+
+  if (isChecking) {
+    return (
+      <div className="flex items-center justify-center min-h-screen w-full">
+        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!isAdmin) {
     // Redirect them to the /login page, but save the current location they were

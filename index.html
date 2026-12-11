@@ -1,16 +1,79 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved theme before first paint (keep in sync with src/lib/ThemeContext.tsx)
+      (function () {
+        var theme = "dark";
+        try {
+          if (localStorage.getItem("theme") === "light") theme = "light";
+        } catch (e) {}
+        document.querySelector('meta[name="color-scheme"]').content = theme;
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      })();
+    </script>
     <meta
       name="description"
-      content="Michal Jelinski - High-fidelity photography for those who see the world differently. Specializing in portraits, events, and fine art photography."
+      content="Portrety, śluby, przyjęcia i wydarzenia firmowe w Trójmieście."
     />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <!-- Favicon: jeli_logo in white on a dark tile (source: public/favicon.svg) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>photo-portfolio</title>
+    <title>Fotograf | Michał Jeliński</title>
+    <!-- Link previews (Messenger, WhatsApp, Facebook, LinkedIn, X). Crawlers don't run JS, so these
+         static tags are what they see. Copy matches the Polish Hero (pl t.hero.photographer / t.hero.description).
+         Regenerate public/og-image.jpg (1200x630) if the hero changes. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Michał Jeliński" />
+    <meta property="og:title" content="Fotograf | Michał Jeliński" />
+    <meta property="og:description" content="Portrety, śluby, przyjęcia i wydarzenia firmowe w Trójmieście." />
+    <meta property="og:url" content="https://jelinski-portfolio.vercel.app/" />
+    <meta property="og:image" content="https://jelinski-portfolio.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Michał Jeliński, fotograf: portrety, śluby, przyjęcia i wydarzenia firmowe w Trójmieście" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Fotograf | Michał Jeliński" />
+    <meta name="twitter:description" content="Portrety, śluby, przyjęcia i wydarzenia firmowe w Trójmieście." />
+    <meta name="twitter:image" content="https://jelinski-portfolio.vercel.app/og-image.jpg" />
+    <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      // Umami: drop events from local dev and from admin/dev tools, so stats only show visitors
+      window.umamiBeforeSend = function (type, payload) {
+        var host = location.hostname;
+        if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) return false;
+        var path = location.pathname;
+        if (path.indexOf("/dev") === 0 || path.indexOf("/admin") === 0 || path === "/login") return false;
+        return payload;
+      };
+    </script>
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="7a190e68-9b3a-446a-b9c7-ed17b4eafcee"
+      data-before-send="umamiBeforeSend"
+    ></script>
+    <script>
+      // Clean up Chromium Windows WebGPU powerPreference notice (crbug.com/369219127)
+      if (typeof navigator !== "undefined" && navigator.gpu && navigator.gpu.requestAdapter) {
+        const origRequestAdapter = navigator.gpu.requestAdapter.bind(navigator.gpu);
+        navigator.gpu.requestAdapter = function (options) {
+          if (options && "powerPreference" in options) {
+            const { powerPreference, ...rest } = options;
+            return origRequestAdapter(rest);
+          }
+          return origRequestAdapter(options);
+        };
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -22,15 +22,15 @@ export function GlowContent({
     variant === "danger"
       ? "text-red-500"
       : variant === "amber"
-      ? "text-amber-400"
-      : "text-emerald-400";
+        ? "text-amber-400"
+        : "text-emerald-400";
 
   const coreColorClass =
     variant === "danger"
       ? "text-red-400"
       : variant === "amber"
-      ? "text-amber-300"
-      : "text-emerald-300";
+        ? "text-amber-300"
+        : "text-emerald-300";
 
   return (
     <div className={cn("relative flex items-center gap-2", className)}>
@@ -43,7 +43,7 @@ export function GlowContent({
           "absolute inset-0 flex items-center gap-2 transition-all duration-300 pointer-events-none",
           blurAmount,
           active ? glowOpacity : "opacity-0",
-          colorClass
+          colorClass,
         )}
         aria-hidden="true"
       >
@@ -55,7 +55,7 @@ export function GlowContent({
         className={cn(
           "absolute inset-0 flex items-center gap-2 blur-[1.5px] transition-all duration-300 pointer-events-none",
           active ? "opacity-50" : "opacity-0",
-          coreColorClass
+          coreColorClass,
         )}
         aria-hidden="true"
       >

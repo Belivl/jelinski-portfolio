@@ -1,15 +1,20 @@
-import { useEffect, useCallback, useState, useMemo } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { FilmCanister } from "@/components/gallery/FilmCanister";
+import { useEffect, useCallback, useState, useMemo, useRef } from "react";
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "motion/react";
 import type { Photo } from "@/data/photos.ts";
 import { cn, debounce } from "@/lib/utils";
 import { ScannerControls } from "@/components/gallery/ScannerControls";
 import { CommentsSection } from "@/components/gallery/CommentsSection";
 import { FilmstripHolder } from "@/components/gallery/FilmstripHolder";
+import { lockScroll } from "@/lib/scrollLock";
 import { useLanguage } from "@/lib/LanguageContext";
 import { MechanicalSocialBar } from "@/components/gallery/MechanicalSocialBar";
 import { RetroDisplay } from "@/components/gallery/RetroDisplay";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { handlePhotoContextMenu } from "@/lib/imageProtection";
+import { Magnify } from "@/components/canvasui/Magnify";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { ArrowLeft, ArrowRight, Info, Power } from "lucide-react";
+import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
 
 interface PhotoLightboxProps {
   photos: Photo[];
@@ -25,24 +30,20 @@ export function PhotoLightbox({
   onIndexChange,
 }: PhotoLightboxProps) {
   const { t } = useLanguage();
+  const { settings } = useSiteSettings();
+  const enableComments = settings.features?.enableLightboxComments ?? false;
 
-  // Safety guard for empty photos array
-  if (!photos || photos.length === 0 || !photos[currentIndex]) {
-    return null;
-  }
-
-  const currentPhoto = photos[currentIndex];
+  // Safe currentPhoto assignment to keep hook order consistent
+  const currentPhoto =
+    photos && photos[currentIndex] ? photos[currentIndex] : photos?.[0] || null;
 
   const [showComments, setShowComments] = useState(false);
   const [isIntroDone, setIsIntroDone] = useState(false);
+  const [isLoupeActive, setIsLoupeActive] = useState(false);
+  const activePhotoContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Lock body scroll
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, []);
+  useEffect(() => lockScroll(), []);
 
   const handleNext = useCallback(() => {
     if (currentIndex < photos.length - 1) {
@@ -67,15 +68,20 @@ export function PhotoLightbox({
 
       if (e.key === "ArrowRight") handleNext();
       if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "Escape") onClose();
-      if (e.key === " ") {
-        e.preventDefault();
-        // Optional: Toggle play/pause or zoom?
+      if (e.key === "Escape") {
+        if (isLoupeActive) {
+          setIsLoupeActive(false);
+        } else {
+          onClose();
+        }
+      }
+      if (e.key.toLowerCase() === "z") {
+        setIsLoupeActive((prev) => !prev);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev, onClose]);
+  }, [handleNext, handlePrev, onClose, isLoupeActive]);
 
   /* --- TRANSLATION HELPERS --- */
   const getNestedTranslation = (obj: any, path: string): string | undefined => {
@@ -119,15 +125,15 @@ export function PhotoLightbox({
   >({});
 
   const handleImageLoad = (key: string, width: number, height: number) => {
-    setImageAspectRatios((prev) => ({
-      ...prev,
-      [key]: width / height,
-    }));
+    if (!width || !height) return;
+    const ratio = width / height;
+    setImageAspectRatios((prev) =>
+      Math.abs((prev[key] ?? 0) - ratio) < 0.001 ? prev : { ...prev, [key]: ratio },
+    );
   };
 
-  // Buffer range: how many photos to render on each side
+  // Mobile detection
   const [isMobile, setIsMobile] = useState(false);
-  const BUFFER = isMobile ? 1 : 3;
 
   // Track window dimensions for stable calculations on resize
   const [dimensions, setDimensions] = useState({
@@ -154,12 +160,17 @@ export function PhotoLightbox({
   const STRIP_HEIGHT_VH = isMobile ? 70 : 82;
   const STRIP_HEIGHT_PX = dimensions.height * (STRIP_HEIGHT_VH / 100);
 
-  // Helpers to get width of a photo
-  const getPhotoWidth = (photo: Photo) => {
-    if (!photo) return dimensions.width * 0.8; // Fallback width
+  // Every frame is the full strip height; its width follows the photo's own ratio.
+  // Only photos too wide for the screen at full height get capped (and letterboxed).
+  const FRAME_HEIGHT_PX = STRIP_HEIGHT_PX - 72; // strip minus top + bottom sprocket rows
+  const maxFrameWidth = isMobile ? dimensions.width - 32 : dimensions.width - 160;
 
-    // Subtract sprockets (36px * 2) from the strip height to get available image height
-    const availableHeight = STRIP_HEIGHT_PX - 72;
+  // Helpers to get width of a photo (or empty negative frame)
+  const getPhotoWidth = (photo: Photo | null) => {
+    const availableHeight = FRAME_HEIGHT_PX;
+    const maxAllowedWidth = maxFrameWidth;
+
+    if (!photo) return Math.min(availableHeight * 1.5, maxAllowedWidth); // Standard 3:2 negative frame width
 
     // Default ratios based on category if actual is not yet loaded
     const isPortraitCat = photo.category === "portrait";
@@ -174,65 +185,129 @@ export function PhotoLightbox({
     const defaultRatio = isPortraitCat ? 0.66 : isLandscapeCat ? 1.5 : 1.0;
     const ratio = imageAspectRatios[photo.url] || defaultRatio;
 
-    return availableHeight * ratio;
+    // Natural width if matching full film strip height
+    const naturalWidth = availableHeight * ratio;
+
+    // For wide photos, shrink width so auto height letterboxes with black space on top/bottom
+    return Math.min(naturalWidth, maxAllowedWidth);
   };
 
   const GAP_PX = 36; // Gap between frames
+  const VISIBLE_FRAME_RADIUS = 4; // film/negative frames mounted on each side of the current one
+  const LIT_FRAME_RADIUS = 2; // positive frames: only ones that can slide into the light during a drag
+  const PERFORATION_PITCH_PX = 40; // must match the mask tile width in .film-perforations
 
-  // Calculate the visible frame window (linear, no wrapping)
-  const visibleIndices = useMemo(() => {
-    const indices = [];
-    for (let i = -BUFFER; i <= BUFFER; i++) {
-      const idx = currentIndex + i;
-      if (idx >= 0 && idx < photos.length) {
-        indices.push({ relativeIndex: i, photoIndex: idx, photo: photos[idx] });
-      }
-    }
-    return indices;
-  }, [currentIndex, photos, BUFFER]);
-
-  // Calculate X position for each visible photo relative to the center of the screen
-  const getXPosition = (relativeIndex: number) => {
-    if (!photos[currentIndex]) return 0;
-    const centerPhotoWidth = getPhotoWidth(photos[currentIndex]);
-
-    let x = 0;
-
-    if (relativeIndex === 0) return 0;
-
-    if (relativeIndex > 0) {
-      x += centerPhotoWidth / 2 + GAP_PX;
-      for (let i = 1; i < relativeIndex; i++) {
-        const idx = currentIndex + i;
-        if (photos[idx]) {
-          x += getPhotoWidth(photos[idx]) + GAP_PX;
-        }
-      }
-      const targetIdx = currentIndex + relativeIndex;
-      if (photos[targetIdx]) {
-        x += getPhotoWidth(photos[targetIdx]) / 2;
-      }
-      return x;
-    }
-
-    if (relativeIndex < 0) {
-      x -= centerPhotoWidth / 2 + GAP_PX;
-      for (let i = -1; i > relativeIndex; i--) {
-        const idx = currentIndex + i;
-        if (photos[idx]) {
-          x -= getPhotoWidth(photos[idx]) + GAP_PX;
-        }
-      }
-      const targetIdx = currentIndex + relativeIndex;
-      if (photos[targetIdx]) {
-        x -= getPhotoWidth(photos[targetIdx]) / 2;
-      }
-      return x;
-    }
-    return 0;
+  // Shift each row's hole pattern by its x on the strip so holes run evenly across frames and gaps
+  const perforationOffset = (x: number): React.CSSProperties => {
+    const pos = `${-(x % PERFORATION_PITCH_PX)}px 0`;
+    // The hole-lip highlight is a background tile, so it moves with the mask
+    return { maskPosition: pos, WebkitMaskPosition: pos, backgroundPosition: pos };
   };
 
+  // Calculate layout of all frames on a single physical continuous film ribbon
+  const stripLayout = useMemo(() => {
+    let currentLeft = 0;
+    const items: Array<{
+      key: string;
+      photoIndex: number;
+      photo: Photo | null;
+      isEmptyNegative: boolean;
+      width: number;
+      left: number;
+      centerX: number;
+    }> = [];
+
+    const maxAllowedWidth = maxFrameWidth;
+
+    // 1. Leader frame (EXP 00)
+    const leaderWidth = Math.min((STRIP_HEIGHT_PX - 72) * 1.5, maxAllowedWidth);
+    items.push({
+      key: "film-leader",
+      photoIndex: -1,
+      photo: null,
+      isEmptyNegative: true,
+      width: leaderWidth,
+      left: currentLeft,
+      centerX: currentLeft + leaderWidth / 2,
+    });
+    currentLeft += leaderWidth + GAP_PX;
+
+    // 2. Photo frames
+    photos.forEach((p, idx) => {
+      const w = getPhotoWidth(p);
+      items.push({
+        key: `photo-${p.id || idx}`,
+        photoIndex: idx,
+        photo: p,
+        isEmptyNegative: false,
+        width: w,
+        left: currentLeft,
+        centerX: currentLeft + w / 2,
+      });
+      currentLeft += w + GAP_PX;
+    });
+
+    // 3. Trailer frame (EXP END)
+    const trailerWidth = Math.min(
+      (STRIP_HEIGHT_PX - 72) * 1.5,
+      maxAllowedWidth,
+    );
+    items.push({
+      key: "film-trailer",
+      photoIndex: photos.length,
+      photo: null,
+      isEmptyNegative: true,
+      width: trailerWidth,
+      left: currentLeft,
+      centerX: currentLeft + trailerWidth / 2,
+    });
+    currentLeft += trailerWidth;
+
+    // Photo center lookup by photoIndex
+    const photoCenters: Record<number, number> = {};
+    items.forEach((item) => {
+      if (item.photoIndex >= 0 && item.photoIndex < photos.length) {
+        photoCenters[item.photoIndex] = item.centerX;
+      }
+    });
+
+    return { items, totalWidth: currentLeft, photoCenters };
+  }, [
+    photos,
+    STRIP_HEIGHT_PX,
+    imageAspectRatios,
+    isMobile,
+    dimensions.width,
+    getPhotoWidth,
+    maxFrameWidth,
+  ]);
+
+  const targetTrackX = -(stripLayout.photoCenters[currentIndex] ?? 0);
+
   const [showInfo, setShowInfo] = useState(false);
+
+  // The strip's live x (animated, dragged or springing back) and the light panel's width.
+  // Frames are lit from these every frame, so negative turns positive exactly where it crosses the light.
+  const trackX = useMotionValue<number | string>("100vw");
+  const lightTarget = useMotionValue(getPhotoWidth(currentPhoto ?? null) + 16);
+  useEffect(() => {
+    lightTarget.set(getPhotoWidth(currentPhoto ?? null) + 16);
+  });
+  const lightWidth = useSpring(lightTarget, { stiffness: 260, damping: 28, mass: 0.9 });
+
+  // While open, the lightbox covers the page: let decorative effects underneath (gold keycaps) pause
+  useEffect(() => {
+    document.documentElement.setAttribute("data-overlay-open", "");
+    return () => document.documentElement.removeAttribute("data-overlay-open");
+  }, []);
+  // The light window reaches a feather's width past the panel on each side, so the soft edge sits outside it
+  const litWindowWidth = useTransform(() => lightWidth.get() + 2 * LIGHT_FEATHER_PX);
+  // The positive strip's origin is the window's left edge; the film strip's origin is the stage centre
+  const positiveStripX = useTransform(() => toPx(trackX.get()) + litWindowWidth.get() / 2);
+
+  if (!photos || photos.length === 0 || !currentPhoto) {
+    return null;
+  }
 
   return (
     <motion.div
@@ -240,22 +315,38 @@ export function PhotoLightbox({
       animate={{ opacity: 1 }}
       exit={{
         opacity: 0,
-        transition: { duration: 0.3, delay: 0.4 }, // Wait 0.4s (almost full track exit) then fade
+        transition: { duration: 0.25, delay: 0.65 },
       }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "fixed inset-0 z-1000 bg-black/95 flex items-center justify-center overflow-hidden touch-none",
+        "z-1000 fixed inset-0 flex justify-center items-center bg-black/95 overflow-hidden touch-none",
         isMobile ? "flex-col p-1" : "flex-col",
       )}
       onClick={!isMobile ? onClose : undefined}
     >
-      {/* Background Texture / Grain if desired */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-50 contrast-150" />
+      {/* Background Texture / Grain */}
+      <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-10 brightness-50 pointer-events-none contrast-150" />
 
       {/* 1. TOP BAR (Mobile: Holder w/ Close | Desktop: Part of Scanner) */}
       {isMobile && (
-        <div className="w-full max-w-sm mb-2 z-50 pointer-events-auto">
-          <FilmstripHolder showCloseButton={true} onClose={onClose} />
-        </div>
+        <motion.div
+          initial={{ y: -80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{
+            y: -80,
+            opacity: 0,
+            transition: { duration: 0.25, ease: [0.4, 0, 1, 1], delay: 0 },
+          }}
+          transition={{
+            duration: 0.45,
+            ease: [0.16, 1, 0.3, 1],
+            delay: 0.55,
+          }}
+          className="z-50 mb-2 w-full max-w-sm pointer-events-auto"
+        >
+          {/* Close lives in the bottom row on mobile, within thumb reach */}
+          <FilmstripHolder showCloseButton={false} onClose={onClose} />
+        </motion.div>
       )}
 
       {/* SCANNER UI CONTROLS (Desktop Only) */}
@@ -268,6 +359,8 @@ export function PhotoLightbox({
             onNext={handleNext}
             onIndexChange={onIndexChange}
             onClose={onClose}
+            isLoupeActive={isLoupeActive}
+            onToggleLoupe={() => setIsLoupeActive((prev) => !prev)}
             currentPhoto={{
               id: currentPhoto.id,
               title: displayTitle,
@@ -275,7 +368,9 @@ export function PhotoLightbox({
               date: currentPhoto.date,
               camera: currentPhoto.camera,
             }}
-            onCommentClick={() => setShowComments(true)}
+            onCommentClick={
+              enableComments ? () => setShowComments(true) : undefined
+            }
           />
         </div>
       )}
@@ -283,53 +378,40 @@ export function PhotoLightbox({
       {/* 2. MAIN PHOTO AREA */}
       <div
         className={cn(
-          "relative w-full overflow-visible transition-all duration-500 flex items-center justify-center",
+          "relative flex justify-center items-center w-full transition-all duration-500",
           isMobile ? "flex-1" : "h-[80vh] md:h-[90vh] -translate-y-[24px]",
         )}
       >
-        {/* FILM CANISTER - Anchored to the right (Desktop Only) */}
-        {!isMobile && (
-          <motion.div
-            initial={{ x: "100vw", opacity: 1 }}
-            animate={{
-              x: isIntroDone ? "100vw" : 0,
-              opacity: isIntroDone ? 0 : 1,
-            }}
-            exit={{
-              x: 0,
-              opacity: 1,
-              transition: { duration: 0.6, ease: "circOut" },
-            }}
-            transition={{
-              x: {
-                duration: 1.5,
-                ease: isIntroDone ? "circIn" : "circOut",
-              },
-              opacity: {
-                duration: 0.5,
-              },
-            }}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-30 hidden md:flex items-center origin-right"
-            style={{
-              height: STRIP_HEIGHT_PX * 1.5, // Make it tall matches strip height + gaps
-              right: "5%",
-            }}
-          >
-            <FilmCanister
-              totalPhotos={photos.length}
-              className="h-full w-auto drop-shadow-2xl"
-            />
-          </motion.div>
-        )}
+        {/* LIGHTBOX ILLUMINATED LIGHT PANEL (Backlight stage under center active frame) */}
+        <motion.div
+          className="top-1/2 left-1/2 z-0 absolute rounded-sm -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          style={{
+            width: lightWidth,
+            height: STRIP_HEIGHT_PX - 56,
+            background:
+              "radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 65%, transparent 100%)",
+            boxShadow:
+              "0 0 100px rgba(255, 255, 255, 0.07), inset 0 0 40px rgba(255, 255, 255, 0.03)",
+            border: "1px solid rgba(255, 255, 255, 0.07)",
+          }}
+        />
 
         {/* FILMSTRIP HOLDER (Top Plate) - Desktop Only (Mobile uses separate top bar) */}
         {!isMobile && (
           <motion.div
-            initial={{ y: -120 }}
-            animate={{ y: -40 }}
-            exit={{ y: -100 }}
-            transition={{ duration: 0.5, delay: 1 }}
-            className="absolute left-1/2 -translate-x-1/2 z-40 pointer-events-none w-full max-w-[1000px]"
+            initial={{ y: -140, opacity: 0 }}
+            animate={{ y: -44, opacity: 1 }}
+            exit={{
+              y: -140,
+              opacity: 0,
+              transition: { duration: 0.25, ease: [0.4, 0, 1, 1], delay: 0 },
+            }}
+            transition={{
+              duration: 0.45,
+              ease: [0.16, 1, 0.3, 1],
+              delay: 0.55,
+            }}
+            className="left-1/2 z-40 absolute w-full max-w-[1000px] -translate-x-1/2 pointer-events-none"
             style={{
               top: `calc(50% - ${STRIP_HEIGHT_PX / 2}px)`,
               transform: `translate(-50%, -85%)`,
@@ -339,29 +421,44 @@ export function PhotoLightbox({
           </motion.div>
         )}
 
+        {/* UNIFIED CONTINUOUS FILMSTRIP TRACK */}
         <motion.div
           initial={{ x: "100vw" }}
-          animate={{ x: 0 }}
+          animate={{ x: targetTrackX }}
           exit={{
             x: "100vw",
-            transition: { duration: 0.5, ease: "easeInOut" }, // Explicit duration for reliable exit
+            transition: {
+              duration: 0.45,
+              ease: [0.32, 0, 0.67, 0],
+              delay: 0.2,
+            },
           }}
-          transition={{
-            duration: 0.8,
-            ease: "easeOut",
-            delay: 0.2,
-          }}
+          transition={
+            !isIntroDone
+              ? { duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0 }
+              : { type: "spring", stiffness: 260, damping: 28, mass: 0.9 }
+          }
           onAnimationComplete={() => {
             if (!isIntroDone) setIsIntroDone(true);
           }}
-          className="relative w-full h-full cursor-grab active:cursor-grabbing"
+          className="top-1/2 left-1/2 z-10 absolute cursor-grab active:cursor-grabbing select-none will-change-transform"
+          style={{
+            x: trackX,
+            height: STRIP_HEIGHT_PX,
+            width: stripLayout.totalWidth,
+            marginTop: -STRIP_HEIGHT_PX / 2,
+          }}
           onClick={(e) => e.stopPropagation()}
+          onContextMenu={handlePhotoContextMenu}
           drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.4}
+          dragConstraints={{
+            left: targetTrackX - 350,
+            right: targetTrackX + 350,
+          }}
+          dragElastic={0.2}
           onDragEnd={(_, info) => {
             const swipeThreshold = 50;
-            const velocityThreshold = 500;
+            const velocityThreshold = 400;
             if (
               info.offset.x < -swipeThreshold ||
               info.velocity.x < -velocityThreshold
@@ -375,174 +472,311 @@ export function PhotoLightbox({
             }
           }}
         >
-          <AnimatePresence initial={false}>
-            {visibleIndices.map(({ relativeIndex, photoIndex, photo }) => {
-              const xPos = getXPosition(relativeIndex);
-              const isCenter = relativeIndex === 0;
+          {stripLayout.items.map((item) => {
+            // Only mount frames near the current one. A drag moves at most ~350px, so
+            // anything further than a few frames away can never reach the screen.
+            if (Math.abs(item.photoIndex - currentIndex) > VISIBLE_FRAME_RADIUS) return null;
+            const isCenter = item.photoIndex === currentIndex;
 
-              return (
-                <motion.div
-                  key={photoIndex} // Most stable key for linear strips
-                  initial={
-                    isIntroDone && !isMobile
-                      ? {
-                          x: xPos + (relativeIndex > 0 ? 800 : -800),
-                          opacity: 0,
-                          filter: "blur(10px)",
-                        }
-                      : { x: xPos, opacity: 1, filter: "blur(0px)" }
-                  }
-                  animate={{
-                    x: xPos,
-                    opacity: 1,
-                    filter: "blur(0px)",
-                    zIndex: isCenter ? 20 : 10 - Math.abs(relativeIndex),
-                  }}
-                  exit={{
-                    x: xPos + (relativeIndex > 0 ? 800 : -800),
-                    opacity: 0,
-                    filter: "blur(20px)",
-                    scale: 0.8,
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 120,
-                    damping: 30,
-                    mass: 0.8,
-                  }}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col"
-                  style={{
-                    width: getPhotoWidth(photo),
-                    height: STRIP_HEIGHT_PX,
-                    position: "absolute",
-                  }}
-                >
-                  {/* Top Sprockets */}
-                  <div className="h-9 w-full bg-black  flex justify-between items-start px-1 overflow-hidden shrink-0">
-                    {Array.from({
-                      length: Math.floor(getPhotoWidth(photo) / 40),
-                    }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="w-4 h-5 bg-white/10 rounded-[4px] mx-1 mt-2 border-b-2 border-white/10 shrink-0"
-                      />
-                    ))}
+            return (
+              <div
+                key={item.key}
+                className={cn(
+                  "top-0 bottom-0 absolute flex flex-col select-none",
+                  isCenter ? "z-30" : "z-10",
+                )}
+                style={{
+                  left: item.left,
+                  width: item.width,
+                  height: STRIP_HEIGHT_PX,
+                }}
+              >
+                {/* Top perforations: holes are masked out, offset by the frame's position so they line up along the whole strip */}
+                <div aria-hidden className="film-perforations w-full h-9 shrink-0" style={perforationOffset(item.left)} />
+
+                {/* Film body behind the frame window, so its rounded corners sit on black film */}
+                <div className="flex flex-1 min-h-0 bg-black">
+
+                {/* Frame Content: Photo or Empty Negative */}
+                {item.isEmptyNegative ? (
+                  <div className="relative flex flex-col flex-1 justify-center items-center bg-[#090a0d] rounded-md overflow-hidden select-none">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_0%,transparent_75%)]" />
+                    <div className=" font-semibold text-[11px] text-neutral-500/40 uppercase tracking-widest">
+                      {item.photoIndex < 0 ? "◀ FILM LEADER" : "FILM TRAILER ▶"}
+                    </div>
+                    <div className="mt-1 text-[9px] text-amber-500/20">
+                      {item.photoIndex < 0
+                        ? "EXP 00"
+                        : `EXP ${photos.length + 1}`}
+                    </div>
                   </div>
-
-                  {/* Photo Frame */}
+                ) : item.photo ? (
                   <div
-                    className="relative flex-1 overflow-hidden border-b-2 border-white/20 inset-shadow-sm/50 flex items-center justify-center"
+                    ref={isCenter ? activePhotoContainerRef : undefined}
+                    className="relative inset-shadow-sm/50 flex flex-1 justify-center items-center bg-black rounded-md overflow-hidden cursor-pointer"
                     onClick={() => {
                       if (!isCenter) {
-                        onIndexChange(photoIndex);
+                        onIndexChange(item.photoIndex);
                       }
                     }}
                   >
+                    {/* Layer 1: Authentic Film Negative (Inverted, warm orange/amber film base, unlit) */}
                     <div
                       className={cn(
-                        "flex items-center justify-center transition-all duration-500 ease-out",
-                        !isCenter &&
-                          "invert hue-rotate-180 contrast-125 saturate-50 opacity-10",
+                        "absolute inset-0 flex justify-center items-center rounded-md pointer-events-none opacity-10 will-change-transform",
                       )}
-                      style={(() => {
-                        if (!isMobile || !isCenter)
-                          return { width: "100%", height: "100%" };
-
-                        const ratio = imageAspectRatios[photo.url] || 1.5;
-                        const isLandscape = ratio > 1;
-                        const vmin = 8; // px margin
-
-                        if (isLandscape) {
-                          return {
-                            width: `calc((100vw - ${vmin}px) * ${ratio})`,
-                            height: `calc(100vw - ${vmin}px)`,
-                            rotate: "90deg",
-                            transformOrigin: "center center",
-                            flexShrink: 0,
-                            zIndex: 10,
-                          };
-                        } else {
-                          return {
-                            width: `calc(100vw - ${vmin}px)`,
-                            height: `calc((100vw - ${vmin}px) / ${ratio})`,
-                            rotate: "0deg",
-                            flexShrink: 0,
-                            zIndex: 10,
-                          };
-                        }
-                      })()}
+                      style={{ width: "100%", height: "100%" }}
                     >
                       <SmartImage
-                        src={photo.url}
-                        alt={photo.title || ""}
-                        width={isCenter ? (isMobile ? 800 : 1600) : 400} // Reduce mobile res to 800
-                        priority={true}
+                        src={item.photo.url}
+                        alt={item.photo.title || ""}
+                        width={400}
+                        priority={false}
                         showAltOnHover={false}
-                        className={cn(
-                          "w-full h-full object-contain rounded-xs transition-shadow duration-500",
-                          isMobile &&
-                            isCenter &&
-                            "shadow-[0_20px_50px_rgba(0,0,0,0.8)]",
-                        )}
+                        className="opacity-50 brightness-75 hue-rotate-180 invert sepia-[0.3] rounded-md w-full h-full object-contain filter contrast-125"
                         draggable={false}
-                        onLoad={(e) => {
-                          handleImageLoad(
-                            photo.url,
-                            e.currentTarget.naturalWidth,
-                            e.currentTarget.naturalHeight,
-                          );
-                        }}
+                        onLoad={(e) =>
+                          item.photo &&
+                          handleImageLoad(item.photo.url, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                        }
                       />
+                      {/* Negative film tint overlay */}
+                      <div className="absolute inset-0 bg-amber-950/20 rounded-md pointer-events-none mix-blend-color" />
                     </div>
+
 
                     {/* Film Edge Numbers / Marking */}
-                    <div className="absolute bottom-8 -left-2 text-[10px] font-mono text-amber-500/50 -rotate-90 origin-bottom-right">
-                      {photoIndex + 1} A
+                    <div className="bottom-8 left-2 absolute text-[10px] text-amber-500/50 -rotate-90 origin-bottom-right select-none">
+                      {item.photoIndex + 1} A
                     </div>
                   </div>
+                ) : null}
 
-                  {/* Bottom Sprockets */}
-                  <div className="h-9 w-full bg-black  flex justify-between items-end px-1 overflow-hidden shrink-0">
-                    {Array.from({
-                      length: Math.floor(getPhotoWidth(photo) / 40),
-                    }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="w-4 h-5 bg-white/10 rounded-[4px] mx-1 mb-2 border-b-2 border-white/10 "
-                      />
-                    ))}
-                  </div>
+                </div>
 
-                  {/* FILM CONNECTOR (Right Side Gap Filler) */}
-                  <div className="absolute top-0 bottom-0 right-[-40px] w-[40px] bg-black flex flex-col z-10 pointer-events-none">
-                    {/* Connector Top Sprockets */}
-                    <div className="h-9 w-full flex items-start justify-center mt-2">
-                      <div className="w-4 h-5 bg-white/10 rounded-[4px] mx-1  border-b-2 border-white/10 " />
-                    </div>
-                    {/* Connector Body */}
-                    <div className="flex-1 bg-black border-y-[6px] border-black" />
-                    {/* Connector Bottom Sprockets */}
-                    <div className="h-9 w-full flex items-end justify-center mb-2">
-                      <div className="w-4 h-5 bg-white/10 rounded-[4px] mx-1  border-b-2 border-white/10 " />
-                    </div>
+                {/* Bottom perforations */}
+                <div aria-hidden className="film-perforations w-full h-9 shrink-0" style={perforationOffset(item.left)} />
+
+                {/* Film Connector to Next Frame (Right side bridge) */}
+                <div
+                  aria-hidden
+                  className="top-0 bottom-0 z-10 absolute flex flex-col pointer-events-none"
+                  style={{
+                    right: -GAP_PX,
+                    width: GAP_PX,
+                  }}
+                >
+                  <div className="film-perforations w-full h-9 shrink-0" style={perforationOffset(item.left + item.width)} />
+                  <div className="flex-1 bg-black" />
+                  <div className="film-perforations w-full h-9 shrink-0" style={perforationOffset(item.left + item.width)} />
+                </div>
+              </div>
+            );
+          })}
+        </motion.div>
+
+        {/* LIGHT WINDOW: fixed over the light panel with a fixed feathered mask. A positive-only copy of
+            the strip slides inside it on the same x, so a frame turns positive exactly where it crosses
+            the light, and sliding is a pure translate (no per-frame repaint). */}
+        <motion.div
+          aria-hidden={!isLoupeActive}
+          className="top-1/2 left-1/2 z-20 absolute overflow-hidden pointer-events-none"
+          style={{
+            x: "-50%",
+            width: litWindowWidth,
+            height: FRAME_HEIGHT_PX,
+            marginTop: -STRIP_HEIGHT_PX / 2 + 36, // below the top perforation row
+            WebkitMaskImage: LIGHT_WINDOW_MASK,
+            maskImage: LIGHT_WINDOW_MASK,
+          }}
+        >
+          <motion.div className="top-0 left-0 absolute h-full will-change-transform" style={{ x: positiveStripX }}>
+            {stripLayout.items.map((item) => {
+              if (!item.photo || Math.abs(item.photoIndex - currentIndex) > LIT_FRAME_RADIUS) return null;
+              const isCenter = item.photoIndex === currentIndex;
+              return (
+                <div
+                  key={item.key}
+                  className={cn(
+                    "top-0 absolute flex justify-center items-center bg-black rounded-md h-full overflow-hidden",
+                    isCenter && isLoupeActive && "pointer-events-auto",
+                  )}
+                  style={{ left: item.left, width: item.width }}
+                >
+                      {isCenter ? (
+                        isLoupeActive ? (
+                          <Magnify
+                            enabled={true}
+                            imageSrc={item.photo.url}
+                            zoomModifier="shift"
+                            size={180}
+                            zoom={2}
+                            follow={0.1}
+                            hud={0.8}
+                            aberration={0.1}
+                            haze={0.08}
+                            rippleSpeed={650}
+                            rippleWidth={2}
+                            rippleBendWidth={85}
+                            rippleBend={20}
+                            rippleGlow={1.95}
+                            ring
+                            crosshair={false}
+                            ticks={false}
+                            brackets={false}
+                            dot
+                            grid={false}
+                            readout
+                            ripples={false}
+                            scrollZoom
+                            color={[0.8353, 0.9882, 1]}
+                            className="relative flex justify-center items-center w-full h-full"
+                          >
+                            <SmartImage
+                              src={item.photo.url}
+                              alt={item.photo.title || ""}
+                              width={isMobile ? 800 : 1600}
+                              priority={true}
+                              showAltOnHover={false}
+                              className={cn(
+                                "rounded-md w-full h-full object-contain transition-shadow duration-500",
+                                isMobile &&
+                                  "shadow-[0_20px_50px_rgba(0,0,0,0.8)]",
+                              )}
+                              crossOrigin="anonymous"
+                              draggable={false}
+                              onLoad={(e) => {
+                                if (item.photo) {
+                                  handleImageLoad(
+                                    item.photo.url,
+                                    e.currentTarget.naturalWidth,
+                                    e.currentTarget.naturalHeight,
+                                  );
+                                }
+                              }}
+                            />
+                          </Magnify>
+                        ) : (
+                          <SmartImage
+                            src={item.photo.url}
+                            alt={item.photo.title || ""}
+                            width={isMobile ? 800 : 1600}
+                            priority={true}
+                            showAltOnHover={false}
+                            className={cn(
+                              "rounded-md w-full h-full object-contain transition-shadow duration-500",
+                              isMobile &&
+                                "shadow-[0_20px_50px_rgba(0,0,0,0.8)]",
+                            )}
+                            crossOrigin="anonymous"
+                            draggable={false}
+                            onLoad={(e) => {
+                              if (item.photo) {
+                                handleImageLoad(
+                                  item.photo.url,
+                                  e.currentTarget.naturalWidth,
+                                  e.currentTarget.naturalHeight,
+                                );
+                              }
+                            }}
+                          />
+                        )
+                      ) : (
+                        <SmartImage
+                          src={item.photo.url}
+                          alt={item.photo.title || ""}
+                          width={400}
+                          priority={false}
+                          showAltOnHover={false}
+                          className="rounded-md w-full h-full object-contain"
+                          crossOrigin="anonymous"
+                          draggable={false}
+                          onLoad={(e) =>
+                            item.photo &&
+                            handleImageLoad(item.photo.url, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                          }
+                        />
+                      )}
+                  <div className="bottom-8 left-2 absolute text-[10px] text-amber-500/50 -rotate-90 origin-bottom-right select-none">
+                    {item.photoIndex + 1} A
                   </div>
-                </motion.div>
+                </div>
               );
             })}
-          </AnimatePresence>
+          </motion.div>
         </motion.div>
       </div>
 
       {/* 3. BOTTOM BAR (Mobile Only) */}
       {isMobile && (
-        <div className="w-full z-50 pointer-events-auto mt-auto flex justify-center">
+        <motion.div
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{
+            y: 80,
+            opacity: 0,
+            transition: { duration: 0.25, ease: [0.4, 0, 1, 1], delay: 0 },
+          }}
+          transition={{
+            duration: 0.45,
+            ease: [0.16, 1, 0.3, 1],
+            delay: 0.55,
+          }}
+          className="z-50 flex flex-col items-center mt-auto w-full pointer-events-auto"
+        >
+          {/* Like / chat / share, when enabled (renders nothing otherwise) */}
           <MechanicalSocialBar
             variant="mobile"
             photoId={currentPhoto.id || ""}
-            onCommentClick={() => setShowComments(true)}
-            onInfoClick={() => setShowInfo(true)}
+            onCommentClick={
+              enableComments ? () => setShowComments(true) : undefined
+            }
           />
-        </div>
+          {/* Thumb row, same keys as the desktop scanner: info bottom-left, prev/next in the
+              middle, close bottom-right where the right thumb rests */}
+          <div className="flex justify-between items-center gap-2 bg-[#141518] shadow-[0_-10px_50px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.05)] mx-auto px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-white/10 border-t-2 rounded-t-2xl w-full max-w-md">
+            <KeyCapButton
+              onClick={() => setShowInfo(true)}
+              withSocket={true}
+              size="xl"
+              innerClassName="px-3 py-3"
+              aria-label="Photo info"
+            >
+              <Info className="w-4 h-4 stroke-[2.5] text-white shrink-0" />
+            </KeyCapButton>
+
+            <KeyCapSocket className="gap-2">
+              <KeyCapButton
+                onClick={handlePrev}
+                withSocket={false}
+                size="xl"
+                innerClassName="px-5 py-3"
+                aria-label="Previous photo"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.5] text-white shrink-0" />
+              </KeyCapButton>
+              <KeyCapButton
+                onClick={handleNext}
+                withSocket={false}
+                size="xl"
+                innerClassName="px-5 py-3"
+                aria-label="Next photo"
+              >
+                <ArrowRight className="w-4 h-4 stroke-[2.5] text-white shrink-0" />
+              </KeyCapButton>
+            </KeyCapSocket>
+
+            <KeyCapButton
+              onClick={onClose}
+              withSocket={true}
+              size="xl"
+              innerClassName="px-3 py-3"
+              aria-label="Close lightbox"
+            >
+              <Power className="w-4 h-4 stroke-[2.5] text-red-300 shrink-0" />
+            </KeyCapButton>
+          </div>
+        </motion.div>
       )}
 
       {/* Info Modal / Overlay for mobile */}
@@ -554,26 +788,28 @@ export function PhotoLightbox({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowInfo(false)}
-              className="fixed inset-0 bg-black/80 z-60 backdrop-blur-sm"
+              className="z-60 fixed inset-0 bg-black/80 backdrop-blur-sm"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 inset-x-0 z-70 bg-neutral-900 border-t border-white/10 rounded-t-4xl shadow-2xl p-6 flex flex-col items-center"
+              className="bottom-0 z-70 fixed inset-x-0 flex flex-col items-center bg-neutral-900 shadow-2xl p-6 border-white/10 border-t rounded-t-4xl"
             >
-              <div className="w-12 h-1 bg-white/10 rounded-full mb-6" />
+              <div className="bg-white/10 mb-6 rounded-full w-12 h-1" />
               <RetroDisplay
                 title={displayTitle}
                 place={displayPlace}
                 date={currentPhoto.date}
                 camera={currentPhoto.camera}
+                currentIndex={currentIndex}
+                totalPhotos={photos.length}
                 className="w-full max-w-sm"
               />
               <button
                 onClick={() => setShowInfo(false)}
-                className="mt-8 px-8 py-3 bg-white/5 border border-white/10 rounded-full text-white/50 font-mono text-sm uppercase tracking-widest active:bg-white/10 transition-colors"
+                className="bg-white/5 active:bg-white/10 mt-8 px-8 py-3 border border-white/10 rounded-full text-white/50 text-sm uppercase tracking-widest transition-colors"
               >
                 Close Info
               </button>
@@ -584,7 +820,7 @@ export function PhotoLightbox({
 
       {/* Comments Modal */}
       <AnimatePresence>
-        {showComments && (
+        {enableComments && showComments && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
@@ -594,7 +830,7 @@ export function PhotoLightbox({
                 e.stopPropagation();
                 setShowComments(false);
               }}
-              className="fixed inset-0 bg-black/80 z-60 backdrop-blur-sm"
+              className="z-60 fixed inset-0 bg-black/80 backdrop-blur-sm"
             />
             <motion.div
               initial={{ y: "100%" }}
@@ -602,20 +838,20 @@ export function PhotoLightbox({
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               onClick={(e) => e.stopPropagation()}
-              className="fixed bottom-0 inset-x-0 z-70 bg-[#111] border-t border-white/10 rounded-t-4xl shadow-2xl h-[85vh] flex flex-col max-w-2xl mx-auto w-full"
+              className="bottom-0 z-70 fixed inset-x-0 flex flex-col bg-[#111] shadow-2xl mx-auto border-white/10 border-t rounded-t-4xl w-full max-w-2xl h-[85vh]"
             >
-              <div className="flex items-center justify-between p-6 border-b border-white/5">
-                <h3 className="text-xl  text-amber-500 uppercase font-bold ">
+              <div className="flex justify-between items-center p-6 border-white/5 border-b">
+                <h3 className="font-bold text-amber-500 text-xl uppercase">
                   {t.comments.comments}
                 </h3>
                 <button
                   onClick={() => setShowComments(false)}
-                  className="text-white/50 hover:text-white font-mono text-sm"
+                  className=" text-white/50 hover:text-white text-sm"
                 >
                   {t.comments.close}
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto p-6">
+              <div className="flex-1 p-6 overflow-y-auto">
                 {currentPhoto.id ? (
                   <CommentsSection photoId={currentPhoto.id as string} />
                 ) : (
@@ -629,3 +865,16 @@ export function PhotoLightbox({
     </motion.div>
   );
 }
+
+/** Soft edge of the light, in px, so the switch from negative to positive isn't a hard line. */
+const LIGHT_FEATHER_PX = 28;
+
+/** Motion values may briefly hold a unit string (the strip enters from "100vw"). */
+function toPx(v: number | string): number {
+  if (typeof v === "number") return v;
+  const n = parseFloat(v);
+  return v.endsWith("vw") ? (n * window.innerWidth) / 100 : n;
+}
+
+/** Fixed mask for the light window: fully lit in the middle, fading out over the feather on both sides. */
+const LIGHT_WINDOW_MASK = `linear-gradient(to right, transparent 0, #000 ${LIGHT_FEATHER_PX}px, #000 calc(100% - ${LIGHT_FEATHER_PX}px), transparent 100%)`;

@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from "react";
-import { useParams, Link, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 import { type Photo } from "@/data/photos.ts";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar } from "lucide-react";
+import { ArrowLeft, Calendar, Images, MapPin, Tag } from "lucide-react";
+import { GlassScreen } from "@/components/gallery/GlassScreen";
+import { GlowContent } from "@/components/gallery/GlowContent";
 import { motion, AnimatePresence } from "motion/react";
 import { PhotoLightbox } from "@/components/gallery/PhotoLightboxNew";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -12,6 +13,16 @@ import { NotFound } from "@/pages/404";
 import { getBlogPost, getBlogPosts } from "@/lib/contentful";
 import type { BlogPost as BlogPostType } from "@/data/photos";
 import { useAllPhotos } from "@/hooks/usePhotos";
+import {
+  PostageStamp,
+  getDeterministicStampTransform,
+} from "@/components/ui/PostageStamp";
+import { getStoryCoverPosition } from "@/data/storyCovers";
+import { PostcardBack } from "@/components/ui/PostcardBack";
+import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
+import { BlogGallerySwitcher } from "@/components/blog/gallery/BlogGallerySwitcher";
+import { KeyCapButton } from "@/components/ui/KeyCapButton";
+import { PostNavigation } from "@/components/blog/PostNavigation";
 
 export function BlogPost() {
   const { t } = useLanguage();
@@ -21,7 +32,9 @@ export function BlogPost() {
   const [allPosts, setAllPosts] = useState<BlogPostType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const boundingRef = useRef<DOMRect | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -128,148 +141,327 @@ export function BlogPost() {
 
   const translated = (t.data.blog as any)[post.id] || {};
   const title = translated.title || post.title;
+  const locationText =
+    translated.place ||
+    translated.city ||
+    post.place ||
+    post.city ||
+    t.postcard.unknownLocation;
+  const { rotation, offsetX, offsetY } = getDeterministicStampTransform(
+    post.id || title,
+  );
+
+  const currentPostIndex = allPosts.findIndex((p) => p.id === post.id);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="min-h-screen pt-32 pb-20 bg-background"
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="min-h-screen pt-10 md:pt-14 pb-20 bg-background"
     >
       <SEO title={title} image={post.coverImage} type="article" />
-      <article className="container mx-auto px-6 max-w-4xl cursor-default">
-        <div className="mb-8">
-          <div className="flex items-center justify-center gap-4 text-sm text-gray-400 mb-4 w-fill">
-            <Link to="/blog">
-              <Button
-                variant="ghost"
-                className=" text-gray-400 hover:text-amber-500 hover:bg-transparent hover:underline underline-offset-4 w-fill md:w-fit"
+      <article className="container mx-auto px-6 max-w-9xl cursor-default">
+        {/* Post header: lightbox-style control panel, back key beside a glass screen */}
+        <header className="flex justify-center mb-8 md:mb-10 max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+            className="flex flex-col sm:flex-row items-stretch gap-3 md:gap-5 bg-[#1a1a1a] shadow-[0_10px_40px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.05)] px-2 md:px-4 py-2 border-white/5 border-t-2 border-l rounded-xl w-full  max-w-full plastic-texture"
+          >
+            <KeyCapButton
+              to="/gallery?view=stories"
+              withSocket={true}
+              size="xl"
+              // Full width on mobile, where the key sits above the screen
+              className="w-full sm:w-auto"
+              socketClassName="w-full sm:w-auto shrink-0 self-stretch sm:self-center h-fit"
+              innerClassName="px-4 py-3 text-sm font-semibold"
+            >
+              <span className="flex items-center gap-2">
+                <ArrowLeft className="w-4 h-4 stroke-[2.5] text-white group-hover:text-neutral-400 shrink-0 transition-all duration-300 group-hover:-translate-x-0.5" />
+                <span className="uppercase tracking-wider">{t.blog.back}</span>
+              </span>
+            </KeyCapButton>
+
+            {/* Same glass CRT screen as the lightbox info display */}
+            <GlassScreen
+              // flex-1 only in the sm row: in the mobile column, flex-basis 0 + overflow-hidden collapses the screen and clips its text
+              className="sm:flex-1 w-full min-w-0 items-stretch"
+              contentClassName="flex flex-col gap-1 text-amber-100 w-full"
+            >
+              {/* Glow drawn inside one h1 (GlowContent would repeat the heading 3x in the DOM) */}
+              <h1 className="relative mx-0.5 font-bold uppercase tracking-wider text-lg md:text-xl leading-tight wrap-break-word sm:truncate drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]">
+                <span className="relative z-10">{title}</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 blur-sm opacity-40 text-amber-400 pointer-events-none"
+                >
+                  {title}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 blur-[1.5px] opacity-50 text-amber-300 pointer-events-none"
+                >
+                  {title}
+                </span>
+              </h1>
+
+              <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 mx-0.5 text-xs md:text-sm text-amber-100/70">
+                {[
+                  {
+                    label: t.blog.metaCategory,
+                    icon: Tag,
+                    value:
+                      t.gallery.tagCategories[
+                        post.category as keyof typeof t.gallery.tagCategories
+                      ] ||
+                      post.category ||
+                      "Photography",
+                    accent: true,
+                  },
+                  { label: t.blog.metaDate, icon: Calendar, value: post.date },
+                  {
+                    label: t.blog.metaPlace,
+                    icon: MapPin,
+                    value: locationText,
+                  },
+                  {
+                    label: t.blog.metaPhotos,
+                    icon: Images,
+                    value:
+                      postPhotos.length > 0 ? String(postPhotos.length) : null,
+                  },
+                ]
+                  .filter((item) => item.value)
+                  .map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-start sm:items-center gap-1.5 min-w-0"
+                      title={item.label}
+                    >
+                      <dt>
+                        <span className="sr-only">{item.label}</span>
+                        <GlowContent
+                          blurAmount="blur-sm"
+                          glowOpacity="opacity-30"
+                          variant="amber"
+                        >
+                          <item.icon aria-hidden="true" className="w-3 h-3" />
+                        </GlowContent>
+                      </dt>
+                      {/* Wraps on mobile instead of cutting off; one line from sm */}
+                      <dd className="min-w-0 wrap-break-word sm:truncate tabular-nums">{item.value}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </GlassScreen>
+          </motion.div>
+        </header>
+
+        {/* Postcard Presentation Wrapper with 3D Flip */}
+        <div
+          className="relative max-w-5xl mx-auto mb-12"
+          style={{ perspective: "1500px" }}
+        >
+          {/* Flip Toggle Pill */}
+
+          {/* 3D Flippable Card Container with Hover Panning & Backside Tilting */}
+          <div
+            onClick={() => setIsCardFlipped((prev) => !prev)}
+            onMouseLeave={(ev) => {
+              boundingRef.current = null;
+              ev.currentTarget.style.setProperty("--x-rotation", "0deg");
+              ev.currentTarget.style.setProperty("--y-rotation", "0deg");
+            }}
+            onMouseEnter={(ev) => {
+              boundingRef.current = ev.currentTarget.getBoundingClientRect();
+            }}
+            onMouseMove={(ev) => {
+              if (!boundingRef.current) return;
+              const x = ev.clientX - boundingRef.current.left;
+              const y = ev.clientY - boundingRef.current.top;
+              const xPercentage = x / boundingRef.current.width;
+              const yPercentage = y / boundingRef.current.height;
+              const xRotation = (xPercentage - 0.5) * 10;
+              const yRotation = (0.5 - yPercentage) * 10;
+
+              const tiltX = isCardFlipped ? -yRotation : yRotation;
+              const tiltY = isCardFlipped ? -xRotation : xRotation;
+
+              ev.currentTarget.style.setProperty("--x-rotation", `${tiltX}deg`);
+              ev.currentTarget.style.setProperty("--y-rotation", `${tiltY}deg`);
+              ev.currentTarget.style.setProperty(
+                "--x",
+                `${xPercentage * 100}%`,
+              );
+              ev.currentTarget.style.setProperty(
+                "--y",
+                `${yPercentage * 100}%`,
+              );
+            }}
+            className="group relative w-full cursor-pointer transition-transform duration-700 ease-out select-none"
+            style={{
+              transformStyle: "preserve-3d",
+              transform: isCardFlipped
+                ? "rotateX(180deg) rotateX(var(--x-rotation, 0deg)) rotateY(var(--y-rotation, 0deg))"
+                : "rotateX(var(--x-rotation, 0deg)) rotateY(var(--y-rotation, 0deg))",
+            }}
+          >
+            {/* FRONT SIDE: Physical Postcard Cover (Photo + Stamp + Title) */}
+            <div
+              className="relative w-full rounded-md dark:bg-neutral-100 bg-neutral-800 p-2 pb-0 sm:p-3 sm:pb-0 md:p-4 md:pb-0 shadow-[0_4px_20px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.18)] border border-neutral-700/50 flex flex-col text-neutral-700 overflow-hidden"
+              style={{
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+              }}
+            >
+              {/* Adapted Tactile Postcard Cardstock Texture */}
+              <div className="absolute inset-0 rounded-md overflow-hidden pointer-events-none z-0">
+                <AdaptedPaperTexture
+                  variant="postcard"
+                  className="w-full h-full opacity-70 dark:opacity-85 mix-blend-multiply dark:mix-blend-normal"
+                />
+              </div>
+
+              {/* Physical Postage Stamp (Bigger, natural image, tighter shadow) */}
+              <div
+                className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 md:top-4 md:right-4 z-30 transition-transform duration-300 pointer-events-none"
+                style={{
+                  transform: `rotate(${rotation}deg) translate(${offsetX}px, ${offsetY}px)`,
+                }}
               >
-                <ArrowLeft className="mr-2 w-4 h-4" /> {t.blog.back}
-              </Button>
-            </Link>
-          </div>
-          <div className="flex flex-col items-center justify-center gap-4 my-16">
-            <span className="bg-amber-500/10 text-amber-500 px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider">
-              {t.gallery.tagCategories[
-                post.category as keyof typeof t.gallery.tagCategories
-              ] ||
-                post.category ||
-                "Photography"}
-            </span>
-            <h1 className="text-4xl md:text-6xl font-bold  leading-tight text-foreground text-center font-script1">
-              {title}
-            </h1>
-            <div className="flex items-center gap-3 mt-4">
-              <Calendar className="w-4 h-4" />
-              <span>{post.date}</span>
+                <PostageStamp
+                  category={post.category}
+                  place={post.place}
+                  city={post.city}
+                  title={title}
+                  id={post.id}
+                  size="xl"
+                  drawn
+                />
+              </div>
+
+              {/* Photo Frame */}
+              <div className="rounded-sm overflow-hidden border border-t-neutral-600 border-b-neutral-200 border-x-neutral-400 relative aspect-video w-full bg-neutral-900 z-10">
+                <div className="relative w-full h-full">
+                  <h2
+                    style={{
+                      WebkitTextStrokeWidth: "0.5px",
+                      WebkitTextStrokeColor: "rgba(0, 0, 0, 0.5)",
+                    }}
+                    className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-debossed mix-blend-hard-light text-center z-10 opacity-95 absolute inset-0 flex items-center justify-center font-script1 leading-tight transition-all duration-200 text-balance px-4"
+                  >
+                    {title}
+                  </h2>
+                  <img
+                    src="/noise.svg"
+                    alt="noise"
+                    className="absolute inset-0 z-10 opacity-40 pointer-events-none"
+                  />
+                  <div className="absolute inset-0 bg-black/15 z-10" />
+                  <SmartImage
+                    src={post.coverImage}
+                    alt={title}
+                    width={1600}
+                    priority={true}
+                    objectPosition={
+                      getStoryCoverPosition(post.id) ||
+                      getStoryCoverPosition(post.coverImage) ||
+                      (post.coverImageCrop === "top" ? "50% 0%" : undefined)
+                    }
+                    className={`w-full h-full object-cover ${post.coverImageCrop && !getStoryCoverPosition(post.id) && !getStoryCoverPosition(post.coverImage) ? `object-${post.coverImageCrop}` : "object-center"}`}
+                  />
+                </div>
+              </div>
+
+              {/* Postcard Bottom Metadata Bar (matching gallery PostCard) */}
+              <div className="flex flex-row justify-between items-center px-1 py-1.5 sm:px-2 sm:py-2 md:px-3 md:py-2.5 w-full h-fit text-white relative z-10">
+                <div className="flex items-center gap-2 md:gap-3 min-w-0 font-bold uppercase">
+                  <div className="flex items-top gap-0.5 shrink-0 text-xs md:text-sm">
+                    <span className="tabular-nums text-neutral-500 group-hover:text-neutral-400 font-bold">
+                      {post.date}
+                    </span>
+                  </div>
+                  <div className="flex items-top gap-0.5 min-w-0 truncate text-xs md:text-sm">
+                    <span className="truncate text-neutral-500 group-hover:text-neutral-400 font-bold">
+                      {locationText}
+                    </span>
+                  </div>
+                </div>
+                {/* Click to flip affordance on blog postcard */}
+                <div className="text-neutral-500 group-hover:text-neutral-400 uppercase font-bold text-xs md:text-sm gap-1.5 items-center flex shrink-0">
+                  <span>{t.postcard.flipCard}</span>
+                  <span className="text-sm">↺</span>
+                </div>
+              </div>
+
+              {/* Prominent noticeable light / glare under cursor on hover */}
+              <div
+                className="absolute inset-0 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                style={{
+                  background:
+                    "radial-gradient(circle 400px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.12) 40%, transparent 75%)",
+                  mixBlendMode: "soft-light",
+                }}
+              />
+              <div
+                className="absolute inset-0 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                style={{
+                  background:
+                    "radial-gradient(circle 280px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.1), transparent 70%)",
+                }}
+              />
+            </div>
+
+            {/* BACK SIDE: Vintage Postcard Reverse Side */}
+            <div
+              className="absolute inset-0 w-full h-full"
+              style={{
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+                transform: "rotateX(180deg)",
+              }}
+            >
+              <PostcardBack
+                category={post.category}
+                place={post.place}
+                city={post.city}
+                title={title}
+                id={post.id}
+                date={post.date}
+                tags={Array.from(
+                  new Set(postPhotos.flatMap((p) => p.tags || [])),
+                )}
+                photoCount={postPhotos.length}
+              />
             </div>
           </div>
         </div>
 
-        <div className="aspect-video w-full rounded-xl overflow-hidden mb-12 bg-gray-900 border-3 border-neutral-800 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
-          <SmartImage
-            src={post.coverImage}
-            alt={title}
-            width={1600}
-            priority={true}
-            className={`w-full h-full object-cover object-${post.coverImageCrop}`}
+        <div className="mt-16">
+          <BlogGallerySwitcher
+            photos={postPhotos}
+            onPhotoClick={(index) => {
+              setCurrentImageIndex(index);
+              setIsLightboxOpen(true);
+            }}
+            title={title}
           />
         </div>
 
-        <div className="mt-16">
-          <h2 className="text-2xl font-bold text-foreground mb-8">
-            {t.blog.gallery}
-          </h2>
-          <div className="columns-3 md:columns-3 lg:columns-3 gap-1 md:gap-4 space-y-1 md:space-y-4">
-            {postPhotos.map((photo, index) => (
-              <motion.div
-                key={photo.id}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="relative overflow-hidden rounded-sm md:rounded-lg cursor-pointer bg-gray-900 group break-inside-avoid mb-1 md:mb-4"
-                onClick={() => {
-                  setCurrentImageIndex(index);
-                  setIsLightboxOpen(true);
-                }}
-              >
-                <SmartImage
-                  src={photo.url}
-                  alt={photo.title || ""}
-                  width={1200}
-                  priority={index < 3}
-                  className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-110 border dark:border-neutral-800"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-16 pt-8  flex flex-col gap-8">
-          <div className="flex justify-between items-center pt-8 border-t border-white/10">
-            {(() => {
-              const currentIndex = allPosts.findIndex((p) => p.id === post.id);
-              const prevPost =
-                currentIndex > 0 ? allPosts[currentIndex - 1] : null;
-              const nextPost =
-                currentIndex < allPosts.length - 1
-                  ? allPosts[currentIndex + 1]
-                  : null;
-
-              return (
-                <div className="grid grid-cols-1 md:grid-cols-3  gap-6 items-center w-full">
-                  <div className="w-full ">
-                    {prevPost ? (
-                      <Link
-                        to={`/blog/${prevPost.id}`}
-                        className="group flex flex-col gap-1 border dark:border-neutral-800 rounded-lg px-6 py-4 w-full dark:bg-neutral-900 dark:hover:bg-neutral-800"
-                      >
-                        <span className="text-sm text-muted-foreground group-hover:text-amber-500 transition-colors flex items-center gap-2">
-                          <ArrowLeft className="w-4 h-4" /> {t.blog.prev}
-                        </span>
-                        <span className="text-foreground font-medium truncate max-w-[200px]">
-                          {((t.data.blog as any)[prevPost.id] || {}).title ||
-                            prevPost.title}
-                        </span>
-                      </Link>
-                    ) : (
-                      <div className="invisible">{t.blog.prev}</div>
-                    )}
-                  </div>
-
-                  <Link to="/blog" className="w-full h-full">
-                    <Button
-                      variant="outline"
-                      className="px-6 dark:border-white/20 dark:hover:bg-white/10 w-full h-full"
-                    >
-                      {t.blog.back}
-                    </Button>
-                  </Link>
-
-                  <div className="w-full ">
-                    {nextPost ? (
-                      <Link
-                        to={`/blog/${nextPost.id}`}
-                        className="group flex flex-col gap-1 items-end border dark:border-neutral-800 rounded-lg px-6 py-4 w-full dark:bg-neutral-900 dark:hover:bg-neutral-800"
-                      >
-                        <span className="text-sm text-muted-foreground group-hover:text-amber-500 transition-colors flex items-center gap-2">
-                          {t.blog.next}{" "}
-                          <ArrowLeft className="w-4 h-4 rotate-180" />
-                        </span>
-                        <span className="text-foreground font-medium truncate max-w-[200px]">
-                          {((t.data.blog as any)[nextPost.id] || {}).title ||
-                            nextPost.title}
-                        </span>
-                      </Link>
-                    ) : (
-                      <div className="invisible">{t.blog.next}</div>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
+        <div className="mt-20 border-t border-white/10 pt-16">
+          <PostNavigation
+            prevPost={
+              currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null
+            }
+            nextPost={
+              currentPostIndex >= 0 && currentPostIndex < allPosts.length - 1
+                ? allPosts[currentPostIndex + 1]
+                : null
+            }
+          />
         </div>
       </article>
 

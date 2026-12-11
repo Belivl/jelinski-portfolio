@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
+import { requireAdmin } from "./auth";
 
 export const getPhotos = query({
   args: { 
@@ -13,54 +14,18 @@ export const getPhotos = query({
     const baseQuery = ctx.db.query("photos");
     let finalQuery;
 
-    // Note: Complex filtering with pagination in Convex usually requires 
-    // either separate queries or filtering in memory if dataset is small, 
-    // or using search indexes.
-    
-    // For now, if category is provided, use the index
     const category = args.category;
     if (category && category !== "all") {
       finalQuery = baseQuery.withIndex("by_category", (q) => q.eq("category", category));
     } else {
-      finalQuery = baseQuery.withIndex("by_date"); // default sort
+      finalQuery = baseQuery.withIndex("by_date");
     }
 
-    // Search and Tag filtering are harder to combine efficiently with pagination 
-    // directly on the database query without specific indexes for every combination.
-    // For ~5000 photos, we might need a search index or just filter the paginated results (which is inaccurate).
-    // A better approach for "Search" is using `.withSearchIndex`.
-    
-    // Let's implement basic pagination first. If search/tag are present, 
-    // we might need to use a different approach or accepting that we filter 
-    // AFTER fetching (which breaks pagination) or use Convex's search.
-    
-    // However, for the simple "PhotoManager" and "Gallery", 
-    // "Category" is the main filter. 
-    
-    // If search is present, usage of search index is recommended.
-    // Let's stick to standard pagination for now and handle filtering 
-    // via arguments where possible.
-    
-    // Actually, `filter` works on queries but scans. 5000 items scan is fast enough for now?
-    // Convex limits scans. 
-    
     if (args.tag && args.tag !== "all") {
         finalQuery = finalQuery.filter((q) => 
-            // array include check? Convex doesn't support 'contains' in array easily in filter
-            // We need to use specific index or schema structure for tags.
-            // But verify: q.field("tags") ... ?
-            // Actually, best to just filter on client or use search index for tags.
-            // For now, let's just return the paginated result filtered by category.
-            // PROPER FIX: We should probably use a search index for tags+text.
-            q.eq(q.field("category"), args.category || "all") // placeholder logic
+            q.eq(q.field("category"), args.category || "all")
         );
     }
-    
-    // Simplification: Just paginate everything by date/category
-    // and let client handle search for now? No, 5000 items is too many for client.
-    
-    // Let's use the standard `paginate` which supports `filter`?
-    // `paginate` takes the query.
     
     const results = await finalQuery.order("desc").paginate(args.paginationOpts);
     
@@ -71,12 +36,27 @@ export const getPhotos = query({
 export const getAllPhotos = query({
     args: {},
     handler: async (ctx) => {
-        // Warning: this might fail if too many items. 
-        // Used for PhotoManager "load all" if it was doing that.
-        // Better to paginate manager too.
         return await ctx.db.query("photos").order("desc").collect();
     }
-})
+});
+
+export const searchPhotos = query({
+  args: {
+    query: v.string(),
+    category: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const searchQuery = ctx.db.query("photos").withSearchIndex("search_title", (q) => {
+      let search = q.search("title", args.query);
+      if (args.category && args.category !== "all") {
+        search = search.eq("category", args.category);
+      }
+      return search;
+    });
+
+    return await searchQuery.take(50);
+  },
+});
 
 export const getPhoto = query({
   args: { id: v.id("photos") },
@@ -87,6 +67,7 @@ export const getPhoto = query({
 
 export const addPhoto = mutation({
   args: {
+    token: v.string(),
     url: v.string(),
     title: v.optional(v.string()),
     category: v.string(),
@@ -101,13 +82,15 @@ export const addPhoto = mutation({
     objectPosition: v.optional(v.string()),
     externalId: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
-    return await ctx.db.insert("photos", args);
+  handler: async (ctx, { token, ...photo }) => {
+    await requireAdmin(ctx, token);
+    return await ctx.db.insert("photos", photo);
   },
 });
 
 export const updatePhoto = mutation({
   args: {
+    token: v.string(),
     id: v.id("photos"),
     updates: v.object({
       url: v.optional(v.string()),
@@ -126,20 +109,23 @@ export const updatePhoto = mutation({
     }),
   },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
     return await ctx.db.patch(args.id, args.updates);
   },
 });
 
 export const deletePhoto = mutation({
-  args: { id: v.id("photos") },
+  args: { token: v.string(), id: v.id("photos") },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
     return await ctx.db.delete(args.id);
   },
 });
 
-// Bulk mutation for migration
+// Bulk mutation for data migrations
 export const importPhotos = mutation({
     args: {
+        token: v.string(),
         photos: v.array(v.object({
             url: v.string(),
             title: v.optional(v.string()),
@@ -157,6 +143,7 @@ export const importPhotos = mutation({
         }))
     },
     handler: async (ctx, args) => {
+        await requireAdmin(ctx, args.token);
         let count = 0;
         for (const photo of args.photos) {
             await ctx.db.insert("photos", photo);
@@ -164,4 +151,71 @@ export const importPhotos = mutation({
         }
         return count;
     }
+});
+
+function getCompletenessScore(photo: any): number {
+  let score = 0;
+  if (photo.title && photo.title.trim().length > 0) score += 10;
+  if (photo.date && photo.date.trim().length > 0) score += 5;
+  if (photo.place && photo.place.trim().length > 0) score += 5;
+  if (photo.titleKey && photo.titleKey.trim().length > 0) score += 5;
+  if (photo.placeKey && photo.placeKey.trim().length > 0) score += 5;
+  if (photo.blogPostId && photo.blogPostId.trim().length > 0) score += 5;
+  if (photo.objectPosition && photo.objectPosition.trim().length > 0) score += 5;
+  if (photo.externalId && photo.externalId.trim().length > 0) score += 10;
+  if (photo.camera && photo.camera !== "Unknown") score += 5;
+  if (Array.isArray(photo.tags)) score += photo.tags.length;
+  return score;
+}
+
+export function normalizePhotoUrl(url: string): string {
+  if (!url) return "";
+  let clean = url.trim().toLowerCase();
+  clean = clean.split("?")[0].split("#")[0];
+  clean = clean.replace("https://ik.imagekit.io/j3l1n5k1/", "");
+  clean = clean.replace("http://ik.imagekit.io/j3l1n5k1/", "");
+  clean = clean.replace("https://ik.imagekit.io/", "");
+  clean = clean.replace("http://ik.imagekit.io/", "");
+  clean = clean.replace(/^\/+/, "").replace(/\/+$/, "");
+  return clean;
+}
+
+export const deduplicatePhotos = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
+    const allPhotos = await ctx.db.query("photos").collect();
+    const grouped = new Map<string, typeof allPhotos>();
+
+    for (const photo of allPhotos) {
+      const normalizedUrl = normalizePhotoUrl(photo.url);
+      if (!normalizedUrl) continue;
+      const list = grouped.get(normalizedUrl) || [];
+      list.push(photo);
+      grouped.set(normalizedUrl, list);
+    }
+
+    let duplicatesRemoved = 0;
+    let duplicateGroupsCount = 0;
+
+    for (const [, photosGroup] of grouped.entries()) {
+      if (photosGroup.length > 1) {
+        duplicateGroupsCount++;
+        photosGroup.sort((a, b) => getCompletenessScore(b) - getCompletenessScore(a));
+
+        const losers = photosGroup.slice(1);
+        for (const loser of losers) {
+          await ctx.db.delete(loser._id);
+          duplicatesRemoved++;
+        }
+      }
+    }
+
+    return {
+      totalPhotosScanned: allPhotos.length,
+      duplicateGroupsCount,
+      duplicatesRemoved,
+      remainingPhotosCount: allPhotos.length - duplicatesRemoved,
+    };
+  },
 });

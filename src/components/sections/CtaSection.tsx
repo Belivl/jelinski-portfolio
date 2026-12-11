@@ -1,113 +1,134 @@
-import { useLanguage } from "@/lib/LanguageContext";
-import { Link } from "react-router-dom";
-import { GoldButton } from "@/components/ui/GoldButton";
+import { useCallback, useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { FEATURED_URLS } from "@/data/home";
 import { ArrowRight } from "lucide-react";
-import { SmartImage } from "@/components/ui/SmartImage";
+import { useLanguage } from "@/lib/LanguageContext";
+import { CTA_PHOTOS, FEATURED_URLS, type HomePhotoItem } from "@/data/home";
+import { Bend } from "@/components/canvasui/Bend";
+import ShinyText from "../ShinyText";
+import KeyCapButton from "../ui/KeyCapButton";
+import { drawFilmstrip, loadFilmItems, type FilmItem } from "./cta/filmstripCanvas";
 
-const featuredUrls = FEATURED_URLS;
+const ctaPhotosList: HomePhotoItem[] = CTA_PHOTOS && CTA_PHOTOS.length > 0 ? CTA_PHOTOS : FEATURED_URLS;
 
-const ScrollingRow = ({
-  photos,
-  reverse = false,
-  duration = 40,
-}: {
-  photos: string[];
-  reverse?: boolean;
-  duration?: number;
-}) => {
-  return (
-    <div className="flex overflow-hidden opacity-30 select-none">
-      <motion.div
-        initial={{ x: reverse ? "-100%" : "0%" }}
-        animate={{ x: reverse ? "0%" : "-100%" }}
-        transition={{
-          duration: duration,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="flex shrink-0 gap-4 px-2"
-      >
-        {photos.map((src, i) => (
-          <SmartImage
-            key={i}
-            src={src}
-            alt=""
-            width={400}
-            className="h-40 md:h-64 aspect-4/3 object-cover rounded-2xl grayscale hover:grayscale-0 transition-all duration-500"
-            loading="eager"
-          />
-        ))}
-      </motion.div>
-      <motion.div
-        initial={{ x: reverse ? "-100%" : "0%" }}
-        animate={{ x: reverse ? "0%" : "-100%" }}
-        transition={{
-          duration: duration,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="flex shrink-0 gap-4 px-2"
-      >
-        {photos.map((src, i) => (
-          <SmartImage
-            key={`dup-${i}`}
-            src={src}
-            alt=""
-            width={400}
-            className="h-40 md:h-64 aspect-4/3 object-cover rounded-2xl grayscale hover:grayscale-0 transition-all duration-500"
-          />
-        ))}
-      </motion.div>
-    </div>
-  );
-};
+// Two balanced rows (computed once: the list is static)
+const half = Math.max(1, Math.ceil(ctaPhotosList.length / 2));
+const ROW1 = ctaPhotosList.slice(0, half);
+const ROW2 = ctaPhotosList.slice(half);
 
+/** Closing call to action over two film strips of photos rolling around a bent 3D surface. */
 export function CtaSection() {
   const { t } = useLanguage();
+  const row1Ref = useRef<FilmItem[]>([]);
+  const row2Ref = useRef<FilmItem[]>([]);
+
+  useEffect(() => {
+    row1Ref.current = loadFilmItems(ROW1, 0);
+    row2Ref.current = loadFilmItems(ROW2.length > 0 ? ROW2 : ROW1, half);
+  }, []);
+
+  // Streamed every frame into the WebGL Bend texture
+  const renderFrame = useCallback(
+    (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) =>
+      drawFilmstrip(ctx, width, height, time, row1Ref.current, row2Ref.current),
+    [],
+  );
 
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3, duration: 2 }}
+      transition={{ delay: 0.2, duration: 1.2 }}
       viewport={{ once: true }}
-      className="py-32 dark:bg-neutral-900 text-white relative overflow-hidden cursor-default"
+      className="relative bg-background dark:bg-neutral-950 py-24 md:py-36 overflow-hidden text-white cursor-default"
     >
-      {/* Infinite Scroll Background */}
-      <div className="absolute inset-0 z-0 flex flex-col gap-4 justify-center -rotate-3 scale-110 pointer-events-none">
-        <ScrollingRow photos={featuredUrls.slice(0, 5)} duration={30} />
-        <ScrollingRow
-          photos={featuredUrls.slice(5, 10)}
-          reverse
-          duration={35}
+      {/* 
+        Canvas UI: Bend (React, WebGL) with Side-Fold Twist:
+        The filmstrip rolls on the face of a 3D cube at an angle.
+        The left and right sides visibly fold over virtual edges backwards into deep perspective!
+      */}
+      <div className="z-0 absolute inset-0 flex justify-center items-center overflow-hidden pointer-events-none">
+        <Bend
+          zone={200}
+          angle={80}
+          rounding={140}
+          perspective={750}
+          direction="in"
+          axis="x"
+          left
+          right
+          autoBend={1.0}
+          tilt={0.5}
+          renderFrame={renderFrame}
+          // Mobile: the side folds eat most of a narrow screen, so blow the strips up
+          className="w-full h-full origin-center scale-150 md:scale-100"
         />
+
+        {/* Outer Left & Right Depth Vignettes */}
+        <div
+          className="left-0 z-3 absolute inset-y-0 w-32 md:w-56 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to right, var(--cta-veil-95) 0%, var(--cta-veil-50) 60%, transparent 100%)",
+          }}
+        />
+        <div
+          className="right-0 z-3 absolute inset-y-0 w-32 md:w-56 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to left, var(--cta-veil-95) 0%, var(--cta-veil-50) 60%, transparent 100%)",
+          }}
+        />
+
+        {/* Top & Bottom Ambient Vignette */}
+        <div className="top-0 z-3 absolute inset-x-0 bg-linear-to-b from-background via-background/80 dark:from-neutral-950 dark:via-neutral-950/80 to-transparent h-28 pointer-events-none" />
+        <div className="bottom-0 z-3 absolute inset-x-0 bg-linear-to-t from-background via-background/80 dark:from-neutral-950 dark:via-neutral-950/80 to-transparent h-28 pointer-events-none" />
       </div>
 
-      {/* Dark Overlay for Contrast */}
-      <div className="absolute inset-0 bg-linear-to-b dark:from-neutral-900 dark:via-neutral-900/40 dark:to-neutral-900 z-1"></div>
+      {/* Central Oval Vignette Spotlight for Text Highlighting */}
+      <div
+        className="z-3 absolute inset-0 flex justify-center items-center pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 58% at 50% 50%, var(--cta-veil-94) 0%, var(--cta-veil-78) 42%, var(--cta-veil-30) 72%, transparent 100%)",
+        }}
+      />
 
-      <div className="container mx-auto px-6 text-center relative z-10 flex flex-col items-center">
-        <div className="max-w-4xl bg-black/0  p-8 md:p-16 rounded-2xl flex flex-col items-center ">
-          <h2 className="text-5xl md:text-7xl font-bold mb-8 leading-tight dark:text-neutral-100 text-neutral-900">
-            {t.cta.title} <br />
-            {t.cta.subtitle}{" "}
-            <span className="text-amber-500 font-script1 lowercase text-shadow-[0_2px_10px_rgba(0,0,0,0.2)]">
+      {/* Dark Ambient Atmosphere Overlay */}
+      <div className="z-2 absolute inset-0 bg-linear-to-b from-background/60 via-background/20 to-background/60 dark:from-neutral-950/80 dark:via-neutral-950/30 dark:to-neutral-950/80 pointer-events-none" />
+
+      {/* Foreground Content with subtle backdrop elevation */}
+      <div className="z-10 relative flex flex-col items-center mx-auto px-6 text-center container">
+        <div className="relative flex flex-col items-center p-8 md:p-14 rounded-3xl max-w-4xl">
+          <h2 className="dark:drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] mb-8 font-bold text-neutral-900 dark:text-neutral-100 text-5xl md:text-7xl leading-tight text-balance">
+            {t.cta.title} {t.cta.subtitle}{" "}
+            <ShinyText
+              variant="gold"
+              speed={3}
+              className=" font-script1 text-amber-800 lowercase"
+            >
               {t.cta.highlight}
-            </span>
+            </ShinyText>
           </h2>
-          <p className="text-xl md:text-2xl font-semimedium mb-10 max-w-2xl mx-auto dark:text-neutral-400 text-neutral-700 tracking-wide">
+          <p className="dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] mx-auto mb-10 max-w-2xl font-semimedium text-neutral-700 dark:text-neutral-300 text-xl md:text-2xl tracking-wide text-pretty">
             {t.cta.description}
           </p>
-          <Link to="/contact">
-            <GoldButton className="w-full sm:w-auto hover:ring-2 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background transition-all duration-300 ease-out">
-              {t.cta.button}{" "}
-              <ArrowRight className="ml-2 w-5 h-5 text-neutral-800 stroke-[3px] group-hover:-rotate-45 transition-all duration-300 ease-out" />
-            </GoldButton>
-          </Link>
+          <KeyCapButton
+            variant="gold"
+            className="w-full sm:w-auto mx-auto"
+            to="/contact"
+            size="xl"
+            trackEvent="cta-book"
+            trackData={{ section: "cta" }}
+          >
+            <div className="flex items-center gap-2 ">
+              <span>{t.cta.button}</span>
+              <ArrowRight className="w-5 h-5 text-gray-900  ml-1 stroke-3 transition-transform  group-hover:-rotate-45 duration-300" />
+            </div>
+          </KeyCapButton>
         </div>
       </div>
     </motion.section>
   );
 }
+
+export default CtaSection;

@@ -9,7 +9,6 @@ export function cn(...inputs: ClassValue[]) {
 export function cleanIKUrl(url: string | undefined): string {
   if (!url) return "";
   const cleaned = url.replace("https://ik.imagekit.io/j3l1n5k1/", "");
-  //console.log(cleaned);
   return cleaned.split("?")[0];
 }
 
@@ -21,7 +20,7 @@ export const normalizeUrl = (url: string) => {
   try {
     const u = new URL(url);
     path = u.pathname;
-  } catch (e) {
+  } catch {
     path = url.split("?")[0];
   }
 
@@ -43,7 +42,14 @@ export function getDevImageUrl(url: string): string {
     if (!url) return url;
 
     // If it's already a local path, return as is
-    if (url.startsWith("/photography/")) return url;
+    if (url.startsWith("/")) return url;
+
+    // External non-ImageKit URLs should remain untouched
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+        if (!url.includes("ik.imagekit.io")) {
+            return url;
+        }
+    }
 
     let relPath = url;
 
@@ -56,16 +62,8 @@ export function getDevImageUrl(url: string): string {
             
             if (relPath.startsWith(ikId)) {
                 relPath = relPath.substring(ikId.length);
-            } else {
-                const yearMatch = relPath.match(/\/(\d{4})\//);
-                if (yearMatch) {
-                    const yearIndex = relPath.indexOf(yearMatch[0]) + 1;
-                    relPath = relPath.substring(yearIndex);
-                } else {
-                    relPath = relPath.split("/").pop() || "";
-                }
             }
-        } catch (e) {
+        } catch {
             return url;
         }
     }
@@ -73,7 +71,16 @@ export function getDevImageUrl(url: string): string {
     // Strip query parameters (e.g., ?updatedAt=...)
     relPath = relPath.split("?")[0];
 
-    // (Removed .avif to _avif.heif conversion since standard download is .avif)
+    // Profile photos are located at /photography/profile1.avif etc.
+    const profileMatch = relPath.match(/profilev?(\d+)\.avif/i);
+    if (profileMatch) {
+        return `/photography/profile${profileMatch[1]}.avif`;
+    }
+
+    // Only map gfx if it corresponds to downloaded folders (e.g. gfx/20xx or gfx/project)
+    if (relPath.startsWith("gfx/") && !relPath.match(/^gfx\/(20\d\d|project)\//)) {
+        return url;
+    }
 
     // Prepend /photos if it's not already there and matches shared folders
     // In dev, the script downloads them to public/photos/photography/...
@@ -101,3 +108,33 @@ export function debounce<T extends (...args: any[]) => void>(
     }, wait);
   };
 }
+
+export function startViewTransition(cb: () => void) {
+  if (typeof document !== "undefined" && "startViewTransition" in document) {
+    try {
+      const transition = (
+        document as unknown as {
+          startViewTransition: (fn: () => void) => {
+            ready?: Promise<void>;
+            finished?: Promise<void>;
+            updateCallbackDone?: Promise<void>;
+          };
+        }
+      ).startViewTransition(cb);
+      transition?.ready?.catch?.(() => {});
+      transition?.finished?.catch?.(() => {});
+      transition?.updateCallbackDone?.catch?.(() => {});
+    } catch {
+      cb();
+    }
+  } else {
+    cb();
+  }
+}
+
+export function getViewTransitionName(srcOrId: string | undefined): string {
+  if (!srcOrId) return "none";
+  const clean = srcOrId.replace(/[^a-zA-Z0-9_-]/g, "_");
+  return `vt-img-${clean}`;
+}
+

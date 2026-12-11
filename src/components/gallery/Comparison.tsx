@@ -4,7 +4,7 @@ import {
   ComparisonHandle,
   ComparisonItem,
 } from "@/components/ui/shadcn-io/comparison.tsx";
-import { cn } from "@/lib/utils";
+import { cn, getViewTransitionName } from "@/lib/utils";
 import { SmartImage } from "@/components/ui/SmartImage";
 
 interface ComparisonProps {
@@ -40,6 +40,7 @@ function Comparison2({
           alt={images[0].alt}
           className=" w-full h-auto object-cover"
           src={images[0].src}
+          style={{ viewTransitionName: getViewTransitionName(images[0].src) }}
         />
       </ComparisonItem>
       <ComparisonItem
@@ -51,6 +52,7 @@ function Comparison2({
           alt={images[1].alt}
           className=" w-full h-auto object-cover"
           src={images[1].src}
+          style={{ viewTransitionName: getViewTransitionName(images[1].src) }}
         />
       </ComparisonItem>
       <ComparisonHandle />

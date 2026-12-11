@@ -13,6 +13,7 @@ dist-ssr
 *.local
 
 # Editor directories and files
+docs/site-audit.md
 .public/gfx
 .public/photography
 .vscode/*
@@ -25,7 +26,24 @@ dist-ssr
 *.sln
 *.sw?
 public/photos
-public/gfx
+# public/gfx: year/project folders are local ImageKit copies (dev only).
+# Ship only the UI images (WebP) and about/ icons; the PNG originals stay local.
+public/gfx/*
+!public/gfx/*.webp
+!public/gfx/about/
+public/gfx/about/*.png
 public/photography
 .env
 .env.local
+
+# Local backup of code taken out of src (not committed)
+_backup/
+
+# Agent skills (reinstall from skills-lock.json)
+.agents/
+.claude/skills/
+agent/
+
+# OS / editor junk
+*:Zone.Identifier
+*.code-workspace

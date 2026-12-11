@@ -19,6 +19,8 @@ import type { BlogPost } from "@/data/photos";
 interface BlogFilterBarProps {
   selectedCategory: string;
   setSelectedCategory: (category: string) => void;
+  selectedTag?: string | null;
+  setSelectedTag?: (tag: string | null) => void;
   selectedYear: string;
   setSelectedYear: (year: string) => void;
   sortOrder: "desc" | "asc";
@@ -31,6 +33,8 @@ interface BlogFilterBarProps {
 export function BlogFilterBar({
   selectedCategory,
   setSelectedCategory,
+  selectedTag,
+  setSelectedTag,
   selectedYear,
   setSelectedYear,
   sortOrder,
@@ -42,13 +46,17 @@ export function BlogFilterBar({
   const { t } = useLanguage();
 
   const CATEGORY_ORDER = [
-    "client",
     "event",
+    "wedding",
+    "birthday",
+    "social-event",
     "session",
     "travel",
     "street",
     "mobile",
   ];
+
+  const COMMERCIAL_TAGS = ["wedding", "birthday", "social-event", "session"];
 
   const categories = ["all", ...CATEGORY_ORDER];
 
@@ -68,14 +76,14 @@ export function BlogFilterBar({
   return (
     <Card2>
       <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center w-full">
-        {/* Category Filter - Inline Pills */}
-        <div className="flex flex-col gap-3 w-full ">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">
+        {/* Category Filter - Inline Cards */}
+        <div className="flex flex-col gap-3 w-full">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
               {t.blog.filterByCategory}
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 w-full ">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 w-full">
             {categories.map((category) => (
               <CategoryCard
                 key={category}
@@ -86,6 +94,41 @@ export function BlogFilterBar({
               />
             ))}
           </div>
+
+          {/* Quick Tag Filter Pills */}
+          {setSelectedTag && (
+            <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <span>Filter By Commercial Tag:</span>
+                {selectedTag && (
+                  <button
+                    onClick={() => setSelectedTag(null)}
+                    className="text-neutral-400 hover:text-white text-[10px] underline"
+                  >
+                    Clear Tag ({selectedTag})
+                  </button>
+                )}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {COMMERCIAL_TAGS.map((tag) => {
+                  const isSelected = selectedTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => setSelectedTag(isSelected ? null : tag)}
+                      className={`text-xs px-3 py-1 rounded-full border transition-all ${
+                        isSelected
+                          ? "bg-amber-500 text-black font-bold border-amber-400 shadow-md scale-105"
+                          : "bg-neutral-900/80 text-neutral-300 border-white/10 hover:border-amber-400/50 hover:text-white"
+                      }`}
+                    >
+                      #{tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,12 +1,12 @@
 import { motion } from "motion/react";
 import { SameHeightRow } from "@/components/ui/SameHeightRow";
-import { GalleryAccordion } from "@/components/galleries/GalleryAccordion";
+import { GalleryYear } from "./GalleryYear";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { useState } from "react";
 import { SimpleLightbox } from "@/components/gallery/SimpleLightbox";
 import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 
-const THREED_IMAGES = [
+export const THREED_IMAGES = [
   // 2025
   {
     src: "https://ik.imagekit.io/j3l1n5k1/gfx/2025/Tinkerbell1GrainStarsPS_A4vmq-qA3.avif?updatedAt=1769089602552",
@@ -219,6 +219,7 @@ const THREED_IMAGES = [
   },
 ];
 
+
 export function ThreeDGallery() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [initialIndex, setInitialIndex] = useState(0);
@@ -246,11 +247,11 @@ export function ThreeDGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-4 w-full"
+        className="flex flex-col gap-4 mx-auto w-full container"
       >
-        <GalleryAccordion year="2025" defaultOpen={true}>
+        <GalleryYear year="2025">
           <SameHeightRow
-            className="md:rounded-xl rounded-md overflow-hidden"
+            className="rounded-md md:rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -259,11 +260,11 @@ export function ThreeDGallery() {
             }}
             images={[getImg("tinkerbell1"), getImg("loveangel")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2024">
+        <GalleryYear year="2024">
           <SameHeightRow
-            className="md:rounded-xl rounded-md overflow-hidden"
+            className="rounded-md md:rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -277,7 +278,7 @@ export function ThreeDGallery() {
             ]}
           ></SameHeightRow>
           <SameHeightRow
-            className="md:rounded-xl rounded-md overflow-hidden "
+            className="rounded-md md:rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -286,11 +287,11 @@ export function ThreeDGallery() {
             }}
             images={[getImg("tie"), getImg("chris")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2022">
+        <GalleryYear year="2022">
           <SameHeightRow
-            className="md:rounded-xl rounded-md overflow-hidden "
+            className="rounded-md md:rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -310,7 +311,7 @@ export function ThreeDGallery() {
           />
 
           <SameHeightRow
-            className="md:rounded-xl rounded-md overflow-hidden "
+            className="rounded-md md:rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -319,7 +320,7 @@ export function ThreeDGallery() {
             }}
             images={[getImg("diffgr"), getImg("sugardonut")]}
           ></SameHeightRow>
-          <div className="grid grid-cols-2 md:grid-flow-col gap-4 w-full">
+          <div className="gap-4 grid grid-cols-2 md:grid-flow-col w-full">
             {[
               "jackdaniels",
               "test3",
@@ -336,7 +337,7 @@ export function ThreeDGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl w-full h-auto"
+                  className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out"
                 />
               </div>
             ))}
@@ -347,7 +348,7 @@ export function ThreeDGallery() {
             className="w-full"
           />
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -357,7 +358,7 @@ export function ThreeDGallery() {
             images={[getImg("trippyswirling"), getImg("caustictestprism")]}
           ></SameHeightRow>
 
-          <div className="grid grid-cols-1 md:grid-flow-col gap-4 w-full">
+          <div className="gap-4 grid grid-cols-1 md:grid-flow-col w-full">
             <div
               onClick={() => openLightbox("pencils0083")}
               className="cursor-pointer"
@@ -365,7 +366,7 @@ export function ThreeDGallery() {
               <SmartImage
                 src={getImg("pencils0083").src}
                 alt={getImg("pencils0083").alt}
-                className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl w-full h-auto"
+                className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out"
               />
             </div>
             <div
@@ -375,7 +376,7 @@ export function ThreeDGallery() {
               <SmartImage
                 src={getImg("pencilsa0139").src}
                 alt={getImg("pencilsa0139").alt}
-                className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl w-full h-auto"
+                className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out"
               />
             </div>
             <YouTubeEmbed
@@ -384,10 +385,10 @@ export function ThreeDGallery() {
               className="w-full"
             />
           </div>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2021">
-          <div className="grid grid-cols-3 gap-4 w-full">
+        <GalleryYear year="2021">
+          <div className="gap-4 grid grid-cols-3 w-full">
             {["placeholder1", "placeholder2", "placeholder3"].map((id) => (
               <div
                 key={id}
@@ -397,7 +398,7 @@ export function ThreeDGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl w-full h-auto"
+                  className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out"
                 />
               </div>
             ))}
@@ -409,10 +410,10 @@ export function ThreeDGallery() {
             <SmartImage
               src={getImg("michaljelinski-wsb-martwanatura2").src}
               alt={getImg("michaljelinski-wsb-martwanatura2").alt}
-              className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl cursor-pointer w-full h-auto"
+              className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out cursor-pointer"
             />
           </div>
-          <div className="grid grid-cols-3 gap-4 w-full">
+          <div className="gap-4 grid grid-cols-3 w-full">
             {["placeholder4", "placeholder5", "placeholder6"].map((id) => (
               <div
                 key={id}
@@ -422,13 +423,13 @@ export function ThreeDGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="transition-all duration-500 ease-in-out object-contain border border-white/10 rounded-xl w-full h-auto"
+                  className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out"
                 />
               </div>
             ))}
           </div>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -439,7 +440,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
 
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -448,11 +449,11 @@ export function ThreeDGallery() {
             }}
             images={[getImg("placeholder10"), getImg("ringtest1s")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2020">
+        <GalleryYear year="2020">
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -466,7 +467,7 @@ export function ThreeDGallery() {
             ]}
           ></SameHeightRow>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -476,7 +477,7 @@ export function ThreeDGallery() {
             images={[getImg("pyrite1"), getImg("glasswave")]}
           ></SameHeightRow>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -486,7 +487,7 @@ export function ThreeDGallery() {
             images={[getImg("chairwhite"), getImg("pill")]}
           ></SameHeightRow>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -505,25 +506,25 @@ export function ThreeDGallery() {
               getImg("jelinskilogo4"),
             ]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2018">
+        <GalleryYear year="2018">
           <div className="w-full" onClick={() => openLightbox("r3dguilt360")}>
             <SmartImage
               src={getImg("r3dguilt360").src}
               alt={getImg("r3dguilt360").alt}
-              className="transition-all duration-500 ease-in-out w-full border border-white/10 rounded-xl cursor-pointer"
+              className="border border-white/10 rounded-xl w-full transition-all duration-500 ease-in-out cursor-pointer"
             />
           </div>
           <div className="w-full" onClick={() => openLightbox("sangbleuscene")}>
             <SmartImage
               src={getImg("sangbleuscene").src}
               alt={getImg("sangbleuscene").alt}
-              className="transition-all duration-500 ease-in-out w-full border border-white/10 rounded-xl cursor-pointer"
+              className="border border-white/10 rounded-xl w-full transition-all duration-500 ease-in-out cursor-pointer"
             />
           </div>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -533,7 +534,7 @@ export function ThreeDGallery() {
             images={[getImg("placeholder11"), getImg("placeholder12")]}
           ></SameHeightRow>
           <SameHeightRow
-            className="rounded-xl overflow-hidden "
+            className="rounded-xl overflow-hidden"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -546,7 +547,7 @@ export function ThreeDGallery() {
               getImg("placeholder15"),
             ]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
       </motion.div>
     </>
   );

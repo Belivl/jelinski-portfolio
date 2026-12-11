@@ -1,12 +1,12 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useMemo, useState } from "react";
-import { GalleryAccordion } from "@/components/galleries/GalleryAccordion";
+import { GalleryYear } from "./GalleryYear";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { SimpleLightbox } from "@/components/gallery/SimpleLightbox";
 import { RevealImage } from "@/components/ui/RevealImage";
 
 // Consolidated Art Images Data
-const ART_IMAGES = [
+export const ART_IMAGES = [
   // 2021
   {
     src: "https://ik.imagekit.io/j3l1n5k1/gfx/2021/SatyraInsta_1_U1tQ3Rv-Rv.avif?updatedAt=1769089272113",
@@ -217,7 +217,7 @@ const TiltBox = ({
           ease: "easeInOut",
           delay: delay,
         }}
-        className="w-full h-full "
+        className="w-full h-full"
       >
         {/* Container for interactive tilt effect */}
         <div
@@ -245,17 +245,18 @@ const TiltBox = ({
             ev.currentTarget.style.setProperty("--x", `${xPercentage * 100}%`);
             ev.currentTarget.style.setProperty("--y", `${yPercentage * 100}%`);
           }}
-          className="group relative w-full h-full  overflow-hidden transition-all ease-out hover:transform-[rotateX(var(--x-rotation))_rotateY(var(--y-rotation))_scale(1.05)] duration-200 hover:z-50"
+          className="group hover:z-50 relative w-full h-full overflow-hidden hover:transform-[rotateX(var(--x-rotation))_rotateY(var(--y-rotation))_scale(1.05)] transition-all duration-200 ease-out"
           style={{ transformStyle: "preserve-3d" }}
         >
           {children}
           {/* Lighting overlay that follows the cursor */}
-          <div className="pointer-events-none absolute inset-0 group-hover:bg-[radial-gradient(at_var(--x)_var(--y),rgba(255,255,255,0.3)_20%,transparent_80%)] rounded-lg" />
+          <div className="absolute inset-0 group-hover:bg-[radial-gradient(at_var(--x)_var(--y),rgba(255,255,255,0.3)_20%,transparent_80%)] rounded-lg pointer-events-none" />
         </div>
       </motion.div>
     </div>
   );
 };
+
 
 export function ArtGallery() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -295,7 +296,7 @@ export function ArtGallery() {
     return (
       <div
         ref={containerRef}
-        className="sticky top-[100px] w-full mb-8 origin-top"
+        className="top-[var(--timeline-offset,100px)] sticky mb-8 w-full origin-top"
         style={{ zIndex: 10 + index }}
       >
         <motion.div style={{ scale, opacity, filter }}>{children}</motion.div>
@@ -316,20 +317,20 @@ export function ArtGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-4 w-full"
+        className="flex flex-col gap-4 mx-auto w-full container"
       >
-        <GalleryAccordion year="2021" defaultOpen={true}>
+        <GalleryYear year="2021">
           {/* Row 1 */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid grid-cols-3 rounded-xl overflow-hidden border border-white/10"
+            className="grid grid-cols-3 border border-white/10 rounded-xl overflow-hidden"
           >
             {["satyrainsta1", "satyrainsta2", "satyrainsta3"].map((id) => (
               <div
                 key={id}
-                className="overflow-hidden bg-neutral-900 text-neutral-500 cursor-pointer"
+                className="bg-neutral-900 overflow-hidden text-neutral-500 cursor-pointer"
                 onClick={() => openLightbox(id)}
               >
                 <SmartImage
@@ -346,34 +347,12 @@ export function ArtGallery() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid grid-cols-3 rounded-xl overflow-hidden border border-white/10"
+            className="grid grid-cols-3 border border-white/10 rounded-xl overflow-hidden"
           >
             {["noise-alt1", "noisesilencev3", "silencev2"].map((id) => (
               <div
                 key={id}
-                className="overflow-hidden bg-neutral-900 text-neutral-500 cursor-pointer hover:border-amber-500 hover:border"
-                onClick={() => openLightbox(id)}
-              >
-                <SmartImage
-                  src={getImg(id).src}
-                  alt={getImg(id).alt}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500 "
-                />
-              </div>
-            ))}
-          </motion.div>
-
-          {/* Row 3 */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="grid grid-cols-3 rounded-xl overflow-hidden border border-white/10"
-          >
-            {["az1", "az2", "az3"].map((id) => (
-              <div
-                key={id}
-                className="overflow-hidden bg-neutral-900 text-neutral-500 cursor-pointer"
+                className="bg-neutral-900 hover:border hover:border-amber-500 overflow-hidden text-neutral-500 cursor-pointer"
                 onClick={() => openLightbox(id)}
               >
                 <SmartImage
@@ -384,11 +363,33 @@ export function ArtGallery() {
               </div>
             ))}
           </motion.div>
-        </GalleryAccordion>
 
-        <GalleryAccordion year="2020">
+          {/* Row 3 */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="grid grid-cols-3 border border-white/10 rounded-xl overflow-hidden"
+          >
+            {["az1", "az2", "az3"].map((id) => (
+              <div
+                key={id}
+                className="bg-neutral-900 overflow-hidden text-neutral-500 cursor-pointer"
+                onClick={() => openLightbox(id)}
+              >
+                <SmartImage
+                  src={getImg(id).src}
+                  alt={getImg(id).alt}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+            ))}
+          </motion.div>
+        </GalleryYear>
+
+        <GalleryYear year="2020">
           {/* Da Vinci Sketches */}
-          <div className="w-full grid grid-cols-3">
+          <div className="grid grid-cols-3 w-full">
             {["skullvinci", "manvinci", "watchvinci"].map((id) => (
               <TiltBox
                 key={id}
@@ -398,14 +399,14 @@ export function ArtGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="w-full overflow-hidden object-contain gallery-card"
+                  className="w-full object-contain overflow-hidden gallery-card"
                 />
               </TiltBox>
             ))}
           </div>
 
           {/* Mlecznik Sections with Sticky Overlay */}
-          <div className="relative pt-8 space-y-12">
+          <div className="relative space-y-12 pt-8">
             {[
               { id: "digital", items: ["digital1", "digital2", "digital3"] },
               { id: "coffee", items: ["coffee1", "coffee2", "coffee3"] },
@@ -418,7 +419,7 @@ export function ArtGallery() {
               { id: "pencil", items: ["pencil1", "pencil2", "pencil3"] },
             ].map((section, sectionIdx) => (
               <StickyWrapper key={section.id} index={sectionIdx}>
-                <div className="w-full grid grid-cols-3 gallery-card">
+                <div className="grid grid-cols-3 w-full gallery-card">
                   {section.items.map((id, index) => {
                     let photoSrc = "";
                     if (section.id === "digital") {
@@ -464,7 +465,7 @@ export function ArtGallery() {
                           key={id}
                           src={getImg(id).src}
                           alt={getImg(id).alt}
-                          className="transition-all duration-500 ease-in-out h-auto cursor-pointer gallery-card"
+                          className="h-auto transition-all duration-500 ease-in-out cursor-pointer gallery-card"
                           onClick={() => openLightbox(id)}
                         />
                       );
@@ -489,7 +490,7 @@ export function ArtGallery() {
           </div>
 
           {/* Other 2020 */}
-          <div className="w-full grid grid-cols-3 ">
+          <div className="grid grid-cols-3 w-full">
             {["exlibris", "lu2", "wrists"].map((id) => (
               <TiltBox
                 key={id}
@@ -499,16 +500,16 @@ export function ArtGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="w-full overflow-hidden object-contain gallery-card"
+                  className="w-full object-contain overflow-hidden gallery-card"
                 />
               </TiltBox>
             ))}
           </div>
 
           {/* Poses */}
-          <div className="w-full relative aspect-square">
+          <div className="relative w-full aspect-square">
             <TiltBox
-              className="w-1/4 absolute top-1/18 left-1/16 z-10"
+              className="top-1/18 left-1/16 z-10 absolute w-1/4"
               onClick={() => openLightbox("vii")}
             >
               <SmartImage
@@ -519,7 +520,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/3 absolute top-1/12 left-1/2 -translate-x-1/2 z-10"
+              className="top-1/12 left-1/2 z-10 absolute w-1/3 -translate-x-1/2"
               onClick={() => openLightbox("i")}
             >
               <SmartImage
@@ -530,7 +531,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute top-1/24 right-1/50 z-10"
+              className="top-1/24 right-1/50 z-10 absolute w-1/4"
               onClick={() => openLightbox("iii")}
             >
               <SmartImage
@@ -541,7 +542,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute top-1/3 left-1/10 z-10"
+              className="top-1/3 left-1/10 z-10 absolute w-1/4"
               onClick={() => openLightbox("ii")}
             >
               <SmartImage
@@ -552,7 +553,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute top-35/100 right-1/16 z-10"
+              className="top-35/100 right-1/16 z-10 absolute w-1/4"
               onClick={() => openLightbox("viii")}
             >
               <SmartImage
@@ -563,7 +564,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute bottom-1/36 left-1/16 z-10"
+              className="bottom-1/36 left-1/16 z-10 absolute w-1/4"
               onClick={() => openLightbox("vi")}
             >
               <SmartImage
@@ -574,7 +575,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute bottom-1/24 left-1/2 -translate-x-1/2 z-10"
+              className="bottom-1/24 left-1/2 z-10 absolute w-1/4 -translate-x-1/2"
               onClick={() => openLightbox("v")}
             >
               <SmartImage
@@ -585,7 +586,7 @@ export function ArtGallery() {
             </TiltBox>
 
             <TiltBox
-              className="w-1/4 absolute bottom-1/40 right-1/24 z-10"
+              className="right-1/24 bottom-1/40 z-10 absolute w-1/4"
               onClick={() => openLightbox("iv")}
             >
               <SmartImage
@@ -595,7 +596,7 @@ export function ArtGallery() {
               />
             </TiltBox>
           </div>
-        </GalleryAccordion>
+        </GalleryYear>
       </motion.div>
     </>
   );

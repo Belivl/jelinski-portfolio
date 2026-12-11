@@ -1,10 +1,22 @@
 import { v } from "convex/values";
 import { mutation } from "./_generated/server";
+import { requireAdmin } from "./auth";
 
 export const wipeTable = mutation({
-  args: { table: v.string() },
+  args: {
+    token: v.string(),
+    table: v.union(
+      v.literal("comments"),
+      v.literal("likes"),
+      v.literal("views"),
+      v.literal("photos"),
+      v.literal("photosMetadata"),
+      v.literal("rateLimits")
+    ),
+  },
   handler: async (ctx, args) => {
-    const documents = await ctx.db.query(args.table as any).collect();
+    await requireAdmin(ctx, args.token);
+    const documents = await ctx.db.query(args.table).collect();
     for (const doc of documents) {
       await ctx.db.delete(doc._id);
     }
@@ -13,8 +25,9 @@ export const wipeTable = mutation({
 });
 
 export const deleteCommentsByContent = mutation({
-  args: { match: v.string() },
+  args: { token: v.string(), match: v.string() },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
     const allComments = await ctx.db.query("comments").collect();
     const matches = allComments.filter((c) =>
       c.content.toLowerCase().includes(args.match.toLowerCase())
@@ -27,11 +40,12 @@ export const deleteCommentsByContent = mutation({
 });
 
 export const deleteCommentsByAuthor = mutation({
-  args: { authorAlias: v.string() },
+  args: { token: v.string(), authorAlias: v.string() },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
     const comments = await ctx.db
       .query("comments")
-      .filter((q) => q.eq(q.field("authorAlias"), args.authorAlias))
+      .withIndex("by_authorAlias", (q) => q.eq("authorAlias", args.authorAlias))
       .collect();
     for (const comment of comments) {
       await ctx.db.delete(comment._id);
@@ -41,14 +55,15 @@ export const deleteCommentsByAuthor = mutation({
 });
 
 export const wipeVisitorData = mutation({
-  args: { visitorId: v.string() },
+  args: { token: v.string(), visitorId: v.string() },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
     const tables = ["comments", "likes", "views"] as const;
     let count = 0;
     for (const table of tables) {
       const documents = await ctx.db
         .query(table)
-        .filter((q) => q.eq(q.field("visitorId"), args.visitorId))
+        .withIndex("by_visitorId", (q) => q.eq("visitorId", args.visitorId))
         .collect();
       for (const doc of documents) {
         await ctx.db.delete(doc._id);

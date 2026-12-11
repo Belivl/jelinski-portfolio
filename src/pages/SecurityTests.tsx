@@ -3,33 +3,15 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { getVisitorId } from "@/lib/visitor";
 import {
-  Shield,
-  AlertTriangle,
-  Play,
-  RefreshCw,
-  ChevronLeft,
+  ShieldCheck,
 } from "lucide-react";
 import { useAllPhotos } from "@/hooks/usePhotos";
-import { Link } from "react-router-dom";
-
 import { CONVEX_ENABLED } from "@/lib/convex-status";
+import { DevPageHeader, useDevEscapeToHub } from "@/components/dev/DevNav";
 
 export function SecurityTests() {
+  useDevEscapeToHub();
   const allPhotos = useAllPhotos();
-
-  if (!CONVEX_ENABLED) {
-    return (
-      <div className="min-h-screen pt-24 px-4 pb-20 max-w-4xl mx-auto text-white text-center">
-        <h1 className="text-3xl font-bold mb-4">Security Verification</h1>
-        <p className="text-red-400">
-          Offline Mode: Security tests are disabled.
-        </p>
-        <Link to="/admin" className="text-amber-500 hover:underline mt-4 block">
-          Back to Dashboard
-        </Link>
-      </div>
-    );
-  }
   const [logs, setLogs] = useState<string[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [testStats, setTestStats] = useState({
@@ -58,6 +40,17 @@ export function SecurityTests() {
     }
   }, [allPhotos, targetPhoto]);
 
+  if (!CONVEX_ENABLED) {
+    return (
+      <div className="min-h-screen bg-[#07070a] pt-14 px-4 pb-20 max-w-4xl mx-auto text-white">
+        <DevPageHeader title="Security tests" icon={ShieldCheck} />
+        <div className="p-8 border border-white/10 rounded-2xl bg-white/[0.02] text-center">
+          <p className="text-red-400 text-xs">Convex is off, so the security tests can’t run.</p>
+        </div>
+      </div>
+    );
+  }
+
   const addLog = (msg: string) => {
     setLogs((prev) => [`[${new Date().toLocaleTimeString()}] ${msg}`, ...prev]);
   };
@@ -66,21 +59,17 @@ export function SecurityTests() {
     setIsRunning(true);
     setLogs([]);
     setTestStats({ success: 0, blocked: 0, error: 0 });
-    addLog(
-      `🚀 Starting Comment Spam Test (${
-        sequential ? "Sequential" : "Rapid Fire"
-      })...`,
-    );
+    addLog(`Comment spam test started (${sequential ? "one at a time" : "rapid fire"})`);
 
     if (!targetPhoto) {
-      addLog("⚠️ No target photo selected");
+      addLog("Error: no target photo selected");
       setIsRunning(false);
       return;
     }
 
     const vid = await getVisitorId();
     addLog(`Visitor ID: ${vid}`);
-    addLog(`Target Photo: ${targetPhoto.title || targetPhoto.id}`);
+    addLog(`Target photo: ${targetPhoto.title || targetPhoto.id}`);
 
     let success = 0;
     let blocked = 0;
@@ -97,7 +86,7 @@ export function SecurityTests() {
       })
         .then(() => {
           success++;
-          addLog(`✅ Success (Request ${i})`);
+          addLog(`Allowed (request ${i})`);
         })
         .catch((err) => {
           if (
@@ -105,10 +94,10 @@ export function SecurityTests() {
             err.message.includes("Rate limit")
           ) {
             blocked++;
-            addLog(`❌ Blocked (Request ${i}): ${err.message}`);
+            addLog(`Blocked (request ${i}): ${err.message}`);
           } else {
             errors++;
-            addLog(`⚠️ Error (Request ${i}): ${err.message}`);
+            addLog(`Error (request ${i}): ${err.message}`);
           }
         });
 
@@ -124,7 +113,7 @@ export function SecurityTests() {
     }
 
     setTestStats({ success, blocked, error: errors });
-    addLog("🏁 Comment Test Completed");
+    addLog("Comment spam test finished");
     setIsRunning(false);
   };
 
@@ -134,11 +123,11 @@ export function SecurityTests() {
     setIsRunning(true);
     setLogs([]);
     setTestStats({ success: 0, blocked: 0, error: 0 });
-    addLog("🚀 Starting Like Spam Test (10 toggles)...");
+    addLog("Like spam test started (10 toggles)");
 
     const vid = await getVisitorId();
     addLog(`Visitor ID: ${vid}`);
-    addLog(`Target Photo: ${targetPhoto.title || targetPhoto.id}`);
+    addLog(`Target photo: ${targetPhoto.title || targetPhoto.id}`);
 
     let success = 0;
     let blocked = 0;
@@ -148,54 +137,37 @@ export function SecurityTests() {
       try {
         await toggleLike({ photoId: targetPhoto.id, visitorId: vid });
         success++;
-        addLog(`✅ Success (Request ${i})`);
+        addLog(`Allowed (request ${i})`);
       } catch (err: any) {
         if (
           err.message.includes("Too many requests") ||
           err.message.includes("Rate limit")
         ) {
           blocked++;
-          addLog(`❌ Blocked (Request ${i}): ${err.message}`);
+          addLog(`Blocked (request ${i}): ${err.message}`);
         } else {
           errors++;
-          addLog(`⚠️ Error (Request ${i}): ${err.message}`);
+          addLog(`Error (request ${i}): ${err.message}`);
         }
       }
       await new Promise((r) => setTimeout(r, 50));
     }
 
     setTestStats({ success, blocked, error: errors });
-    addLog("🏁 Like Test Completed");
+    addLog("Like spam test finished");
     setIsRunning(false);
   };
 
   return (
-    <div className="min-h-screen pt-24 px-4 pb-20 max-w-4xl mx-auto text-white">
-      <Link
-        to="/admin"
-        className="inline-flex items-center gap-2 text-white/40 hover:text-amber-500 transition-colors mb-8 font-mono text-xs uppercase tracking-widest group"
-      >
-        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Back to Dashboard
-      </Link>
-      <div className="flex items-center gap-4 mb-8">
-        <Shield className="w-10 h-10 text-amber-500" />
-        <div>
-          <h1 className="text-3xl font-bold">Security Verification</h1>
-          <p className="text-white/60">
-            Simulate spam attacks to verify rate limiting policies.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#07070a] pt-10 px-4 pb-20 max-w-4xl mx-auto text-white">
+      <DevPageHeader title="Security tests" icon={ShieldCheck} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Controls */}
         <div className="space-y-6">
           {/* Target Photo Preview */}
           <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Play className="w-5 h-5 text-amber-400" /> Target
-            </h2>
+            <h2 className="text-xl font-semibold mb-4">Target photo</h2>
             {targetPhoto ? (
               <div className="flex gap-4 items-start">
                 <img
@@ -207,7 +179,7 @@ export function SecurityTests() {
                   <p className="font-semibold text-lg">
                     {targetPhoto.title || "Untitled"}
                   </p>
-                  <p className="text-xs text-white/50 font-mono break-all">
+                  <p className="text-xs text-white/50 break-all">
                     {targetPhoto.id}
                   </p>
                   <button
@@ -226,20 +198,17 @@ export function SecurityTests() {
                     }}
                     className="text-xs flex items-center gap-1 text-amber-400 hover:text-amber-300"
                   >
-                    <RefreshCw className="w-3 h-3" /> Change Target
+                    Pick another photo
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="text-red-400">Error loading photos</p>
+              <p className="text-red-400">Couldn’t load the photos.</p>
             )}
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-400" /> Attack
-              Simulation
-            </h2>
+            <h2 className="text-xl font-semibold mb-4">Tests</h2>
 
             <div className="space-y-4">
               <button
@@ -247,8 +216,7 @@ export function SecurityTests() {
                 disabled={isRunning}
                 className="w-full flex items-center justify-center gap-2 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/50 p-4 rounded-lg transition-colors disabled:opacity-50"
               >
-                <Play className="w-4 h-4 fill-current" />
-                Run Comment Spam Test (Rapid Fire)
+                Comment spam, rapid fire
               </button>
 
               <button
@@ -256,8 +224,7 @@ export function SecurityTests() {
                 disabled={isRunning}
                 className="w-full flex items-center justify-center gap-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-200 border border-blue-500/50 p-4 rounded-lg transition-colors disabled:opacity-50"
               >
-                <Play className="w-4 h-4 fill-current" />
-                Run Comment Check (Sequential)
+                Comment spam, one at a time
               </button>
 
               <button
@@ -265,8 +232,7 @@ export function SecurityTests() {
                 disabled={isRunning}
                 className="w-full flex items-center justify-center gap-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 border border-orange-500/50 p-4 rounded-lg transition-colors disabled:opacity-50"
               >
-                <Play className="w-4 h-4 fill-current" />
-                Run Like Spam Test (Rapid Toggle)
+                Like spam, rapid toggle
               </button>
             </div>
           </div>
@@ -305,21 +271,21 @@ export function SecurityTests() {
         {/* Logs */}
         <div className="bg-black/50 border border-white/10 rounded-xl p-4 h-[500px] overflow-hidden flex flex-col">
           <h3 className="text-sm font-semibold text-white/40 mb-2 uppercase tracking-wider">
-            Execution Log
+            Log
           </h3>
-          <div className="flex-1 overflow-y-auto font-mono text-xs space-y-1 p-2">
+          <div className="flex-1 overflow-y-auto text-xs space-y-1 p-2">
             {logs.length === 0 && (
-              <span className="text-white/20 italic">Waiting to start...</span>
+              <span className="text-white/20 italic">Run a test to see its requests here.</span>
             )}
             {logs.map((log, i) => (
               <div
                 key={i}
                 className={`
-                        ${log.includes("✅") ? "text-green-400" : ""}
-                        ${log.includes("❌") ? "text-red-400 font-bold" : ""}
-                        ${log.includes("⚠️") ? "text-yellow-400" : ""}
+                        ${log.includes("] Allowed") ? "text-green-400" : ""}
+                        ${log.includes("] Blocked") ? "text-red-400 font-bold" : ""}
+                        ${log.includes("] Error") ? "text-yellow-400" : ""}
                         ${
-                          log.includes("🚀") || log.includes("🏁")
+                          log.includes(" started") || log.includes(" finished")
                             ? "text-white border-b border-white/10 pb-1 mt-2 mb-1"
                             : "text-white/70"
                         }

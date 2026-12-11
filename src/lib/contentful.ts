@@ -120,6 +120,13 @@ export interface TestimonialItem {
   name_pl?: string;
   role_pl?: string;
   text_pl?: string;
+  imageUrl?: string;
+  photoCaption?: string;
+  photoCaption_pl?: string;
+  pinSpot?: number; // Normalized -1 (left) to +1 (right) along top edge
+  polaroidPinSpot?: "left" | "center" | "right" | number;
+  polaroidPinColor?: string;
+  polaroidTilt?: number;
 }
 
 // Contentful Testimonial Fields Interface (for withAllLocales structure)
@@ -130,8 +137,11 @@ interface ContentfulTestimonialFields {
   text: { [key: string]: string };
   link?: { [key: string]: string };
   featured?: { [key: string]: boolean };
+  imageUrl?: { [key: string]: string };
+  photoUrl?: { [key: string]: string };
   noteColor?: { [key: string]: string };
   pinColor?: { [key: string]: string };
+  photoCaption?: { [key: string]: string };
 }
 
 export const sanitizeTestimonial = (entry: Entry<any>): TestimonialItem => {
@@ -155,6 +165,9 @@ export const sanitizeTestimonial = (entry: Entry<any>): TestimonialItem => {
     featured: getVal(fields.featured, "en-US") !== false,
     noteColor: getVal(fields.noteColor, "en-US") || "#F8E9F3",
     pinColor: getVal(fields.pinColor, "en-US") || "#D95082",
+    imageUrl: getVal(fields.imageUrl, "en-US") || getVal(fields.photoUrl, "en-US"),
+    photoCaption: getVal(fields.photoCaption, "en-US"),
+    photoCaption_pl: getVal(fields.photoCaption, "pl") || getVal(fields.photoCaption, "pl-PL"),
   };
 };
 

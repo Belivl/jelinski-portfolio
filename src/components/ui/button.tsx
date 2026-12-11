@@ -20,6 +20,8 @@ const buttonVariants = cva(
         gold: "bg-amber-500 text-black hover:bg-amber-400 border border-amber-600 shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-all duration-300",
         premium:
           "bg-black text-white border border-amber-500/50 hover:border-amber-500 hover:shadow-[0_0_20px_rgba(245,158,11,0.2)] transition-all duration-300",
+        keycap:
+          "relative overflow-hidden bg-linear-to-b from-[#242629] via-[#141517] to-[#0a0a0c] text-neutral-200 border border-white/15 hover:border-white/35 hover:text-white shadow-[0_3px_6px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.25)] active:translate-y-0.5 active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.9)] transition-all duration-150 before:absolute before:top-0 before:inset-x-0 before:h-1/2 before:bg-linear-to-b before:from-white/20 before:via-white/5 before:to-transparent before:pointer-events-none before:rounded-t-[inherit]",
       },
       size: {
         default: "h-10 px-4 py-2",

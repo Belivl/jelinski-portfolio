@@ -7,7 +7,6 @@ Create a `.env` file in your production environment (e.g., Vercel, Netlify) with
 | Variable                     | Description                                                         |
 | :--------------------------- | :------------------------------------------------------------------ |
 | `VITE_CONVEX_URL`            | Your Convex deployment URL                                          |
-| `VITE_ADMIN_PASSWORD`        | Secure password for dashboard access                                |
 | `VITE_IMAGEKIT_PUBLIC_KEY`   | Your ImageKit public key                                            |
 | `VITE_IMAGEKIT_URL_ENDPOINT` | Your ImageKit URL endpoint (e.g., `https://ik.imagekit.io/your-id`) |
 
@@ -23,7 +22,10 @@ Create a `.env` file in your production environment (e.g., Vercel, Netlify) with
 #### Backend (Convex)
 
 1. Run `npx convex deploy` to deploy your schema and functions to production.
-2. Update the environment variables in the Convex dashboard if necessary.
+2. Set the admin password as a **Convex** env var (server-only, never `VITE_*`):
+   `npx convex env set ADMIN_PASSWORD '<strong password>' --prod`.
+   Logging in at `/login` checks it server-side and issues a 30-day session token
+   that every admin mutation re-validates.
 
 ## Optimization Features
 

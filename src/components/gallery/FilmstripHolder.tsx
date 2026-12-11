@@ -1,6 +1,6 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { OctagonAlert, Power } from "lucide-react";
-import { GlowContent } from "./GlowContent";
+import { Power } from "lucide-react";
 
 interface FilmstripHolderProps {
   className?: string;
@@ -9,48 +9,149 @@ interface FilmstripHolderProps {
   showCloseButton?: boolean;
 }
 
-const AllenBolt = () => (
-  <div className="relative w-8 h-8 flex items-center justify-center">
-    <div
-      className="p-1 w-9 h-9 z-10 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 rounded-full rotate-20 opacity-10"
-      style={{
-        background: `
-              conic-gradient(
-                from 0deg,
-                #000000 0deg,
-                rgba(255,255,255,0.8) 45deg,
-                #000000 90deg,
-                #000000 180deg,
-                rgba(255,255,255,0.8) 225deg,
-                #000000 270deg,
-                #000000 360deg
-              )
-            `,
-      }}
-    ></div>
-    {/* Outer Ring / Socket */}
-    <div className="absolute inset-0 rounded-full bg-neutral-900 border border-white/5 shadow-[1px_2px_5px_rgba(0,0,0,0.5)]" />
+const AllenBolt = ({ className }: { className?: string } = {}) => {
+  const boltId = useId().replace(/:/g, "");
 
-    {/* Hexagonal Hole */}
+  return (
     <div
-      className="w-4 h-4 bg-black transition-transform duration-500 ease-out"
-      style={{
-        clipPath:
-          "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
-      }}
-    />
+      className={cn(
+        "relative w-8 h-8 flex items-center justify-center filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)] select-none",
+        className,
+      )}
+    >
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-full"
+      >
+        <defs>
+          {/* Outer Bevel Rim Chamfer Gradient */}
+          <linearGradient
+            id={`bevelGrad-${boltId}`}
+            x1="16"
+            y1="2"
+            x2="16"
+            y2="30"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#82858d" />
+            <stop offset="20%" stopColor="#4e5158" />
+            <stop offset="65%" stopColor="#222327" />
+            <stop offset="100%" stopColor="#0c0d0f" />
+          </linearGradient>
 
-    {/* Subtle Metallic Highlight inside the hole */}
-    <div
-      className="absolute w-4 h-4 opacity-20 pointer-events-none transition-transform duration-500 ease-out"
-      style={{
-        clipPath:
-          "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
-        background: "linear-gradient(15deg, white 0%, transparent 40%)",
-      }}
-    />
-  </div>
-);
+          {/* Border Edge Bevel Highlight Stroke */}
+          <linearGradient
+            id={`strokeGrad-${boltId}`}
+            x1="16"
+            y1="2"
+            x2="16"
+            y2="30"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+            <stop offset="30%" stopColor="#d1d5db" stopOpacity="0.4" />
+            <stop offset="70%" stopColor="#373940" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.95" />
+          </linearGradient>
+
+          {/* Bolt Face Gradient */}
+          <linearGradient
+            id={`faceGrad-${boltId}`}
+            x1="16"
+            y1="6"
+            x2="16"
+            y2="26"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#2e3035" />
+            <stop offset="50%" stopColor="#1b1c1e" />
+            <stop offset="100%" stopColor="#0f1012" />
+          </linearGradient>
+
+          {/* Inner Rim Specular Bevel Line */}
+          <linearGradient
+            id={`innerRimGrad-${boltId}`}
+            x1="16"
+            y1="6"
+            x2="16"
+            y2="26"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+            <stop offset="40%" stopColor="#ffffff" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.85" />
+          </linearGradient>
+        </defs>
+
+        {/* 1. Outer Hexagonal Bevel Rim (Mathematically equal 14px sides) */}
+        <polygon
+          points="23,3.88 9,3.88 2,16 9,28.12 23,28.12 30,16"
+          fill={`url(#bevelGrad-${boltId})`}
+          stroke={`url(#strokeGrad-${boltId})`}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+
+        {/* 2. Stepped Inner Hexagonal Face (Mathematically equal 11px sides, border edge bevel step) */}
+        <polygon
+          points="21.5,6.47 10.5,6.47 5,16 10.5,25.53 21.5,25.53 27,16"
+          fill={`url(#faceGrad-${boltId})`}
+          stroke={`url(#innerRimGrad-${boltId})`}
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+
+        {/* 3. Hexagonal Central Drive Socket (Mathematically equal 5px sides) */}
+        <polygon
+          points="18.5,11.67 13.5,11.67 11,16 13.5,20.33 18.5,20.33 21,16"
+          fill="#050507"
+          stroke="#000000"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+
+        {/* 4. Socket Internal Facet Reflections */}
+        <polyline
+          points="18.5,11.67 13.5,11.67 11,16 13.5,20.33"
+          stroke="rgba(255,255,255,0.2)"
+          strokeWidth="0.75"
+          fill="none"
+        />
+        <polyline
+          points="13.5,20.33 18.5,20.33 21,16"
+          stroke="rgba(0,0,0,0.95)"
+          strokeWidth="0.75"
+          fill="none"
+        />
+      </svg>
+
+      {/* Anisotropic Rotating Sheen Overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-20 mix-blend-screen"
+        style={{
+          clipPath:
+            "polygon(21.5px 6.47px, 10.5px 6.47px, 5px 16px, 10.5px 25.53px, 21.5px 25.53px, 27px 16px)",
+          background: `
+            conic-gradient(
+              from 0deg,
+              #000000 0deg,
+              rgba(255,255,255,0.85) 45deg,
+              #000000 90deg,
+              #000000 180deg,
+              rgba(255,255,255,0.85) 225deg,
+              #000000 270deg,
+              #000000 360deg
+            )
+          `,
+        }}
+      />
+    </div>
+  );
+};
 
 export const FilmstripHolder = ({
   className,
@@ -91,7 +192,7 @@ export const FilmstripHolder = ({
       )}
 
       {/* Center Section - if no close button, maybe a spacer */}
-      {!showCloseButton && (
+      {/* {!showCloseButton && (
         <div className="flex-1 mx-8 flex items-center justify-center">
           <div className="flex items-center justify-center bg-neutral-800 border-t border-t-neutral-100/20 border-b border-b-neutral-900/20 px-4 py-1 rounded-md shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
             <div className="border-b border-white/20 bg-neutral-900 px-2 py-1  flex items-center justify-center rounded-sm">
@@ -104,7 +205,7 @@ export const FilmstripHolder = ({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Right Bolt */}
       <AllenBolt />

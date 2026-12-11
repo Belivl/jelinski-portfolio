@@ -1,81 +1,31 @@
-import { useRef, useState } from "react";
-import { motion, useAnimation } from "motion/react";
+import { Suspense, lazy } from "react";
+import { motion } from "motion/react";
 import { Coin2 } from "../ui/Coin2";
 import { useLanguage } from "@/lib/LanguageContext";
+import { Blaze } from "@/components/canvasui/Blaze";
 
-export default function Drag() {
-  const constraintsRef = useRef(null);
-  const controls = useAnimation();
-  const [isFlipping, setIsFlipping] = useState(false);
+const BelialCoin3D = lazy(() =>
+  import("@/components/ui/BelialCoin3D").then((m) => ({
+    default: m.BelialCoin3D,
+  })),
+);
 
-  const handleToss = async () => {
-    const targetX = 360 * (2 + Math.floor(Math.random() * 2)); // 720 or 1080
-    const targetY = 1; // 0 or 360
-    const midZ = 45 + 8 * 45;
-
-    await controls.start({
-      rotateX: [0, targetX / 2, targetX],
-      rotateY: [0, targetY / 2, targetY],
-      rotateZ: [0, midZ, 0],
-      scale: [1, 2, 1],
-      transition: {
-        duration: 0.8,
-        ease: "easeInOut",
-        times: [0, 0.5, 1],
-      },
-    });
-
-    // Reset to literal 0 so future flips start from base
-    controls.set({ rotateX: 0, rotateY: 0, rotateZ: 0 });
-
-    setIsFlipping(false);
-  };
-
+/** The Belial coin: 3D and tossable on click; the flat CSS coin shows while three.js loads. */
+function CoinToss() {
+  const { t } = useLanguage();
   return (
-    <div className="relative flex items-center justify-center w-[200px] h-[120px] md:w-[500px] md:h-[300px] pointer-events-auto">
-      {/* The "Socket" or Constraint Area */}
-      <div
-        ref={constraintsRef}
-        className="absolute inset-0 rounded-full  pointer-events-none flex items-center justify-center "
-      >
-        <div className="w-[100px] h-[100px] rounded-full  " />
-      </div>
-
-      <motion.div
-        drag
-        dragSnapToOrigin={true}
-        dragConstraints={constraintsRef}
-        dragElastic={0.2}
-        dragMomentum={true}
-        dragTransition={{ bounceStiffness: 600, bounceDamping: 20 }}
-        whileDrag={{ scale: 2, cursor: "grabbing" }}
-        whileHover={{ scale: 1.05 }}
-        onTap={handleToss}
-        animate={controls}
-        className="relative z-20 cursor-grab touch-none flex items-center justify-center w-64 h-64"
-        initial={{ y: 0, rotateX: 0 }}
-      >
-        {/* Floating Idle Animation Wrapper - only active when not flipping */}
-        <motion.div
-          animate={isFlipping ? {} : { y: [0, -12, 0] }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="flex items-center justify-center"
-        >
-          <div className="scale-[0.3] pointer-events-none">
+    <div className="relative flex justify-center items-center w-[200px] md:w-[500px] h-[120px] md:h-[300px] pointer-events-auto">
+      <Suspense
+        fallback={
+          <div className="scale-[0.45] pointer-events-none">
             <Coin2>
-              <img
-                src="/logo.png"
-                alt="Front"
-                className="w-[180px] opacity-90"
-              />
+              <img src="/logo.png" alt="" className="opacity-90 w-[180px]" />
             </Coin2>
           </div>
-        </motion.div>
-      </motion.div>
+        }
+      >
+        <BelialCoin3D label={t.projects.flipCoin} />
+      </Suspense>
     </div>
   );
 }
@@ -84,15 +34,16 @@ export function AboutBelial() {
   const { t } = useLanguage();
 
   return (
-    <section className="px-0 py-24 relative">
-      <div className="absolute max-w-screen h-screen  z-0 pointer-events-none flex justify-between items-center top-0 left-0 right-0 cursor-default">
+    <section className="relative px-0 py-24">
+      {/* Flame Sides Decor */}
+      <div className="top-0 right-0 left-0 z-10 absolute flex justify-between items-center max-w-screen h-screen cursor-default pointer-events-none">
         <motion.img
           initial={{ x: "-100%" }}
           animate={{ x: [0, 12, 0], y: [0, 6, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           src="/FlameSide.svg"
           alt="Y"
-          className=" scale-50 md:scale-100  z-10 mix-blend-overlay opacity-10 dark:opacity-50 -translate-x-1/2 md:-translate-x-[60%]"
+          className="z-10 opacity-10 dark:opacity-50 scale-50 md:scale-100 -translate-x-1/2 md:-translate-x-[10%] mix-blend-overlay"
         />
         <motion.img
           initial={{ x: "-100%" }}
@@ -100,28 +51,113 @@ export function AboutBelial() {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           src="/FlameSide.svg"
           alt="Y"
-          className="rotate-180 scale-50 md:scale-100 mix-blend-overlay opacity-10 dark:opacity-50 translate-x-1/8 md:translate-x-[60%]"
+          className="opacity-10 dark:opacity-50 rotate-180 scale-50 md:scale-100 translate-x-1/8 md:translate-x-[10%] mix-blend-overlay"
         />
       </div>
-      <div className="container flex flex-col gap-12 justify-center items-center  overflow-clip  mx-auto ">
-        <span className="text-[64px] font-script1">Belial</span>
-        <div className="flex flex-col gap-12 justify-center items-center">
-          <div className="text-center text-[20px] md:text-[39px] font-script1 relative font-bold text-balance tracking-wide w-2/3">
+      {/* Ambient Blaze Canvas on the sides: rotated 90 degrees so fire & sparks shoot from sides towards center and vanish */}
+      <div
+        className="z-0 absolute inset-0 flex justify-between pointer-events-none"
+        style={{
+          maskImage:
+            "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
+        }}
+      >
+        {/*
+          Left edge: the Blaze box is 100vh wide and 50vw tall, rotated 90° about its top-left corner
+          and shifted back into view, so its bottom (where the fire starts) sits on the left screen
+          edge and the sparks travel halfway across. (The old centered rotation left the base
+          ~600px off-screen, so almost nothing was visible.)
+        */}
+        <div
+          className="top-1/2 left-0 absolute w-[100vh] h-[50vw] pointer-events-none"
+          style={{
+            transformOrigin: "0 0",
+            transform: "translate(50vw, -50vh) rotate(90deg)",
+            maskImage:
+              "linear-gradient(to top, black 0%, rgba(0,0,0,0.85) 60%, transparent 100%), linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to top, black 0%, rgba(0,0,0,0.85) 60%, transparent 100%), linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+            maskComposite: "intersect",
+            WebkitMaskComposite: "destination-in",
+          }}
+        >
+          <Blaze
+            height={1}
+            speed={5}
+            sparks={1.4}
+            sparkDensity={1.6}
+            sparkSize={6}
+            layers={8}
+            smoke={3}
+            glow={2}
+            distortion={0.7}
+            distortionScale={2}
+            sparkColor={[1, 0.45, 0.08]}
+            smokeColor={[0.9, 0.35, 0.06]}
+            className="w-full h-full mix-blend-screen"
+          />
+        </div>
+
+        {/* Right edge: the mirror of the left one (rotated -90°, anchored at the right edge). */}
+        <div
+          className="top-1/2 left-full absolute w-[100vh] h-[50vw] pointer-events-none"
+          style={{
+            transformOrigin: "0 0",
+            transform: "translate(-50vw, 50vh) rotate(-90deg)",
+            maskImage:
+              "linear-gradient(to top, black 0%, rgba(0,0,0,0.85) 60%, transparent 100%), linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to top, black 0%, rgba(0,0,0,0.85) 60%, transparent 100%), linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)",
+            maskComposite: "intersect",
+            WebkitMaskComposite: "destination-in",
+          }}
+        >
+          <Blaze
+            height={1}
+            speed={5}
+            sparks={1.4}
+            sparkDensity={1.6}
+            sparkSize={6}
+            layers={8}
+            smoke={1}
+            glow={2}
+            distortion={0.7}
+            distortionScale={2}
+            sparkColor={[1, 0.45, 0.08]}
+            smokeColor={[0.9, 0.35, 0.06]}
+            className="w-full h-full mix-blend-screen"
+          />
+        </div>
+      </div>
+
+      {/* Main Content with Blaze Heat & Flame Effects */}
+      <div className="z-10 relative flex flex-col justify-center items-center gap-12 mx-auto container">
+        <div className="flex justify-center items-center py-2">
+          <span className="drop-shadow-[0_0_25px_rgba(251,146,60,0.35)] font-script1 text-[64px] text-amber-100 select-none">
+            Belial
+          </span>
+        </div>
+
+        <div className="flex flex-col justify-center items-center gap-12">
+          <div className="relative w-2/3 font-script1 font-bold text-[20px] md:text-[39px] text-center text-balance tracking-wide">
             "{t.projects.belialMeaning}"
-            <span className="uppercase dark:text-[#F2F0EC] opacity-5 font-bold text-[100px] md:text-[200px]  absolute top-4 left-1/2 -translate-x-1/2 -translate-y-[40%] font-sans pointer-events-none">
+            <span className="top-4 left-1/2 absolute opacity-5 font-sans font-black text-[100px] md:text-[200px] dark:text-[#F2F0EC] uppercase -translate-x-1/2 -translate-y-[40%] pointer-events-none select-none">
               Belial
             </span>
           </div>
-          <div className="font-light italic text-sm tracking-wider">
+          <div className="font-regular text-neutral-600 dark:text-neutral-400 text-sm italic tracking-wider">
             {t.projects.source}
           </div>
         </div>
       </div>
-      <div className="container mx-auto ">
-        <div className="w-full flex justify-center items-center relative ">
+
+      <div className="z-10 relative mx-auto mt-4 container">
+        <div className="relative flex justify-center items-center w-full">
           <div
             id="star"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+            className="top-1/2 left-1/2 absolute -translate-x-1/2 -translate-y-1/2"
           >
             <motion.img
               initial={{ scale: 0, y: 0 }}
@@ -135,13 +171,13 @@ export function AboutBelial() {
                 ease: "easeInOut",
               }}
               id="star1"
-              src="Star1.svg"
+              src="/Star1.svg"
               alt="Star"
-              className="starAnim w-[260px] h-[260px]"
+              className="w-[260px] h-[260px] starAnim"
             />
           </div>
-          <div className="relative z-20">
-            <Drag />
+          <div className="z-20 relative">
+            <CoinToss />
           </div>
         </div>
       </div>

@@ -1,17 +1,42 @@
+@layer ui-sdk;
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,400,300&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Pirata+One&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap");
+/* Glyph subset (桜 紅葉) for the zen garden ornament */
+@import url("https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=%E6%A1%9C%E7%B4%85%E8%91%89&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 :root {
-  font-family: "Roboto", system-ui, sans-serif;
+  font-family: var(
+    --font-sato,
+    "Satoshi",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light dark;
+
+  /* Follow the theme override written to <meta name="color-scheme"> (see index.html / ThemeContext) */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
   color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* Page colour, not the Vite starter's #242424: it shows past the footer when a phone overscrolls */
+  background-color: var(--background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -155,6 +180,109 @@
   --sidebar-ring: var(--torii);
 }
 
+/* Keycap & plastic materials. Light mode is warm white plastic in a pale recessed well;
+   .dark keeps the original black keys. Components reference these through keycap/styles.ts,
+   KeyCapButton and the .plastic-panel utility, so both themes share one set of classes. */
+:root {
+  --key-socket-bg: #aca395;
+  --key-socket-border: rgb(40 30 20 / 0.25);
+  --key-socket-border-b: rgb(255 255 255 / 0.9);
+  --key-socket-shadow: inset 0 3px 7px rgb(40 30 20 / 0.5), inset 0 0 0 1px rgb(40 30 20 / 0.08), 0 1px 0 rgb(255 255 255 / 0.8);
+
+  /* Rim: white top edge, darker bottom edge, lit left side, shaded right side, faint outline */
+  --key-bezel-from: #ffffff;
+  --key-bezel-via: #e6e1da;
+  --key-bezel-to: #b9b1a6;
+  --key-bezel-hover-from: #ffffff;
+  --key-bezel-hover-to: #c6bfb5;
+  --key-bezel-press-from: #c9c3ba;
+  --key-bezel-press-to: #b3ab9f;
+  --key-bezel-shadow:
+    0 0 0 0.5px rgb(60 45 30 / 0.28), 0 2px 3px rgb(60 45 30 / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.85),
+    inset -1px 0 0 rgb(60 45 30 / 0.18);
+  --key-bezel-press-shadow: 0 0 0 0.5px rgb(60 45 30 / 0.28), inset 0 2px 4px rgb(60 45 30 / 0.4);
+
+  /* Face: dished like the dark keys, shaded at the top and lightening toward the bottom */
+  --key-face-from: #e9e4dc;
+  --key-face-to: #fdfcfa;
+  --key-face-hover-from: #efebe5;
+  --key-face-hover-to: #ffffff;
+  --key-face-press-from: #ddd7cf;
+  --key-face-press-to: #e9e4dd;
+  --key-face-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.8),
+    inset -1px 0 0 rgb(60 45 30 / 0.1), inset 0 4px 6px -2px rgb(60 45 30 / 0.16);
+  --key-face-press-shadow: inset 0 2px 4px rgb(60 45 30 / 0.32), inset 0 0 0 1px rgb(60 45 30 / 0.06);
+  --key-text: #3f3a35;
+  --key-text-hover: #1c1917;
+  --key-text-active: #b45309;
+
+  --key-disabled-bezel-from: #e4e0db;
+  --key-disabled-bezel-to: #d6d1ca;
+  --key-disabled-face-from: #ece8e3;
+  --key-disabled-face-to: #e4e0db;
+
+  --key-cast-rest: 0 10px 16px -4px rgb(60 45 30 / 0.35), 0 4px 6px rgb(60 45 30 / 0.22), 0 1px 2px rgb(60 45 30 / 0.2);
+  --key-cast-hover: 0 6px 10px -4px rgb(60 45 30 / 0.35), 0 2px 4px rgb(60 45 30 / 0.22), 0 1px 1px rgb(60 45 30 / 0.2);
+  --key-cast-press: 0 1px 2px rgb(60 45 30 / 0.3);
+
+  --plastic-bg: #f4f1ec;
+  --plastic-border: rgb(0 0 0 / 0.08);
+
+  /* Veil that fades the closing CTA's film strips into the page behind its text */
+  --cta-veil: var(--background);
+  --cta-veil-95: color-mix(in oklab, var(--cta-veil) 95%, transparent);
+  --cta-veil-94: color-mix(in oklab, var(--cta-veil) 94%, transparent);
+  --cta-veil-78: color-mix(in oklab, var(--cta-veil) 78%, transparent);
+  --cta-veil-50: color-mix(in oklab, var(--cta-veil) 50%, transparent);
+  --cta-veil-30: color-mix(in oklab, var(--cta-veil) 30%, transparent);
+}
+
+.dark {
+  --key-socket-bg: #0a0a0c;
+  --key-socket-border: rgb(0 0 0 / 0.9);
+  --key-socket-border-b: var(--color-gray-600);
+  --key-socket-shadow: inset 0 3px 7px rgb(0 0 0 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(255 255 255 / 0.08);
+
+  --key-bezel-from: #4a4a4a;
+  --key-bezel-via: #363636;
+  --key-bezel-to: #242424;
+  --key-bezel-hover-from: #565656;
+  --key-bezel-hover-to: #2c2c2c;
+  --key-bezel-press-from: #222222;
+  --key-bezel-press-to: #141414;
+  --key-bezel-shadow: 0 2px 4px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --key-bezel-press-shadow: inset 0 2px 5px rgb(0 0 0 / 0.95);
+
+  --key-face-from: #1b1b1b;
+  --key-face-to: #282828;
+  --key-face-hover-from: #202020;
+  --key-face-hover-to: #2e2e2e;
+  --key-face-press-from: #0c0c0c;
+  --key-face-press-to: #1b1b1b;
+  --key-face-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --key-face-press-shadow: inset 0 1.5px 3px rgb(0 0 0 / 0.9);
+  --key-text: var(--color-neutral-300);
+  --key-text-hover: var(--color-neutral-400);
+  --key-text-active: var(--color-amber-400);
+
+  --key-disabled-bezel-from: #1c1c1e;
+  --key-disabled-bezel-to: #121214;
+  --key-disabled-face-from: #0e0e10;
+  --key-disabled-face-to: #161618;
+
+  --key-cast-rest: 0 12px 18px -2px rgb(0 0 0 / 0.85), 0 5px 8px rgb(0 0 0 / 0.7), 0 2px 3px rgb(0 0 0 / 0.6);
+  --key-cast-hover: 0 7px 12px -2px rgb(0 0 0 / 0.85), 0 3px 5px rgb(0 0 0 / 0.7), 0 1px 2px rgb(0 0 0 / 0.6);
+  --key-cast-press: 0 1px 2px rgb(0 0 0 / 0.9);
+
+  --plastic-bg: var(--color-neutral-900);
+  --plastic-border: rgb(255 255 255 / 0.1);
+
+  --cta-veil: rgb(7 7 9);
+}
+
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -190,19 +318,114 @@
   }
 
   .gallery-card {
-    @apply rounded-sm border border-neutral-500 shadow-xl dark:border-neutral-800 bg-card overflow-hidden;
+    @apply bg-card shadow-xl border border-neutral-500 dark:border-neutral-800 rounded-sm overflow-hidden;
   }
 
   .section-label {
-    @apply text-xs uppercase tracking-widest text-neutral-500 mb-4 block;
+    @apply block mb-4 text-neutral-500 text-xs uppercase tracking-widest;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Viewfinder focus brackets                                           */
+/* Hover / keyboard focus: brackets lock on from 4px outside with a    */
+/* small overshoot. Active page ([aria-current]): brackets rest dimmed */
+/* and brighten on hover. Keyboard focus draws thicker arms so it      */
+/* stays distinguishable from hover.                                   */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .viewfinder {
+    --vf-color: var(--color-amber-400);
+    --vf-arm: 10px;
+    --vf-stroke: 1px;
+    --vf-radius: 2px;
+    --vf-gap: 0px;
+    --vf-travel: 4px;
+    position: relative;
+  }
+
+  .viewfinder::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--vf-gap) + var(--vf-travel)));
+    pointer-events: none;
+    border: var(--vf-stroke) solid var(--vf-color);
+    border-radius: var(--vf-radius);
+    opacity: 0;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top left / var(--vf-arm) var(--vf-arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--vf-arm) var(--vf-arm)
+        no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--vf-arm) var(--vf-arm)
+        no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--vf-arm) var(--vf-arm)
+        no-repeat;
+    mask:
+      linear-gradient(#000 0 0) top left / var(--vf-arm) var(--vf-arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--vf-arm) var(--vf-arm)
+        no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--vf-arm) var(--vf-arm)
+        no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--vf-arm) var(--vf-arm)
+        no-repeat;
+    /* Exit is quicker and plain; the overshoot lives on the enter transition below */
+    transition:
+      inset 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 140ms ease-out;
+  }
+
+  /* Active page: brackets resting, dimmed */
+  .viewfinder[aria-current="page"]::after {
+    inset: calc(-1 * var(--vf-gap));
+    opacity: 0.45;
+  }
+
+  /* Lock on */
+  .viewfinder:focus-visible::after {
+    inset: calc(-1 * var(--vf-gap));
+    opacity: 1;
+    transition:
+      inset 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 120ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .viewfinder:hover::after {
+      inset: calc(-1 * var(--vf-gap));
+      opacity: 1;
+      transition:
+        inset 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 120ms ease-out;
+    }
+  }
+
+  /* The brackets are the focus indicator: thicker arms, no default outline */
+  .viewfinder:focus-visible {
+    --vf-stroke: 2px;
+    --vf-arm: 12px;
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .viewfinder::after,
+    .viewfinder:hover::after,
+    .viewfinder:focus-visible::after {
+      --vf-travel: 0px;
+      transition: opacity 120ms ease-out;
+    }
   }
 }
 
 @theme {
   --font-sans:
-    "Roboto", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sato: "Satoshi", sans-serif;
   --font-script1: "Pirata One", cursive;
+  --font-handwriting: "Caveat", cursive;
+  --font-cinematic: "Oswald", sans-serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
   /*woody palette*/
   --color-wood-red: #ff3c3c;
   --color-wood-green: #23be1c;
@@ -211,6 +434,38 @@
   --color-wood-cream: #e9be95;
   --color-wood-brown: #bb8e65;
   --color-wood-dark: #602626;
+}
+
+body {
+  font-family: var(--font-sato, "Satoshi", sans-serif);
+}
+
+.font-sato {
+  font-family: var(--font-sato, "Satoshi", sans-serif);
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-handwriting {
+  font-family: "Caveat", cursive;
+}
+
+.stationery-highlight {
+  background: linear-gradient(
+    102deg,
+    rgba(228, 198, 166, 0.3) 0%,
+    rgba(233, 203, 172, 0.82) 6%,
+    rgba(241, 218, 191, 0.88) 88%,
+    rgba(228, 198, 166, 0.25) 100%
+  );
+  border-radius: 6px 14px 4px 12px;
+  padding: 2px 10px 4px 8px;
+  display: inline-block;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: 0 1px 2px rgba(180, 140, 100, 0.08);
 }
 
 .workBadge {
@@ -338,7 +593,7 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(
-    135deg,
+    180deg,
     rgba(255, 255, 255, 0.1) 0%,
     transparent 50%,
     rgba(0, 0, 0, 0.1) 100%
@@ -347,6 +602,17 @@
   box-shadow:
     inset 0 2px 4px rgba(255, 255, 255, 0.25),
     inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Light plastic: a softer top highlight and a warm bottom bevel instead of the black one */
+html:not(.dark) .plastic-texture::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 50%, rgba(60, 45, 30, 0.04) 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(60, 45, 30, 0.12);
+}
+html:not(.dark) .plastic-texture::before {
+  opacity: 0.35;
 }
 
 .camera-leather {
@@ -484,4 +750,170 @@
 
 .animate-bounce-subtle {
   animation: bounce-subtle 2s ease-in-out infinite;
+}
+
+.text-emboss {
+  /* Physical letterpress deboss / relief */
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow:
+    0 -2px 3px rgba(0, 0, 0, 0.95),
+    0 1.5px 2px rgba(255, 255, 255, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.7);
+}
+
+.text-debossed {
+  /* Sunken into the surface: top inner dark shadow + bottom light reflection */
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow:
+    0 -2px 3px rgba(0, 0, 0, 0.55),
+    0 1.5px 2px rgba(255, 255, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.text-debossed-dark {
+  /* Sunken into the surface: top inner dark shadow + bottom light reflection */
+  color: rgba(90, 90, 90, 0.94);
+  text-shadow:
+    0 -2px 3px rgba(0, 0, 0, 0.55),
+    0 1.5px 2px rgba(0, 0, 0, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.text-debossed-sm,
+.text-debossSmall {
+  /* Fine letterpress deboss tailored for small metadata & captions (10-12px) */
+  color: rgb(255, 255, 255);
+  text-shadow:
+    0 -1px 1px rgba(0, 0, 0, 0.3),
+    0 1px 0.5px rgba(255, 255, 255, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.text-embossed {
+  /* Raised from the surface: top highlight + bottom drop shadow */
+  text-shadow:
+    0 -1px 0.5px rgba(255, 255, 255, 0.7),
+    0 1.5px 2px rgba(0, 0, 0, 0.65),
+    0 1px 1px rgba(0, 0, 0, 0.8);
+}
+
+:is(.dark) .text-embossed {
+  text-shadow:
+    0 -1px 0.5px rgba(255, 255, 255, 0.25),
+    0 1.5px 2px rgba(0, 0, 0, 0.85);
+}
+
+.text-embossSmall {
+  /* Tactile raised metadata relief on cardstock */
+  text-shadow:
+    0 -1px 0.5px rgba(255, 255, 255, 0.6),
+    0 1.5px 2px rgba(0, 0, 0, 0.6);
+}
+
+:is(.dark) .text-embossSmall {
+  text-shadow:
+    0 -1px 0.5px rgba(255, 255, 255, 0.2),
+    0 1.5px 2px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes crt-scanlines-scroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 60px;
+  }
+}
+
+@keyframes crt-beam-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(350%);
+    opacity: 0;
+  }
+}
+
+.animate-crt-scanlines {
+  animation: crt-scanlines-scroll 4s linear infinite;
+}
+
+.animate-crt-beam {
+  animation: crt-beam-sweep 4.5s ease-in-out infinite;
+}
+
+/* Hero2: time until the next photo */
+@keyframes hero2-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ProcessSteps: on desktop each step panel sticks, and shrinks and fades out as the next one slides over it.
+   Decorative progressive enhancement: browsers without scroll-driven animations just stack. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes stack-recede {
+      to {
+        scale: 0.94;
+        opacity: 0;
+      }
+    }
+    @keyframes stack-shade {
+      to {
+        opacity: 0.6;
+      }
+    }
+    .stack-panel {
+      transform-origin: 50% 0;
+      animation: stack-recede linear both;
+      animation-timeline: var(--next-step, none);
+      animation-range: entry 0% entry 100%;
+    }
+    .stack-panel > .stack-shade {
+      animation: stack-shade linear both;
+      animation-timeline: var(--next-step, none);
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/* Lightbox film strip: black film with see-through sprocket holes cut by a mask (the page shows through).
+   The mask leaves the bottom 2px of each hole in place, and a matching background tile paints that lip
+   as a faint highlight, the edge light of the original drawn holes. Both tiles are 40x36 and share a position. */
+.film-perforations {
+  --film-holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='36'%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M0 0H40V36H0Z M15 8H25A3 3 0 0 1 28 11V26H12V11A3 3 0 0 1 15 8Z'/%3E%3C/svg%3E");
+  --film-hole-lip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='36'%3E%3CclipPath id='l'%3E%3Crect x='0' y='26' width='40' height='2'/%3E%3C/clipPath%3E%3Cpath clip-path='url(%23l)' fill='%23fff' fill-opacity='0.14' d='M15 8H25A3 3 0 0 1 28 11V25A3 3 0 0 1 25 28H15A3 3 0 0 1 12 25V11A3 3 0 0 1 15 8Z'/%3E%3C/svg%3E");
+  background: var(--film-hole-lip) 0 0 / 40px 36px repeat-x, #000;
+  -webkit-mask-image: var(--film-holes);
+  mask-image: var(--film-holes);
+  -webkit-mask-size: 40px 36px;
+  mask-size: 40px 36px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+/* Postage stamp with perforated edges: holes are cut into the padding ring only. */
+.stamp-perforated {
+  --perf: 5px;
+  padding: var(--perf);
+  -webkit-mask:
+    radial-gradient(var(--perf) at var(--perf) var(--perf), #0000 96%, #000) calc(-1 * var(--perf))
+      calc(-1 * var(--perf)) / calc(2 * var(--perf)) calc(2 * var(--perf)) round,
+    linear-gradient(#000 0 0) content-box;
+  mask:
+    radial-gradient(var(--perf) at var(--perf) var(--perf), #0000 96%, #000) calc(-1 * var(--perf))
+      calc(-1 * var(--perf)) / calc(2 * var(--perf)) calc(2 * var(--perf)) round,
+    linear-gradient(#000 0 0) content-box;
 }

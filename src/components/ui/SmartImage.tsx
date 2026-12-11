@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Image, ImageKitProvider } from "@imagekit/react";
 import { cn, getDevImageUrl } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { handlePhotoContextMenu } from "@/lib/imageProtection";
 
 interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -12,7 +13,11 @@ interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   priority?: boolean;
   transformation?: any[];
   showAltOnHover?: boolean;
+  protectImage?: boolean;
 }
+
+// Global cache for loaded image URLs so remounted components don't flash or re-fade
+const loadedImageUrls = new Set<string>();
 
 export function SmartImage({
   src,
@@ -25,29 +30,34 @@ export function SmartImage({
   objectPosition,
   transformation,
   showAltOnHover = true,
+  protectImage = true,
   onLoad,
   onError,
+  onContextMenu,
+  style: userStyle,
   ...props
 }: SmartImageProps & {
   objectTop?: boolean;
   objectPosition?: string;
 }) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(() => {
+    if (priority) return true;
+    if (!src) return false;
+    return loadedImageUrls.has(src);
+  });
+  const [hasError, setHasError] = useState(false);
 
   if (!src) return null;
 
   const isProd = import.meta.env.PROD;
-
   const isAbsolute = className?.includes("absolute");
 
-  // Common classes
   const isPredefinedPosition =
     objectPosition &&
     ["top", "bottom", "center", "left", "right"].includes(objectPosition);
 
   const finalClass = cn(
-    "block max-w-full transition-opacity duration-500",
-    isLoaded ? "h-auto" : "h-full",
+    "block max-w-full transition-opacity duration-500 select-none",
     isAbsolute && "absolute inset-0 w-full h-full",
     objectTop && !objectPosition && "object-top",
     isPredefinedPosition && `object-${objectPosition}`,
@@ -56,33 +66,47 @@ export function SmartImage({
     className,
   );
 
-  // Apply custom percentages through inline style
-  const style =
-    objectPosition && !isPredefinedPosition ? { objectPosition } : undefined;
+  const handleContextMenu = (e: React.MouseEvent) => {
+    if (onContextMenu) {
+      onContextMenu(e as unknown as React.MouseEvent<HTMLImageElement>);
+    } else if (protectImage) {
+      handlePhotoContextMenu(e);
+    }
+  };
 
-  const [hasError, setHasError] = useState(false);
+  // Compute final style merging objectPosition and user style
+  const computedStyle: React.CSSProperties = {
+    ...(objectPosition ? { objectPosition } : {}),
+    ...(userStyle || {}),
+  };
 
-  const handleLoad = (e: any) => {
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (src) loadedImageUrls.add(src);
     setIsLoaded(true);
     if (onLoad) onLoad(e);
   };
 
-  const handleError = (e: any) => {
+  const handleError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     if (!isProd && !hasError) {
       setHasError(true);
     }
     if (onError) onError(e);
   };
 
+  const hasExplicitDimensions =
+    className?.includes("h-") || className?.includes("w-") || isAbsolute;
+
   return (
     <div
+      onContextMenu={handleContextMenu}
       className={cn(
-        "group/smart-image relative transition-all duration-500",
-        isAbsolute && "absolute inset-0 h-full",
-        !isLoaded && !isAbsolute && "bg-muted/10 aspect-video md:aspect-auto",
+        "group/smart-image relative transition-all duration-500 select-none",
+        isAbsolute && "absolute inset-0 h-full w-full",
+        className?.includes("h-full") && "h-full flex items-center justify-center",
+        className?.includes("w-full") && "w-full",
+        !isLoaded && !hasExplicitDimensions && "bg-muted/10 aspect-video md:aspect-auto",
         !isLoaded && isAbsolute && "bg-muted/30",
         isLoaded && "bg-transparent",
-        !isAbsolute && isLoaded && "h-auto",
       )}
     >
       {!isLoaded && (
@@ -100,6 +124,7 @@ export function SmartImage({
       {isProd ? (
         <ImageKitProvider urlEndpoint="https://ik.imagekit.io/j3l1n5k1">
           <Image
+            crossOrigin={props.crossOrigin}
             {...(src.startsWith("http") || src.startsWith("/")
               ? { src }
               : { path: src })}
@@ -113,12 +138,15 @@ export function SmartImage({
             transformation={transformation}
             onLoad={handleLoad}
             onError={handleError}
-            style={style}
+            onContextMenu={handleContextMenu}
             {...(props as any)}
+            style={computedStyle}
           />
         </ImageKitProvider>
       ) : (
         <img
+          crossOrigin={props.crossOrigin}
+          {...(props as any)}
           src={hasError ? src : getDevImageUrl(src)}
           width={width}
           height={height}
@@ -128,8 +156,8 @@ export function SmartImage({
           fetchPriority={priority ? "high" : "auto"}
           onLoad={handleLoad}
           onError={handleError}
-          style={style}
-          {...(props as any)}
+          onContextMenu={handleContextMenu}
+          style={computedStyle}
         />
       )}
     </div>

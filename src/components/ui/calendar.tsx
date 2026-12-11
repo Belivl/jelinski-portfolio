@@ -30,6 +30,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      ISOWeek
       className={cn(
         "bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
@@ -38,8 +39,10 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
+        formatMonthCaption: (date) =>
+          `${date.toLocaleString("default", { month: "long" })} (${String(date.getMonth() + 1).padStart(2, "0")})`,
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          `${date.toLocaleString("default", { month: "long" })} (${String(date.getMonth() + 1).padStart(2, "0")})`,
         ...formatters,
       }}
       classNames={{

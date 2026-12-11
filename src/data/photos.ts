@@ -2,7 +2,7 @@ export interface Photo {
     id?: string;
     url: string;
     title?: string;
-    category: 'landscape' | 'travel' | 'portrait' | 'event' | 'black-and-white' | 'animal' | 'architecture' | 'client' | 'cars' | 'street' | 'various';
+    category: 'session' | 'client' | 'event' | 'wedding' | 'birthday' | 'travel' | 'street' | 'architecture' | 'cars' | 'landscape' | 'animal' | 'studio-session' | 'various' | 'portrait' | 'black-and-white' | 'social-event';
     camera: string;
     tags: string[];
     date?: string;
@@ -477,20 +477,6 @@ export const photoData: Photo[] = [
         "date": "2021-08-13",
         "place": "Gdansk"
     },
-    // {
-    //     "url": "https://ik.imagekit.io/j3l1n5k1/photography/2021/08-13/JEL02408-2_s5m-IbC3q.avif?updatedAt=1769026294910",
-    //     "title": "Jarmark",
-    //     "category": "street",
-    //     "camera": "Sony A6600",
-    //     "tags": [
-    //         "people",
-    //         "street",
-    //         "night",
-    //         "black-and-white"
-    //     ],
-    //     "date": "2021-08-13",
-    //     "place": "Gdansk"
-    // },
     {
         "url": "https://ik.imagekit.io/j3l1n5k1/photography/2021/08-13/JEL02411_hLrokbUXih.avif?updatedAt=1769026295042",
         "title": "Jarmark",
@@ -2468,7 +2454,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2482,7 +2467,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2512,7 +2496,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2526,7 +2509,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2555,7 +2537,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2570,7 +2551,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2597,7 +2577,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2611,7 +2590,6 @@ export const photoData: Photo[] = [
             "event",
             "portrait",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"
@@ -2639,7 +2617,6 @@ export const photoData: Photo[] = [
         "tags": [
             "event",
             "black-and-white",
-            "party"
         ],
         "date": "2023-06-30",
         "place": "Gdansk Osowa"

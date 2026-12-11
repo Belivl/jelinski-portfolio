@@ -1,40 +1,53 @@
-import { CategoryCard } from "@/components/gallery/CategoryCard";
-import { Card2 } from "../ui/Card2";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LayoutGrid } from "lucide-react";
+import { CATEGORY_STAMPS } from "@/components/ui/PostageStamp";
+import { CoverKeyTabs } from "./CoverKeyTabs";
 
 interface FilterBarProps {
   categories: string[];
   activeCategory: string;
   onCategoryChange: (category: string) => void;
-  categoryImages?: Record<string, string>;
+  /** Visible heading above the keys; also the group's accessible name. */
+  title?: string;
 }
 
+/** Project category filter: a compact bank of keys ("all" first), each with its postage-stamp icon. */
 export function FilterBar({
   categories,
   activeCategory,
   onCategoryChange,
-  categoryImages = {},
+  title,
 }: FilterBarProps) {
-  // Add "all" to categories if not present, though it's usually handled by the caller
-  const allCategories = categories.includes("all")
-    ? categories
-    : ["all", ...categories];
+  const { t } = useLanguage();
+  const all = categories.includes("all") ? categories : ["all", ...categories];
+  const labelOf = (c: string) =>
+    t.gallery.tagCategories[
+      c.toLowerCase() as keyof typeof t.gallery.tagCategories
+    ] || c;
 
   return (
-    <Card2>
-      <h2 className="text-xl font-bold text-foreground font-script1 capitalize ml-2 ">
-        Projects
-      </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 w-full">
-        {allCategories.map((category) => (
-          <CategoryCard
-            key={category}
-            category={category}
-            isActive={activeCategory === category}
-            onClick={() => onCategoryChange(category)}
-            coverImage={categoryImages[category]}
-          />
-        ))}
-      </div>
-    </Card2>
+    // Mobile: heading above a full-width key grid; from sm, heading beside the keys
+    <div className="my-6 flex w-full flex-col items-stretch gap-3 px-4 sm:px-0 sm:flex-row sm:items-center sm:gap-8">
+      {title && (
+        <h3 className="flex items-center gap-2 font-sato text-xl font-bold uppercase text-neutral-400 sm:ml-4">
+          {title} :
+        </h3>
+      )}
+      <CoverKeyTabs
+        size="md"
+        label={title ?? t.blog.filterByCategory}
+        items={all.map((c) => ({
+          id: c,
+          label: labelOf(c),
+          // Same icon as the category's stamp on the project cards
+          icon:
+            c === "all" ? LayoutGrid : CATEGORY_STAMPS[c.toLowerCase()]?.Icon,
+        }))}
+        value={activeCategory}
+        onChange={onCategoryChange}
+        // Mobile: "All" across the top, the categories in two even columns under it
+        className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center [&>*]:w-full sm:[&>*]:w-auto [&>*:first-child]:col-span-2"
+      />
+    </div>
   );
 }

@@ -1,12 +1,12 @@
 import { motion } from "motion/react";
 import { SameHeightRow } from "@/components/ui/SameHeightRow";
 import Comparison2 from "@/components/gallery/Comparison";
-import { GalleryAccordion } from "@/components/galleries/GalleryAccordion";
+import { GalleryYear } from "./GalleryYear";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { useState } from "react";
 import { SimpleLightbox } from "@/components/gallery/SimpleLightbox";
 
-const DESIGN_IMAGES = [
+export const DESIGN_IMAGES = [
   // 2020
   {
     src: "https://ik.imagekit.io/j3l1n5k1/gfx/2020/MarketingWodaV2_SqKyrM_cf.avif?updatedAt=1769089088993",
@@ -63,7 +63,7 @@ const DESIGN_IMAGES = [
     alt: "emka",
   },
   {
-    src: "https://ik.imagekit.io/j3l1n5k1/gfx/project/belial/BelialdesignBGv2_toHHuVgHJ.avif?updatedAt=1769087488175",
+    src: "https://ik.imagekit.io/j3l1n5k1/gfx/project/belial/part1-min_1jivwCjhT.avif?updatedAt=1769087487773",
     alt: "belialpart1",
   },
   {
@@ -153,7 +153,7 @@ const DESIGN_IMAGES = [
     alt: "darthclean5",
   },
   {
-    src: "/gfx/project/belial/PersonalHeaderv3_inqifL-42e.avif?updatedAt=1768926066043&ik-s=da60651ed3b2262ac102c89564da02782c60bc80",
+    src: "https://ik.imagekit.io/j3l1n5k1/gfx/project/belial/PersonalHeader%20v3_psuSRd_IYX.avif",
     alt: "personal2",
   },
   {
@@ -206,9 +206,9 @@ export function DesignGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-4 w-full"
+        className="flex flex-col gap-1 mx-auto w-full container"
       >
-        <GalleryAccordion year="2020" defaultOpen={true}>
+        <GalleryYear year="2020">
           <SameHeightRow
             className="rounded-sm"
             gap={16}
@@ -221,8 +221,8 @@ export function DesignGallery() {
             }}
             images={[getImg("marketingwodav2"), getImg("marketingwodav1")]}
           ></SameHeightRow>
-        </GalleryAccordion>
-        <GalleryAccordion year="2018">
+        </GalleryYear>
+        <GalleryYear year="2018">
           <Comparison2
             className="aspect-[2.4/1]"
             roundEvery={true}
@@ -232,8 +232,8 @@ export function DesignGallery() {
             }}
             images={[getImg("aurea"), getImg("aureabanner")]}
           />
-        </GalleryAccordion>
-        <GalleryAccordion year="2017">
+        </GalleryYear>
+        <GalleryYear year="2017">
           <SameHeightRow
             className="rounded-sm"
             gap={16}
@@ -273,7 +273,7 @@ export function DesignGallery() {
               getImg("emka"),
             ]}
           ></SameHeightRow>
-          <div className="grid grid-cols-3 w-full gallery-card shadow-xl hover:shadow-sm transition-shadow duration-300">
+          <div className="grid grid-cols-3 shadow-xl hover:shadow-sm w-full transition-shadow duration-300 gallery-card">
             {["belialpart1", "belialpart2", "belialpart3"].map((id) => (
               <div
                 key={id}
@@ -283,16 +283,16 @@ export function DesignGallery() {
                 <SmartImage
                   src={getImg(id).src}
                   alt={getImg(id).alt}
-                  className="transition-all duration-500 ease-in-out h-auto"
+                  className="h-auto transition-all duration-500 ease-in-out"
                 />
               </div>
             ))}
           </div>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2016">
+        <GalleryYear year="2016">
           <SameHeightRow
-            className="rounded-sm "
+            className="rounded-sm"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -326,7 +326,7 @@ export function DesignGallery() {
             ]}
           ></SameHeightRow>
           <SameHeightRow
-            className="rounded-xl "
+            className="rounded-xl"
             gap={16}
             roundEvery={true}
             onImageClick={(idx) => {
@@ -345,9 +345,9 @@ export function DesignGallery() {
             }}
             images={[getImg("mj1"), getImg("mj2")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2015">
+        <GalleryYear year="2015">
           <SameHeightRow
             className="rounded-xl overflow-hidden"
             gap={16}
@@ -404,9 +404,9 @@ export function DesignGallery() {
             }}
             images={[getImg("personal4"), getImg("personal5")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
 
-        <GalleryAccordion year="2014">
+        <GalleryYear year="2014">
           <SameHeightRow
             className="rounded-xl overflow-hidden"
             gap={16}
@@ -417,7 +417,7 @@ export function DesignGallery() {
             }}
             images={[getImg("placeholder3"), getImg("placeholder4")]}
           ></SameHeightRow>
-        </GalleryAccordion>
+        </GalleryYear>
       </motion.div>
     </>
   );

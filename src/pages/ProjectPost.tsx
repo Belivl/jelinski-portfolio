@@ -1,7 +1,16 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowLeft, Calendar, Tag } from "lucide-react";
-import { projects } from "@/data/projectData";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Film,
+  LayoutGrid,
+  Tag,
+} from "lucide-react";
+import { projects, type Project } from "@/data/projectData";
+import { KeyCapButton } from "@/components/ui/KeyCapButton";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/LanguageContext";
 import { SEO } from "@/components/SEO";
@@ -38,6 +47,87 @@ const PROJECT_COMPONENTS: Record<string, React.ComponentType> = {
   // Add more project components here as they're created
 };
 
+type ProjectTranslations = Record<
+  string,
+  { title?: string; content?: string } | undefined
+>;
+
+/** Prev/next keycap with a thumbnail preview of the neighbouring project. */
+function ProjectNavKey({
+  project,
+  direction,
+  label,
+}: {
+  project: Project | null;
+  direction: "prev" | "next";
+  label: string;
+}) {
+  const { t } = useLanguage();
+  const isNext = direction === "next";
+  // At either end of the list the key stays in place, disabled, labelled as the reel's end
+  const title = project
+    ? (t.data.projects as ProjectTranslations)[project.id]?.title ||
+      project.title
+    : isNext
+      ? t.projects.lastProject
+      : t.projects.firstProject;
+
+  return (
+    <KeyCapButton
+      to={project ? `/projects/${project.id}` : undefined}
+      disabled={!project}
+      size="auto"
+      socketClassName="flex min-w-0"
+      className="w-full h-24 min-w-0"
+      innerClassName={cn(
+        "gap-3 p-2 min-w-0",
+        isNext ? "flex-row-reverse pl-4" : "pr-4",
+      )}
+      aria-label={`${label}: ${title}`}
+    >
+      <div className="relative h-full aspect-4/3 shrink-0 overflow-hidden rounded-[4px] border border-black/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.8)]">
+        {project ? (
+          <SmartImage
+            src={project.coverImage}
+            alt=""
+            width={240}
+            className="w-full h-full object-cover grayscale-[60%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+          />
+        ) : (
+          <div className="flex w-full h-full items-center justify-center bg-background dark:bg-neutral-950 text-neutral-600">
+            <Film aria-hidden="true" className="size-6" />
+          </div>
+        )}
+      </div>
+      <div
+        className={cn(
+          "flex flex-col gap-1 min-w-0 flex-1",
+          isNext ? "items-end text-right" : "items-start text-left",
+        )}
+      >
+        <span
+          className={cn(
+            "flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider",
+            project ? "text-amber-500/80" : "text-neutral-500",
+          )}
+        >
+          {!isNext && <ArrowLeft aria-hidden="true" className="size-3" />}
+          {label}
+          {isNext && <ArrowRight aria-hidden="true" className="size-3" />}
+        </span>
+        <span
+          className={cn(
+            "w-full truncate text-sm font-medium",
+            project ? "text-neutral-800 dark:text-neutral-200" : "text-neutral-600 dark:text-neutral-400",
+          )}
+        >
+          {title}
+        </span>
+      </div>
+    </KeyCapButton>
+  );
+}
+
 export function ProjectPost() {
   const { t } = useLanguage();
   const { id } = useParams();
@@ -47,7 +137,7 @@ export function ProjectPost() {
     return <NotFound />;
   }
 
-  const translated = (t.data.projects as any)[project.id] || {};
+  const translated = (t.data.projects as ProjectTranslations)[project.id] ?? {};
   const title = translated.title || project.title;
 
   // Get the component for this project if it exists
@@ -58,7 +148,7 @@ export function ProjectPost() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen pt-32 pb-20 bg-background"
+      className="min-h-screen pt-10 md:pt-14 pb-20 bg-background"
     >
       <SEO
         title={title}
@@ -68,11 +158,11 @@ export function ProjectPost() {
       />
       <article className="container mx-auto px-6 max-w-4xl cursor-default">
         <div className="mb-8">
-          <div className="flex items-center justify-center gap-4 text-sm text-gray-400 mb-4 w-full ">
-            <Link to="/projects">
+          <div className="flex items-center justify-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4 w-full ">
+            <Link to="/art/projects">
               <Button
                 variant="ghost"
-                className=" text-gray-400 hover:text-amber-500 hover:bg-transparent hover:underline underline-offset-4 w-full md:fit"
+                className=" text-gray-600 dark:text-gray-400 hover:text-amber-500 hover:bg-transparent hover:underline underline-offset-4 w-full md:fit"
               >
                 <ArrowLeft className="mr-2 w-4 h-4" /> {t.projects.back}
               </Button>
@@ -86,10 +176,10 @@ export function ProjectPost() {
                 project.category ||
                 "Photography"}
             </span>
-            <h1 className="text-4xl md:text-6xl font-bold  leading-tight text-foreground text-center font-script1">
+            <h1 className="text-4xl md:text-6xl font-bold  leading-tight text-foreground text-center font-sato">
               {title}
             </h1>
-            <div className="flex items-center gap-3 mt-4">
+            <div className="flex items-center gap-3">
               <Calendar className="w-4 h-4" />
               <span>{project.date}</span>
             </div>
@@ -99,17 +189,17 @@ export function ProjectPost() {
         <div className="container mx-auto px-6 max-w-5xl">
           {/* Content */}
           {ProjectComponent ? (
-            <div className="prose prose-invert prose-lg max-w-none mb-16">
+            <div className="prose dark:prose-invert prose-lg max-w-none mb-16">
               <ProjectComponent />
             </div>
           ) : (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16">
                 <div className="lg:col-span-2">
-                  <h2 className="text-2xl font-bold text-white mb-6">
+                  <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-6">
                     {t.projects.about}
                   </h2>
-                  <div className="prose prose-invert prose-lg max-w-none text-gray-300">
+                  <div className="prose dark:prose-invert prose-lg max-w-none text-gray-700 dark:text-gray-300">
                     <p className="whitespace-pre-line">
                       {translated.content || project.content}
                     </p>
@@ -117,8 +207,8 @@ export function ProjectPost() {
                 </div>
 
                 <div className="space-y-8">
-                  <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <div className="bg-black/[0.03] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl p-6">
+                    <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
                       <Tag className="w-4 h-4 text-amber-500" />
                       {t.projects.tags}
                     </h3>
@@ -126,7 +216,7 @@ export function ProjectPost() {
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-sm bg-black/50 text-gray-300 px-3 py-1 rounded-full border border-white/10"
+                          className="text-sm bg-black/5 dark:bg-black/50 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full border border-black/10 dark:border-white/10"
                         >
                           #{tag}
                         </span>
@@ -138,7 +228,7 @@ export function ProjectPost() {
 
               {/* Image Gallery */}
               <div className="space-y-8">
-                <h2 className="text-3xl font-bold text-white mb-8 border-b border-white/10 pb-4">
+                <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-8 border-b border-black/10 dark:border-white/10 pb-4">
                   {t.projects.gallery}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -150,7 +240,7 @@ export function ProjectPost() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: index * 0.1 }}
-                        className={`rounded-xl overflow-hidden border border-white/10`}
+                        className={`rounded-xl overflow-hidden border border-black/10 dark:border-white/10`}
                       >
                         <SmartImage
                           src={img}
@@ -165,73 +255,46 @@ export function ProjectPost() {
               </div>
             </>
           )}
-          {/* Navigation */}
-          <div className="flex justify-between items-center pt-8 border-t border-white/10 mt-16">
-            {(() => {
-              const currentIndex = projects.findIndex(
-                (p) => p.id === project.id,
-              );
-              const prevProject =
-                currentIndex > 0 ? projects[currentIndex - 1] : null;
-              const nextProject =
-                currentIndex < projects.length - 1
-                  ? projects[currentIndex + 1]
-                  : null;
+          {/* Navigation: keycap prev / back / next with project previews */}
+          {(() => {
+            const currentIndex = projects.findIndex((p) => p.id === project.id);
+            const prevProject =
+              currentIndex > 0 ? projects[currentIndex - 1] : null;
+            const nextProject =
+              currentIndex < projects.length - 1
+                ? projects[currentIndex + 1]
+                : null;
 
-              return (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 items-center w-full ">
-                  <div className="w-full">
-                    {prevProject ? (
-                      <Link
-                        to={`/projects/${prevProject.id}`}
-                        className="group flex flex-col gap-1 border dark:border-neutral-800 rounded-lg px-6 py-4 w-full dark:bg-neutral-900 dark:hover:bg-neutral-800"
-                      >
-                        <span className="text-sm text-muted-foreground group-hover:text-amber-500 transition-colors flex items-center gap-2">
-                          <ArrowLeft className="w-4 h-4" /> {t.blog.prev}
-                        </span>
-                        <span className="text-foreground font-medium truncate max-w-[200px] ">
-                          {((t.data.projects as any)[prevProject.id] || {})
-                            .title || prevProject.title}
-                        </span>
-                      </Link>
-                    ) : (
-                      <div className="invisible">{t.blog.prev}</div>
-                    )}
-                  </div>
+            return (
+              <nav
+                aria-label={t.projects.back}
+                className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 md:gap-4 items-stretch pt-8 border-t border-black/10 dark:border-white/10 mt-16"
+              >
+                <ProjectNavKey
+                  project={prevProject}
+                  direction="prev"
+                  label={t.blog.prev}
+                />
 
-                  <Link to="/projects" className="w-full h-full">
-                    <Button
-                      size="default"
-                      variant="outline"
-                      className="px-6 dark:border-white/20 dark:hover:bg-white/10 w-full h-full"
-                    >
-                      {t.projects.back}
-                    </Button>
-                  </Link>
+                <KeyCapButton
+                  to="/art/projects"
+                  size="auto"
+                  socketClassName="flex"
+                  className="w-full h-14 md:h-24"
+                  innerClassName="flex-col gap-1.5 px-5 text-[11px] font-medium uppercase tracking-wider"
+                >
+                  <LayoutGrid aria-hidden="true" className="size-4" />
+                  {t.projects.back}
+                </KeyCapButton>
 
-                  <div className="w-full">
-                    {nextProject ? (
-                      <Link
-                        to={`/projects/${nextProject.id}`}
-                        className="group flex flex-col gap-1 items-end border dark:border-neutral-800 rounded-lg px-6 py-4 w-full dark:bg-neutral-900 dark:hover:bg-neutral-800"
-                      >
-                        <span className="text-sm text-muted-foreground group-hover:text-amber-500 transition-colors flex items-center gap-2">
-                          {t.blog.next}{" "}
-                          <ArrowLeft className="w-4 h-4 rotate-180" />
-                        </span>
-                        <span className="text-foreground font-medium truncate max-w-[200px] ">
-                          {((t.data.projects as any)[nextProject.id] || {})
-                            .title || nextProject.title}
-                        </span>
-                      </Link>
-                    ) : (
-                      <div className="invisible">{t.blog.next}</div>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
+                <ProjectNavKey
+                  project={nextProject}
+                  direction="next"
+                  label={t.blog.next}
+                />
+              </nav>
+            );
+          })()}
         </div>
       </article>
     </motion.div>

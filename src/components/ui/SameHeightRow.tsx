@@ -1,5 +1,7 @@
 import { SmartImage } from "@/components/ui/SmartImage";
 import React, { useState } from "react";
+import { getViewTransitionName } from "@/lib/utils";
+import { motion } from "motion/react";
 
 interface ImageProps {
   src: string;
@@ -59,8 +61,9 @@ export const SameHeightRow: React.FC<
           : `${100 / images.length}%`;
 
         return (
-          <div
+          <motion.div
             key={index}
+            layoutId={`lightbox-img-${img.src}`}
             className={` w-(--width) ${onImageClick ? "cursor-pointer" : ""}`}
             style={
               {
@@ -75,14 +78,15 @@ export const SameHeightRow: React.FC<
               onLoad={(e) => handleImageLoad(index, e)}
               style={{
                 borderRadius: roundEvery ? "0.5rem" : "0",
+                viewTransitionName: getViewTransitionName(img.src),
               }}
               className={`transition-all duration-500 ease-in-out h-auto w-full shadow-xl ${
                 roundEvery
-                  ? "light:border-neutral-500 dark:border-neutral-800 border"
+                  ? "border-neutral-300 dark:border-neutral-800 border"
                   : ""
               } `}
             />
-          </div>
+          </motion.div>
         );
       })}
     </div>

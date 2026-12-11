@@ -14,6 +14,7 @@ interface BlogListProps {
 export function BlogList({ posts }: BlogListProps) {
   const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
 
@@ -29,8 +30,11 @@ export function BlogList({ posts }: BlogListProps) {
         const categoryMatch =
           selectedCategory === "all" || post.category === selectedCategory;
         const yearMatch = selectedYear === "all" || year === selectedYear;
+        const tagMatch =
+          !selectedTag ||
+          ((post as any).tags && (post as any).tags.includes(selectedTag));
 
-        return categoryMatch && yearMatch;
+        return categoryMatch && yearMatch && tagMatch;
       })
       .sort((a, b) => {
         // Parse dates for comparison (handling both YY-MM-DD and YYYY-MM-DD)
@@ -47,7 +51,7 @@ export function BlogList({ posts }: BlogListProps) {
           ? dateB.getTime() - dateA.getTime()
           : dateA.getTime() - dateB.getTime();
       });
-  }, [posts, selectedCategory, selectedYear, sortOrder]);
+  }, [posts, selectedCategory, selectedTag, selectedYear, sortOrder]);
 
   return (
     <div className="space-y-8">
@@ -55,6 +59,8 @@ export function BlogList({ posts }: BlogListProps) {
       <BlogFilterBar
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
+        selectedTag={selectedTag}
+        setSelectedTag={setSelectedTag}
         selectedYear={selectedYear}
         setSelectedYear={setSelectedYear}
         sortOrder={sortOrder}
@@ -72,7 +78,7 @@ export function BlogList({ posts }: BlogListProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-12 md:mt-24 mt-16 mx-auto perspective-1000"
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 md:mt-24 mt-16 mx-auto perspective-1000"
           >
             {filteredAndSortedPosts.map((post) => (
               <PostCard key={post.id} post={post} />
