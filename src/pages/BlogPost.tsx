@@ -19,6 +19,11 @@ import {
 } from "@/components/ui/PostageStamp";
 import { getStoryCoverPosition } from "@/data/storyCovers";
 import { PostcardBack } from "@/components/ui/PostcardBack";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
 import { BlogGallerySwitcher } from "@/components/blog/gallery/BlogGallerySwitcher";
 import { KeyCapButton } from "@/components/ui/KeyCapButton";
@@ -33,6 +38,8 @@ export function BlogPost() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
+  // Below sm the 16:9 back is too short for its text, so a tap opens it in a dialog instead of flipping
+  const [isBackDialogOpen, setIsBackDialogOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const boundingRef = useRef<DOMRect | null>(null);
 
@@ -269,7 +276,13 @@ export function BlogPost() {
 
           {/* 3D Flippable Card Container with Hover Panning & Backside Tilting */}
           <div
-            onClick={() => setIsCardFlipped((prev) => !prev)}
+            onClick={() => {
+              if (window.matchMedia("(min-width: 640px)").matches) {
+                setIsCardFlipped((prev) => !prev);
+              } else {
+                setIsBackDialogOpen(true);
+              }
+            }}
             onMouseLeave={(ev) => {
               boundingRef.current = null;
               ev.currentTarget.style.setProperty("--x-rotation", "0deg");
@@ -439,6 +452,26 @@ export function BlogPost() {
             </div>
           </div>
         </div>
+
+        {/* Mobile: full postcard back in a scrollable dialog */}
+        <Dialog open={isBackDialogOpen} onOpenChange={setIsBackDialogOpen}>
+          <DialogContent className="max-w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90dvh] overflow-y-auto border-0 bg-transparent p-0 pt-12 shadow-none">
+            <DialogTitle className="sr-only">{t.postcard.header}</DialogTitle>
+            <PostcardBack
+              layout="sheet"
+              category={post.category}
+              place={post.place}
+              city={post.city}
+              title={title}
+              id={post.id}
+              date={post.date}
+              tags={Array.from(
+                new Set(postPhotos.flatMap((p) => p.tags || [])),
+              )}
+              photoCount={postPhotos.length}
+            />
+          </DialogContent>
+        </Dialog>
 
         <div className="mt-16">
           <BlogGallerySwitcher

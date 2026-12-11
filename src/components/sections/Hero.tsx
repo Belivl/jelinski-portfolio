@@ -148,7 +148,7 @@ export function Hero() {
                 delay: 0.18,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="group relative text-6xl sm:text-8xl md:text-9xl font-cinematic font-bold tracking-tight mb-4 text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] leading-[0.92] select-none"
+              className="group relative text-[clamp(2.5rem,12vw,3.75rem)] sm:text-8xl md:text-9xl font-cinematic font-bold tracking-tight mb-4 text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] leading-[0.92] select-none"
             >
               <span>{t.hero.photographer}</span>
             </motion.h1>

@@ -25,8 +25,8 @@ export function RetroDisplay({
   return (
     <GlassScreen className={className}>
       {/* Content */}
-      <div className="relative z-0 flex flex-col  gap-1  text-amber-100 justify-between  min-w-[36ch]">
-        <div className="flex items-center justify-between gap-3 mr-1">
+      <div className="relative z-0 flex flex-col  gap-1  text-amber-100 justify-between w-full min-w-0 sm:min-w-[36ch]">
+        <div className="flex items-center justify-between gap-3 mr-1 min-w-0">
           <GlowContent
             blurAmount="blur-sm"
             glowOpacity="opacity-40"
@@ -53,8 +53,8 @@ export function RetroDisplay({
             )} */}
         </div>
 
-        <div className="flex gap-4 items-center text-xs md:text-sm text-amber-100/70 mx-0.5 w-full">
-          <span className="flex items-center gap-1.5 truncate">
+        <div className="flex flex-wrap sm:flex-nowrap gap-x-4 gap-y-1 items-center text-xs md:text-sm text-amber-100/70 mx-0.5 min-w-0">
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
             <GlowContent
               blurAmount="blur-sm"
               glowOpacity="opacity-30"
@@ -64,7 +64,7 @@ export function RetroDisplay({
             </GlowContent>
             {date || "---"}
           </span>
-          <span className="flex items-center gap-1.5 truncate">
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
             <GlowContent
               blurAmount="blur-sm"
               glowOpacity="opacity-30"
@@ -74,7 +74,7 @@ export function RetroDisplay({
             </GlowContent>
             {place || "---"}
           </span>
-          <span className="flex items-center gap-1.5 truncate">
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
             <GlowContent
               blurAmount="blur-sm"
               glowOpacity="opacity-30"

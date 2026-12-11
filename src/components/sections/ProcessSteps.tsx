@@ -184,7 +184,7 @@ export function ProcessSteps() {
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* Header */}
         <div className="mb-14 max-w-7xl lg:mb-20 mx-auto">
-          <h2 className="font-sato text-[4.5rem] text-center  text-pretty font-bold leading-[0.95] tracking-tight text-neutral-900 dark:text-white">
+          <h2 className="font-sato text-5xl sm:text-6xl lg:text-[4.5rem] text-center  text-pretty font-bold leading-[0.95] tracking-tight text-neutral-900 dark:text-white">
             {p.title}
           </h2>
         </div>

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { PostageStamp } from "./PostageStamp";
 import { useLanguage } from "@/lib/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface PostcardBackProps {
   category?: string;
@@ -11,6 +12,12 @@ interface PostcardBackProps {
   date?: string;
   tags?: string[];
   photoCount?: number;
+  /**
+   * "card" (default): fixed 16:9 two-column back used on the flipping postcard.
+   * "sheet": height follows the content, columns stack below sm. Used in the
+   * mobile dialog, where a 16:9 card is too short to fit the note.
+   */
+  layout?: "card" | "sheet";
 }
 
 export function PostcardBack({
@@ -22,7 +29,9 @@ export function PostcardBack({
   date = "",
   tags = [],
   photoCount = 0,
+  layout = "card",
 }: PostcardBackProps) {
+  const isSheet = layout === "sheet";
   const { t } = useLanguage();
 
   const translatedBlog = (t.data.blog as any)[id] || {};
@@ -62,7 +71,12 @@ export function PostcardBack({
   }, [t.postcard, locationText, displayTitle, date, photoCount]);
 
   return (
-    <div className="relative w-full h-full aspect-video rounded-sm overflow-hidden bg-white text-black/70 border border-neutral-300 p-3 sm:p-5 md:p-7 select-none flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.18)]">
+    <div
+      className={cn(
+        "relative w-full rounded-sm overflow-hidden bg-white text-black/70 border border-neutral-300 p-3 sm:p-5 md:p-7 select-none flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.18)]",
+        isSheet ? "p-5" : "h-full aspect-video",
+      )}
+    >
       {/* Raw Paper Material Texture Overlays */}
       <img
         src="/noise.svg"
@@ -86,9 +100,14 @@ export function PostcardBack({
       </div>
 
       {/* Main Postcard Body: Two-Column Layout */}
-      <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-6 md:gap-8 flex-1 items-stretch">
+      <div
+        className={cn(
+          "relative z-10 grid gap-4 sm:gap-6 md:gap-8 flex-1 items-stretch",
+          isSheet ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2",
+        )}
+      >
         {/* LEFT COLUMN: Handwritten Personal Letter / Story Note */}
-        <div className="flex flex-col justify-between pr-2 sm:pr-4">
+        <div className={cn("flex flex-col justify-between sm:pr-4", !isSheet && "pr-2")}>
           <div className="space-y-1.5 sm:space-y-2.5 font-handwriting  text-sm sm:text-base md:text-xl lg:text-[22px] leading-snug sm:leading-relaxed font-semibold">
             <p className=" text-base sm:text-lg md:text-2xl ">
               {handwrittenMessage.greeting}
@@ -109,7 +128,12 @@ export function PostcardBack({
         </div>
 
         {/* CENTER DIVIDING LINE */}
-        <div className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 flex flex-col items-center justify-center pointer-events-none">
+        <div
+          className={cn(
+            "absolute left-1/2 top-0 bottom-0 -translate-x-1/2 flex-col items-center justify-center pointer-events-none",
+            isSheet ? "hidden sm:flex" : "flex",
+          )}
+        >
           <div className="w-[1.5px] h-full bg-black/30" />
           <span className="absolute rotate-90 text-[8px]  font-bold tracking-widest whitespace-nowrap uppercase bg-white px-2">
             {t.postcard.subline}
@@ -117,7 +141,7 @@ export function PostcardBack({
         </div>
 
         {/* RIGHT COLUMN: Postage Stamp & Ruled Addressee Lines */}
-        <div className="flex flex-col justify-between pl-2 sm:pl-4">
+        <div className={cn("flex flex-col justify-between sm:pl-4", isSheet ? "gap-4 border-t-2 border-black/30 pt-4 sm:border-t-0 sm:pt-0" : "pl-2")}>
           {/* Top Right: Affixed Postage Stamp (clean image, tighter shadow) */}
           <div className="flex justify-end items-start relative">
             <div className="pointer-events-none">
@@ -148,33 +172,33 @@ export function PostcardBack({
           </div>
 
           {/* Ruled Address Lines in Black */}
-          <div className="space-y-2 sm:space-y-3 md:space-y-4 pt-2 mb-12 text-black/70">
+          <div className={cn("space-y-2 sm:space-y-3 md:space-y-4 pt-2 text-black/70", isSheet ? "mb-2 sm:mb-12" : "mb-12")}>
             {/* Line 2: Story Title / Collection */}
-            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between">
+            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between gap-3">
               <span className="text-[8px] sm:text-[9px]   font-bold uppercase tracking-wider">
                 {t.postcard.storyLabel}
               </span>
-              <span className="font-handwriting text-sm sm:text-base md:text-xl  font-semibold truncate max-w-[200px] sm:max-w-xs">
+              <span className="font-handwriting text-sm sm:text-base md:text-xl  font-semibold truncate min-w-0 max-w-[200px] sm:max-w-xs">
                 {displayTitle}
               </span>
             </div>
 
             {/* Line 3: Location */}
-            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between">
+            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between gap-3">
               <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider">
                 {t.postcard.placeLabel}
               </span>
-              <span className="font-handwriting text-sm sm:text-base md:text-xl  font-semibold">
+              <span className="font-handwriting text-sm sm:text-base md:text-xl  font-semibold text-right min-w-0 wrap-break-word">
                 {locationText}
               </span>
             </div>
 
             {/* Line 4: Country / Coordinates */}
-            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between">
+            <div className="border-b-2 border-black/30 pb-0.5 flex items-baseline justify-between gap-3">
               <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider">
                 {t.postcard.dateLabel}
               </span>
-              <span className=" text-[10px] sm:text-xs  font-bold">
+              <span className=" text-[10px] sm:text-xs  font-bold text-right min-w-0 wrap-break-word">
                 {date || "2026"} • {tagsText}
               </span>
             </div>

@@ -222,11 +222,15 @@ export function Testimonials({
                 <KeyCapButton
                   to="/services#opinie"
                   size="md"
+                  // Long label: grow and wrap on narrow screens instead of overflowing the fixed h-9 key
+                  className="h-auto min-h-9 max-w-full"
+                  socketClassName="max-w-full"
+                  innerClassName="py-2"
                   trackEvent="reviews-view-all"
                   trackData={{ section: "home" }}
                 >
-                  <div className="flex items-center gap-2 px-4 text-sm ">
-                    <span>{t.testimonials.viewAllReviewsServices}</span>
+                  <div className="flex items-center gap-2 px-2 sm:px-4 text-sm">
+                    <span className="text-center text-balance">{t.testimonials.viewAllReviewsServices}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </KeyCapButton>

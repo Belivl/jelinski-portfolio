@@ -39,10 +39,9 @@ export function Projects() {
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   const [barVisible, setBarVisible] = useState(false);
 
-  // Sticky bar height: one row on desktop; on phones the year row (every section but
-  // Projects is a timeline) wraps below the section keys.
-  const hasTimeline = requested !== undefined && requested !== "projects";
-  const barH = hasTimeline && !desktop ? 112 : 64;
+  // Sticky bar height: one row on desktop. Below md the bar isn't shown at all (it covered too
+  // much of a phone screen), so it takes no room in the timeline offset.
+  const barH = desktop ? 64 : 0;
   const timelineOffset = Math.round(headerH + barH + 16);
   const { years, activeYear } = useTimelineYears(content, timelineOffset);
 
@@ -98,7 +97,7 @@ export function Projects() {
       </div>
 
       <ArtStickyBar
-        visible={barVisible}
+        visible={desktop && barVisible}
         top={headerH}
         items={items}
         active={current.id}
