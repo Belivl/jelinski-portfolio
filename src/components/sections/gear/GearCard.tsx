@@ -84,8 +84,8 @@ export function GearCard({
       </div>
 
       {/* Card Footer: Add-on info & Configure Link */}
-      <div className="pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-end text-xs mt-4 relative z-10">
-        {/* Tactile die-cut gear sticker peel */}
+      <div className="pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-start text-xs mt-4 relative z-10">
+        {/* Tactile die-cut gear sticker peel, in the bottom-right corner clear of the text */}
         {item.sticker && (
           <StickerPeel
             imageSrc={item.sticker.src}
@@ -93,7 +93,7 @@ export function GearCard({
             width={item.sticker.width}
             peelDirection={item.sticker.peelDirection}
             peelBackHoverPct={item.sticker.peelBackHoverPct}
-            className="absolute -bottom-6 -left-4 sm:-bottom-20 sm:-left-0 z-20 select-none"
+            className="absolute -bottom-6 -right-4 sm:-bottom-20 sm:right-0 z-20 select-none"
           />
         )}
         <a

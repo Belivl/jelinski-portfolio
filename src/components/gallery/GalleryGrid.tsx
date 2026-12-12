@@ -10,6 +10,12 @@ import {
   type FilterState,
 } from "@/components/gallery/AdvancedFilterBar";
 import { COMMERCIAL_CATEGORIES, normalizeCategory } from "@/components/gallery/categories";
+import {
+  filterPosts,
+  readSavedSelection,
+  saveSelection,
+  withNormalizedCategory,
+} from "@/components/gallery/gallerySelection";
 import { PhotoLightbox } from "@/components/gallery/PhotoLightboxNew";
 import { ViewModeSwitch } from "@/components/gallery/ViewModeSwitch";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -87,18 +93,29 @@ export function GalleryGrid() {
     initialView,
   );
 
-  const [filters, setFilters] = useState<FilterState>({
-    category: paramCategory ?? "all",
-    camera: null,
-    tags: [],
-    year: "all",
-    searchQuery: "",
+  // Filters and sort survive leaving the page (e.g. opening a postcard and coming back).
+  // A ?category= link wins over a saved selection for another category.
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const saved = readSavedSelection()?.filters;
+    if (saved && (!paramCategory || saved.category === paramCategory)) return saved;
+    return {
+      category: paramCategory ?? "all",
+      camera: null,
+      tags: [],
+      year: "all",
+      searchQuery: "",
+    };
   });
 
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
     null,
   );
-  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">(
+    () => readSavedSelection()?.sortOrder ?? "desc",
+  );
+  useEffect(() => {
+    saveSelection({ filters, sortOrder });
+  }, [filters, sortOrder]);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [gridColumns, setGridColumns] = useState<3 | 4 | 5 | 6>(4);
   const [storyColumns, setStoryColumns] = useState<2 | 3 | 4 | 5>(3);
@@ -154,7 +171,7 @@ export function GalleryGrid() {
     [rawPhotos],
   );
   const posts = useMemo(
-    () => rawPosts.map((p) => ({ ...p, category: normalizeCategory(p.category) })),
+    () => rawPosts.map(withNormalizedCategory),
     [rawPosts],
   );
 
@@ -276,67 +293,10 @@ export function GalleryGrid() {
   }, [filters, photos, sortOrder]);
 
   // Filter and sort Blog Posts / Postcards
-  const filteredPosts = useMemo(() => {
-    return posts
-      .filter((post) => {
-        // Year filter
-        if (filters.year !== "all" && post.date) {
-          const parts = post.date.split("-");
-          const yr = parts[0].length === 2 ? `20${parts[0]}` : parts[0];
-          if (yr !== filters.year) return false;
-        }
-
-        // Search query filter
-        if (filters.searchQuery && filters.searchQuery.trim() !== "") {
-          const q = filters.searchQuery.toLowerCase();
-          const matchTitle = (post.title || "").toLowerCase().includes(q);
-          const matchCategory = (post.category || "").toLowerCase().includes(q);
-          const matchPlace = (post.place || "").toLowerCase().includes(q);
-          const postTags = (post as any).tags;
-          const matchTags =
-            Array.isArray(postTags) &&
-            postTags.some((t: string) => t.toLowerCase().includes(q));
-          if (!matchTitle && !matchCategory && !matchPlace && !matchTags)
-            return false;
-        }
-
-        // Category filter
-        // "all" = commercial and events only; personal work shown when explicitly clicked in sidebar
-        if (filters.category !== "all") {
-          if (post.category !== filters.category) return false;
-        } else {
-          // If the post has a category and it's not commercial, don't show on default "all"
-          if (post.category && !COMMERCIAL_CATEGORIES.includes(post.category)) {
-            return false;
-          }
-        }
-
-        // Tags filter
-        if (filters.tags.length > 0) {
-          const postTags = (post as any).tags;
-          const hasAllTags =
-            Array.isArray(postTags) &&
-            filters.tags.every((tag) => postTags.includes(tag));
-          if (!hasAllTags) return false;
-        }
-
-        return true;
-      })
-      .sort((a, b) => {
-        const parseDate = (dateStr: string) => {
-          const parts = dateStr.split("-");
-          const year = parts[0].length === 2 ? `20${parts[0]}` : parts[0];
-          return new Date(`${year}-${parts[1]}-${parts[2]}`);
-        };
-
-        const dateA = parseDate(a.date);
-        const dateB = parseDate(b.date);
-
-        return sortOrder === "desc"
-          ? dateB.getTime() - dateA.getTime()
-          : dateA.getTime() - dateB.getTime();
-      });
-  }, [posts, filters, sortOrder]);
+  const filteredPosts = useMemo(
+    () => filterPosts(posts, filters, sortOrder),
+    [posts, filters, sortOrder],
+  );
 
   // Postcard deal-in animation. A category switch re-keys the grid so the whole
   // set is dealt again; other filters only animate the cards that come and go.
@@ -378,8 +338,13 @@ export function GalleryGrid() {
   const { ratios: photoRatios, ready: photoRatiosReady } =
     useImageAspectRatios(paginatedUrls);
 
-  // Reset page when filters or sort change; keep the category in the URL so it can be shared
+  // Reset page when filters or sort change; keep the category in the URL so it can be shared.
+  // Skip the mount run, so a ?page= from coming back to the gallery is kept.
+  const lastSelection = useRef(JSON.stringify([filters, sortOrder]));
   useEffect(() => {
+    const selection = JSON.stringify([filters, sortOrder]);
+    if (selection === lastSelection.current) return;
+    lastSelection.current = selection;
     setCurrentPage(1);
     setSearchParams(
       (params) => {

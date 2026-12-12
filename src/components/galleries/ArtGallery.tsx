@@ -317,7 +317,8 @@ export function ArtGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-4 mx-auto w-full container"
+        // Mobile: tighter gaps between rows and a little side padding (the image grids themselves are seamless)
+        className="flex flex-col gap-4 mx-auto w-full container px-3 md:px-0 [--gallery-gap:6px] md:[--gallery-gap:16px]"
       >
         <GalleryYear year="2021">
           {/* Row 1 */}

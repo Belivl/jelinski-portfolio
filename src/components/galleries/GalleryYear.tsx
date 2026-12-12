@@ -21,7 +21,8 @@ export function GalleryYear({ year, children }: { year: string; children: ReactN
         </h2>
         <div aria-hidden="true" className="h-px flex-1 bg-linear-to-r from-white/25 to-transparent" />
       </div>
-      <div className="space-y-4 w-full">{children}</div>
+      {/* Galleries can set --gallery-gap to change the row spacing per breakpoint */}
+      <div className="space-y-[var(--gallery-gap,1rem)] w-full">{children}</div>
     </section>
   );
 }

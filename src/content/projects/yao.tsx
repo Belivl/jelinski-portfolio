@@ -48,12 +48,12 @@ export function YaoPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-9 rounded-md w-full">
+      <div className="flex flex-col gap-6 md:gap-9 rounded-md w-full">
         <div>
           <h2>Montage</h2>
           <h3>Video</h3>
         </div>
-        <div className="grid grid-cols-1 gap-8">
+        <div className="grid grid-cols-1 gap-4 md:gap-8">
           <YouTubeEmbed
             videoId="OiafdPtXwAA"
             title="Hi im ya0 - Swappin (prod. beatsbybeau) (Official Video)"
@@ -70,7 +70,7 @@ export function YaoPost() {
           <h2>Graphics</h2>
           <h3>Variants</h3>
         </div>
-        <div className="grid grid-cols-1 gap-8 w-full justify-start items-start">
+        <div className="grid grid-cols-1 gap-4 md:gap-8 w-full justify-start items-start">
           {imagePath.map((item, index) => (
             <div
               key={index}

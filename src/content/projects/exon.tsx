@@ -35,7 +35,7 @@ export function ExonPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-9 rounded-md w-full">
+      <div className="flex flex-col gap-6 md:gap-9 rounded-md w-full">
         <div>
           <h2>Animation</h2>
           <h3>Video</h3>

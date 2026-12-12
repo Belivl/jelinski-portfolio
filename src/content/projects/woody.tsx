@@ -334,29 +334,29 @@ export function WoodyPost() {
         onClose={() => setLightboxOpen(false)}
       />
       <div>
-        <div className="BannerWTF bg-wood-dark grid grid-cols-3 items-center md:p-16 p-6 md:rounded-3xl rounded-md w-full gap-9 text-white">
-          <div className="grid grid-flow-row place-items-center gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
+        <div className="BannerWTF font-sato font-bold bg-wood-dark grid grid-cols-3 items-center md:p-16 p-4 md:rounded-3xl rounded-md w-full gap-3 md:gap-9 text-white">
+          <div className="grid grid-flow-row place-items-center gap-3 md:gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
             <h3>FIRE</h3>
             <SmartImage
-              className="w-auto h-[80px] cursor-pointer object-contain"
+              className="w-auto h-12 md:h-[80px] cursor-pointer object-contain"
               src={getImage("fire-white").src}
               alt={getImage("fire-white").alt}
               onClick={() => openLightbox(getImage("fire-white").index)}
             />
           </div>
-          <div className="grid grid-flow-row place-items-center gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
+          <div className="grid grid-flow-row place-items-center gap-3 md:gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
             <h3>PIZZA</h3>
             <SmartImage
-              className="w-auto h-[80px] cursor-pointer object-contain"
+              className="w-auto h-12 md:h-[80px] cursor-pointer object-contain"
               src={getImage("slice-white").src}
               alt={getImage("slice-white").alt}
               onClick={() => openLightbox(getImage("slice-white").index)}
             />
           </div>
-          <div className="grid grid-flow-row place-items-center gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
+          <div className="grid grid-flow-row place-items-center gap-3 md:gap-5 grow hover:scale-105 transition-all ease-in-out hover:translate-y-2">
             <h3>WOOD</h3>
             <SmartImage
-              className="w-auto h-[80px] cursor-pointer object-contain"
+              className="w-auto h-12 md:h-[80px] cursor-pointer object-contain"
               src={getImage("plank-white").src}
               alt={getImage("plank-white").alt}
               onClick={() => openLightbox(getImage("plank-white").index)}
@@ -367,8 +367,8 @@ export function WoodyPost() {
           <span className="spanTitle">LOGO ELEMENTS</span>
         </div>
         <div className="flex flex-col flex-wrap">
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
-            <div className="flex justify-center items-center gap-12">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
+            <div className="flex justify-center items-center gap-8 md:gap-12 ">
               <SmartImage
                 className="w-auto md:h-[80px] h-[40px] hover:scale-110 transition-all ease-in-out hover:rotate-[-15deg] cursor-pointer"
                 width={200}
@@ -394,75 +394,75 @@ export function WoodyPost() {
                 onClick={() => openLightbox(getImage("leafs").index)}
               />
             </div>
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               ingredients referring to Italian flag colors
             </h4>
           </div>
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
             <SmartImage
-              className="imgWFT-elements w-[360px] h-auto hover:animate-spin transition-all ease-in-out duration-500 cursor-pointer"
+              className="imgWFT-elements w-full mx-auto max-w-[360px] h-auto hover:animate-spin transition-all ease-in-out duration-500 cursor-pointer"
               width={200}
               height={200}
               src={getImage("crust").src}
               alt={getImage("crust").alt}
               onClick={() => openLightbox(getImage("crust").index)}
             />
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               the pizza is a resemblance of a natural, organic tree trunk, with
               which the oven is heatedand the edge is similar to a pizzas crust;
               bottom half also looks just like oven’s dome/chamber
             </h4>
           </div>
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
             <SmartImage
-              className="imgWFT-elements w-[360px] h-auto hover:scale-110 hover:rotate-12 transition-all ease-in-out cursor-pointer"
+              className="imgWFT-elements w-full mx-auto max-w-[360px] h-auto hover:scale-110 hover:rotate-12 transition-all ease-in-out cursor-pointer"
               width={200}
               height={200}
               src={getImage("plank").src}
               alt={getImage("plank").alt}
               onClick={() => openLightbox(getImage("plank").index)}
             />
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               wooden plank is what make this pizza special, core value of the
               business that differentiate them
             </h4>
           </div>
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
             <SmartImage
-              className="imgWFT-elements w-[360px] h-auto hover:animate-bounce transition-all ease-in-out cursor-pointer"
+              className="imgWFT-elements w-full mx-auto max-w-[360px] h-auto hover:animate-bounce transition-all ease-in-out cursor-pointer"
               width={200}
               height={200}
               src={getImage("woody-brown").src}
               alt={getImage("woody-brown").alt}
               onClick={() => openLightbox(getImage("woody-brown").index)}
             />
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               food truck named after the technique of pizza making process
             </h4>
           </div>
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
             <SmartImage
-              className="imgWFT-elements w-[360px] h-auto hover:animate-pulse transition-all ease-in-out cursor-pointer"
+              className="imgWFT-elements w-full mx-auto max-w-[360px] h-auto hover:animate-pulse transition-all ease-in-out cursor-pointer"
               width={200}
               height={200}
               src={getImage("fire-color").src}
               alt={getImage("fire-color").alt}
               onClick={() => openLightbox(getImage("fire-color").index)}
             />
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               fire flames inspired by kashubian patterns
             </h4>
           </div>
-          <div className="ingridientContainer flex flex-col justify-center items-center gap-12 flex-1 px-16 py-24">
+          <div className="ingridientContainer flex flex-col justify-center items-center gap-6 md:gap-12 flex-1 px-2 py-12 md:px-16 md:py-24">
             <SmartImage
-              className="imgWFT-elements w-[360px] h-auto hover:scale-110 hover:-translate-y-4 transition-all ease-in-out cursor-pointer"
+              className="imgWFT-elements w-full mx-auto max-w-[360px] h-auto hover:scale-110 hover:-translate-y-4 transition-all ease-in-out cursor-pointer"
               width={200}
               height={200}
               src={getImage("brick-oven").src}
               alt={getImage("brick-oven").alt}
               onClick={() => openLightbox(getImage("brick-oven").index)}
             />
-            <h4 className="text-center">
+            <h4 className="text-center text-balance">
               brick fundaments of an oven, refers to trucks visuals,
               <br /> shaped like an open chamber to envelop the fire
             </h4>
@@ -471,8 +471,8 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">INGRIDIENTS</span>
         </div>
-        <div className="grid grid-cols-3 gap-12 justify-between mb-16 w-full text-[12px] md:text-xl">
-          <div className="flex flex-col items-center max-w-[260px] place-self-start gap-12">
+        <div className="grid grid-cols-3 gap-4 md:gap-12 justify-between mb-16 w-full text-[12px] md:text-xl">
+          <div className="flex flex-col items-center max-w-[260px] place-self-start gap-8 md:gap-12">
             <SmartImage
               className="w-auto md:h-[80px] h-[40px] scale-y-150 -scale-x-150 transition-all ease-in-out duration-500 hover:rotate-[-15deg] hover:translate-y-[320px] cursor-pointer"
               width={200}
@@ -485,7 +485,7 @@ export function WoodyPost() {
               olive, spinach, arugula, basil
             </div>
           </div>
-          <div className="flex flex-col items-center place-self-center max-w-[260px] gap-12">
+          <div className="flex flex-col items-center place-self-center max-w-[260px] gap-8 md:gap-12">
             <SmartImage
               className="w-auto md:h-[80px] h-[40px] scale-[200%] transition-all ease-in-out duration-500 hover:rotate-[-15deg] hover:translate-y-[320px] cursor-pointer"
               width={200}
@@ -498,7 +498,7 @@ export function WoodyPost() {
               champignons, mozzarella
             </div>
           </div>
-          <div className="flex flex-col items-center max-w-[260px] place-self-end gap-12">
+          <div className="flex flex-col items-center max-w-[260px] place-self-end gap-8 md:gap-12">
             <SmartImage
               className="w-auto md:h-[80px] h-[40px] scale-y-150 -scale-x-150 transition-all ease-in-out duration-500 hover:rotate-[-15deg] hover:translate-y-[320px] cursor-pointer"
               width={200}
@@ -512,58 +512,87 @@ export function WoodyPost() {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-3 w-full justify-center overflow-clip rounded-2xl">
-          <div className="w-full flex flex-col justify-start">
-            <div className="box md:w-[260px] w-full h-[600px] bg-wood-green rounded-t-2xl"></div>
-            <svg height="600" className="fill-wood-green w-full md:w-[600px]">
-              <polygon
-                points="0,0 0,600 410,600 260,0  "
-                style={{ fillRule: "nonzero" }}
-              ></polygon>
-            </svg>
-            <div className="box w-full h-[600px] bg-wood-green "></div>
-          </div>
-          <div className="w-full flex flex-col justify-start items-center">
-            <div className="box w-[260px] h-[600px] bg-wood-white rounded-t-2xl"></div>
-            <svg height="600" className="fill-wood-white w-full md:w-[600px]">
-              <polygon
-                points="170,0 95,600 505,600 430,0  "
-                style={{ fillRule: "nonzero" }}
-              ></polygon>
-            </svg>
-            <div className="box w-full h-[600px] bg-wood-white"></div>
-          </div>
-          <div className="w-full flex flex-col justify-end items-end">
-            <div className="box w-[260px] h-[600px] bg-wood-red rounded-t-2xl"></div>
-            <svg
-              height="600"
-              className="fill-wood-red -scale-x-100 w-full md:w-[600px]"
-            >
-              <polygon
-                points="0,0 0,600 410,600 260,0  "
-                style={{ fillRule: "nonzero" }}
-              ></polygon>
-            </svg>
-            <div className="box w-full h-[600px] bg-wood-red"></div>
-          </div>
-        </div>
-        <div className="H3 uppercase flex justify-center mt-16 text-wood-cream">
+        {/* Italian flag, drawn at the 976px desktop layout and scaled to fit any width */}
+        <svg
+          viewBox="0 0 976 1800"
+          className="w-full h-auto rounded-2xl"
+          aria-hidden="true"
+        >
+          <rect
+            x="0"
+            y="0"
+            width="260"
+            height="616"
+            rx="16"
+            className="fill-wood-green"
+          />
+          <polygon
+            points="0,600 0,1200 410,1200 260,600"
+            className="fill-wood-green"
+          />
+          <rect
+            x="0"
+            y="1200"
+            width="325.33"
+            height="600"
+            className="fill-wood-green"
+          />
+          <rect
+            x="358"
+            y="0"
+            width="260"
+            height="616"
+            rx="16"
+            className="fill-wood-white"
+          />
+          <polygon
+            points="358,600 283,1200 693,1200 618,600"
+            className="fill-wood-white"
+          />
+          <rect
+            x="325.33"
+            y="1200"
+            width="325.34"
+            height="600"
+            className="fill-wood-white"
+          />
+          <rect
+            x="716"
+            y="0"
+            width="260"
+            height="616"
+            rx="16"
+            className="fill-wood-red"
+          />
+          <polygon
+            points="976,600 976,1200 566,1200 716,600"
+            className="fill-wood-red"
+          />
+          <rect
+            x="650.67"
+            y="1200"
+            width="325.33"
+            height="600"
+            className="fill-wood-red"
+          />
+        </svg>
+        <div className="H3 font-bold uppercase flex justify-center mt-8 md:mt-16 text-wood-cream">
           Italian flag
         </div>
         <div className="headingWoody">
           <span className="spanTitle">FIRE</span>
         </div>
-        <div className="BannerWTF bg-wood-cream grid grid-rows-2 md:grid-cols-4 gap-9 rounded-3xl p-16">
+        <div className="BannerWTF bg-wood-cream grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-9 rounded-3xl p-6 md:p-16">
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
               className="w-full h-auto cursor-pointer "
-              width={200}
-              height={200}
               src={getImage("wisienka").src}
               alt={getImage("wisienka").alt}
               onClick={() => openLightbox(getImage("wisienka").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">cherry</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              cherry
+            </span>
           </div>
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
@@ -574,7 +603,9 @@ export function WoodyPost() {
               alt={getImage("pak").alt}
               onClick={() => openLightbox(getImage("pak").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">bud</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              bud
+            </span>
           </div>
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
@@ -585,7 +616,9 @@ export function WoodyPost() {
               alt={getImage("gwiazda").alt}
               onClick={() => openLightbox(getImage("gwiazda").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">star</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              star
+            </span>
           </div>
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
@@ -596,7 +629,7 @@ export function WoodyPost() {
               alt={getImage("liscotsu").alt}
               onClick={() => openLightbox(getImage("liscotsu").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">
+            <span className="text-wood-dark text-base md:text-[20px] italic">
               thistle leaf
             </span>
           </div>
@@ -609,7 +642,9 @@ export function WoodyPost() {
               alt={getImage("tulipan3").alt}
               onClick={() => openLightbox(getImage("tulipan3").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">tulip</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              tulip
+            </span>
           </div>
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
@@ -620,7 +655,9 @@ export function WoodyPost() {
               alt={getImage("palmeta").alt}
               onClick={() => openLightbox(getImage("palmeta").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">palmetto</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              palmetto
+            </span>
           </div>
           <div className="flex flex-col gap-1 items-center justify-center">
             <SmartImage
@@ -631,10 +668,12 @@ export function WoodyPost() {
               alt={getImage("tulipan1").alt}
               onClick={() => openLightbox(getImage("tulipan1").index)}
             />
-            <span className="text-wood-dark text-[20px] italic">tulip</span>
+            <span className="text-wood-dark text-base md:text-[20px] italic">
+              tulip
+            </span>
           </div>
         </div>
-        <div className="BannerWTF bg-wood-cream grid grid-cols-1 md:grid-flow-col items-center gap-12 rounded-3xl p-16 my-16">
+        <div className="BannerWTF bg-wood-cream grid grid-cols-3 md:grid-cols-none md:grid-flow-col items-center gap-4 md:gap-12 rounded-3xl p-6 md:p-16 my-8 md:my-16">
           <SmartImage
             className="w-full h-auto cursor-pointer object-contain"
             src={getImage("fire0").src}
@@ -707,41 +746,41 @@ export function WoodyPost() {
           <span className="spanTitle">USED FONTS</span>
         </div>
         <div className="fontContainer flex flex-col gap-12 text-wrap overflow-hidden py-2">
-          <div className="fontWrapper flex flex-row gap-6 w-full justify-between text-wrap">
-            <span className="corbelNormal text-4xl text-wood-cream uppercase text-wrap">
+          <div className="fontWrapper flex flex-col md:flex-row gap-2 md:gap-6 w-full justify-between text-wrap">
+            <span className="corbelNormal text-3xl md:text-4xl text-wood-cream uppercase text-wrap">
               CORBEL
             </span>
-            <div className="flex flex-col items-end gap-3 text-wrap">
-              <p className="corbelNormal text-4xl text-wood-cream uppercase text-wrap">
+            <div className="flex flex-col md:items-end gap-1 md:gap-3 text-wrap min-w-0">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream uppercase text-wrap">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
-              <p className="corbelNormal text-4xl text-wood-cream lowercase">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream lowercase">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
             </div>
           </div>
-          <div className="fontWrapper flex flex-row gap-6 w-full justify-between">
-            <span className="corbelNormal text-4xl text-wood-cream italic uppercase">
+          <div className="fontWrapper flex flex-col md:flex-row gap-2 md:gap-6 w-full justify-between">
+            <span className="corbelNormal text-3xl md:text-4xl text-wood-cream italic uppercase">
               CORBEL Italic{" "}
             </span>
-            <div className="flex flex-col items-end gap-3">
-              <p className="corbelNormal text-4xl text-wood-cream italic uppercase">
+            <div className="flex flex-col md:items-end gap-1 md:gap-3 min-w-0">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream italic uppercase">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
-              <p className="corbelNormal text-4xl text-wood-cream italic lowercase">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream italic lowercase">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
             </div>
           </div>
-          <div className="fontWrapper flex flex-row gap-6 w-full justify-between">
-            <span className="corbelNormal text-4xl text-wood-cream font-bold uppercase">
+          <div className="fontWrapper flex flex-col md:flex-row gap-2 md:gap-6 w-full justify-between">
+            <span className="corbelNormal text-3xl md:text-4xl text-wood-cream font-bold uppercase">
               CORBEL Bold{" "}
             </span>
-            <div className="flex flex-col items-end gap-3">
-              <p className="corbelNormal text-4xl text-wood-cream font-bold uppercase">
+            <div className="flex flex-col md:items-end gap-1 md:gap-3 min-w-0">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream font-bold uppercase">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
-              <p className="corbelNormal text-4xl text-wood-cream font-bold lowercase">
+              <p className="corbelNormal text-lg sm:text-2xl md:text-4xl break-all text-wood-cream font-bold lowercase">
                 ABCDEFGHIJKLMNOPRSTUWXYZ
               </p>
             </div>
@@ -751,27 +790,27 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">COLOR PALETTE</span>
         </div>
-        <div className="colorPalette font-semibold flex flex-col md:flex-row p-0 self-stretch rounded-3xl overflow-hidden md:h-[820px]">
-          <div className="colorStripe flex flex-col justify-end items-center px-9 py-24 grow bg-wood-dark">
-            #602626
+        <div className="colorPalette font-semibold text-sm md:text-base grid grid-cols-7 w-full p-0 self-stretch rounded-3xl overflow-hidden h-[420px] md:h-[820px]">
+          <div className="colorStripe min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-dark">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#602626</span>
           </div>
-          <div className="colorStripe flex flex-col justify-end items-center px-9 py-24 grow bg-wood-brown">
-            #BB8E65
+          <div className="colorStripe min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-brown">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#BB8E65</span>
           </div>
-          <div className="colorStripe text-wood-dark flex flex-col justify-end items-center px-9 py-24 grow bg-wood-cream">
-            #E9BE95
+          <div className="colorStripe text-wood-dark min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-cream">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#E9BE95</span>
           </div>
-          <div className="colorStripe text-wood-dark flex flex-col justify-end items-center px-9 py-24 grow bg-wood-light">
-            #F3D8BF
+          <div className="colorStripe text-wood-dark min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-light">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#F3D8BF</span>
           </div>
-          <div className="colorStripe text-wood-dark flex flex-col justify-end items-center px-9 py-24 grow bg-wood-white">
-            #FDF7F2
+          <div className="colorStripe text-wood-dark min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-white">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#FDF7F2</span>
           </div>
-          <div className="colorStripe flex flex-col justify-end items-center px-9 py-24 grow bg-wood-red">
-            #FF3C3C
+          <div className="colorStripe min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-red">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#FF3C3C</span>
           </div>
-          <div className="colorStripe flex flex-col justify-end items-center px-9 py-24 grow bg-wood-green">
-            #23BE1C
+          <div className="colorStripe min-w-0 flex justify-center items-end py-5 md:py-24 bg-wood-green">
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-wider whitespace-nowrap">#23BE1C</span>
           </div>
         </div>
 
@@ -787,7 +826,7 @@ export function WoodyPost() {
             alt={getImage("Sketchs").alt}
             onClick={() => openLightbox(getImage("Sketchs").index)}
           />
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 justify-center items-center gap-9">
+          <div className="grid grid-cols-2 lg:grid-cols-4 justify-center items-center gap-4 md:gap-9 p-4 md:p-0">
             <SmartImage
               className="w-full h-auto cursor-pointer"
               width={800}
@@ -802,7 +841,7 @@ export function WoodyPost() {
               src={getImage("logoSketch3").src}
               alt={getImage("logoSketch3").alt}
               onClick={() => openLightbox(getImage("logoSketch3").index)}
-              className="cursor-pointer"
+              className="w-full h-auto cursor-pointer"
             />
             <SmartImage
               width={800}
@@ -810,7 +849,7 @@ export function WoodyPost() {
               src={getImage("logoSketch2").src}
               alt={getImage("logoSketch2").alt}
               onClick={() => openLightbox(getImage("logoSketch2").index)}
-              className="cursor-pointer"
+              className="w-full h-auto cursor-pointer"
             />
             <SmartImage
               width={800}
@@ -818,7 +857,7 @@ export function WoodyPost() {
               src={getImage("logoSketch1").src}
               alt={getImage("logoSketch1").alt}
               onClick={() => openLightbox(getImage("logoSketch1").index)}
-              className="cursor-pointer"
+              className="w-full h-auto cursor-pointer"
             />
           </div>
         </div>
@@ -826,7 +865,7 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">LOGOTYPE</span>
         </div>
-        <div className="BannerWTF bg-wood-cream grid grid-flow-row md:grid-flow-col gap-9 rounded-3xl p-16">
+        <div className="BannerWTF bg-wood-cream grid grid-cols-2 place-items-center md:grid-cols-none md:grid-flow-col gap-6 md:gap-9 rounded-3xl p-6 md:p-16">
           <SmartImage
             className="w-full h-auto hover:animate-bounce transition-all duration-200 ease-in-out cursor-pointer object-contain"
             src={getImage("woodyv0").src}
@@ -897,7 +936,7 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">PLANK</span>
         </div>
-        <div className="BannerWTF bg-wood-cream grid grid-flow-row md:grid-flow-col gap-9 rounded-3xl p-16">
+        <div className="BannerWTF bg-wood-cream grid grid-cols-2 place-items-center md:grid-cols-none md:grid-flow-col gap-6 md:gap-9 rounded-3xl p-6 md:p-16">
           <SmartImage
             className="w-full h-auto hover:rotate-15 transition-all duration-200 ease-in-out cursor-pointer"
             width={800}
@@ -936,7 +975,7 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">LOGO VARIANTS</span>
         </div>
-        <div className="BannerWTF bg-wood-cream grid grid-flow-row md:grid-cols-3 gap-24 p-12 rounded-3xl">
+        <div className="BannerWTF bg-wood-cream grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-24 p-6 md:p-12 rounded-3xl">
           <SmartImage
             className="w-full h-auto hover:scale-110 transition-all duration-200 ease-in-out cursor-pointer"
             width={800}
@@ -1041,54 +1080,48 @@ export function WoodyPost() {
           <span className="spanTitle">BUSINESS CARD</span>
         </div>
 
-        <div className="sketchContain flex flex-col items-center justify-center p-0 overflow-hidden rounded-3xl w-full bg-wood-cream">
-          <div className="rowIMGWTF flex w-full">
-            <SmartImage
-              className="w-1/2 h-auto cursor-pointer"
-              width={800}
-              height={200}
-              src={getImage("Visa2v7").src}
-              alt={getImage("Visa2v7").alt}
-              onClick={() => openLightbox(getImage("Visa2v7").index)}
-            />
-            <SmartImage
-              className="w-1/2 h-auto cursor-pointer"
-              width={800}
-              height={200}
-              src={getImage("Visa2v6").src}
-              alt={getImage("Visa2v6").alt}
-              onClick={() => openLightbox(getImage("Visa2v6").index)}
-            />
-          </div>
-          <div className="rowIMGWTF flex w-full">
-            <SmartImage
-              className="w-1/2 h-auto cursor-pointer"
-              src={getImage("visa-front").src}
-              alt={getImage("visa-front").alt}
-              onClick={() => openLightbox(getImage("visa-front").index)}
-            />
+        <div className="sketchContain grid grid-cols-2 p-0 overflow-hidden rounded-3xl w-full bg-wood-cream">
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            width={800}
+            height={200}
+            src={getImage("Visa2v7").src}
+            alt={getImage("Visa2v7").alt}
+            onClick={() => openLightbox(getImage("Visa2v7").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            width={800}
+            height={200}
+            src={getImage("Visa2v6").src}
+            alt={getImage("Visa2v6").alt}
+            onClick={() => openLightbox(getImage("Visa2v6").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("visa-front").src}
+            alt={getImage("visa-front").alt}
+            onClick={() => openLightbox(getImage("visa-front").index)}
+          />
 
-            <SmartImage
-              className="w-1/2 h-auto cursor-pointer"
-              src={getImage("visa2").src}
-              alt={getImage("visa2").alt}
-              onClick={() => openLightbox(getImage("visa2").index)}
-            />
-          </div>
-          <div className="rowIMGWTF flex w-full">
-            <SmartImage
-              className="w-1/2 h-auto bg-contain cursor-pointer"
-              src={getImage("Visa2v5").src}
-              alt={getImage("Visa2v5").alt}
-              onClick={() => openLightbox(getImage("Visa2v5").index)}
-            />
-            <SmartImage
-              className="w-1/2 h-auto bg-contain cursor-pointer"
-              src={getImage("Visa2v4").src}
-              alt={getImage("Visa2v4").alt}
-              onClick={() => openLightbox(getImage("Visa2v4").index)}
-            />
-          </div>
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("visa2").src}
+            alt={getImage("visa2").alt}
+            onClick={() => openLightbox(getImage("visa2").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("Visa2v5").src}
+            alt={getImage("Visa2v5").alt}
+            onClick={() => openLightbox(getImage("Visa2v5").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("Visa2v4").src}
+            alt={getImage("Visa2v4").alt}
+            onClick={() => openLightbox(getImage("Visa2v4").index)}
+          />
         </div>
 
         <div className="headingWoody">
@@ -1096,16 +1129,16 @@ export function WoodyPost() {
         </div>
         <div className="sketchContain flex flex-col items-center justify-center p-0 overflow-hidden rounded-3xl w-full bg-wood-cream">
           <SmartImage
-            className="w-full h-auto bg-cover cursor-pointer"
+            className="w-full h-auto cursor-pointer"
             width={800}
             height={200}
             src={getImage("Leafletv2").src}
             alt={getImage("Leafletv2").alt}
             onClick={() => openLightbox(getImage("Leafletv2").index)}
           />
-          <div className="rowIMGWTF flex">
+          <div className="grid grid-cols-2 w-full">
             <SmartImage
-              className="w-1/2 h-auto bg-cover cursor-pointer"
+              className="w-full h-auto cursor-pointer"
               width={800}
               height={200}
               src={getImage("A6spec1").src}
@@ -1113,7 +1146,7 @@ export function WoodyPost() {
               onClick={() => openLightbox(getImage("A6spec1").index)}
             />
             <SmartImage
-              className="w-1/2 h-auto bg-cover cursor-pointer"
+              className="w-full h-auto cursor-pointer"
               width={800}
               height={200}
               src={getImage("A6spec").src}
@@ -1126,15 +1159,31 @@ export function WoodyPost() {
         <div className="headingWoody">
           <span className="spanTitle">FOOD TRUCK</span>
         </div>
-        <div className="sketchContain flex flex-col items-center justify-center p-0 overflow-hidden rounded-3xl w-full bg-wood-cream">
-          <SameHeightRow
-            images={[getImage("truck4"), getImage("truck3")]}
-            onImageClick={(idx) => openLightbox(getImage("truck4").index + idx)}
-          ></SameHeightRow>
-          <SameHeightRow
-            images={[getImage("truck3"), getImage("truck2")]}
-            onImageClick={(idx) => openLightbox(getImage("truck3").index + idx)}
-          ></SameHeightRow>
+        <div className="sketchContain grid grid-cols-2 items-start p-0 overflow-hidden rounded-3xl w-full bg-wood-cream">
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("truck4").src}
+            alt={getImage("truck4").alt}
+            onClick={() => openLightbox(getImage("truck4").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("truck3").src}
+            alt={getImage("truck3").alt}
+            onClick={() => openLightbox(getImage("truck3").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("truck1").src}
+            alt={getImage("truck1").alt}
+            onClick={() => openLightbox(getImage("truck1").index)}
+          />
+          <SmartImage
+            className="w-full h-auto cursor-pointer"
+            src={getImage("truck2").src}
+            alt={getImage("truck2").alt}
+            onClick={() => openLightbox(getImage("truck2").index)}
+          />
         </div>
 
         <div className="headingWoody">
@@ -1151,53 +1200,61 @@ export function WoodyPost() {
           ></SameHeightRow>
         </div>
 
-        <div className="BannerWTF bg-wood-dark rounded-3xl p-16 py-36 my-16 relative">
-          <div className="flex flex-col justify-center items-center p-0 gap-12 grow">
+        <div className="BannerWTF bg-wood-dark rounded-3xl p-6 py-20 md:p-16 md:py-36 my-8 md:my-16 relative overflow-hidden">
+          <div className="absolute top-4 left-4 md:top-16 md:left-16 w-12 md:w-24 opacity-10 -rotate-45 animate-pulse">
+            <SmartImage
+              className="w-full h-auto cursor-pointer"
+              width={200}
+              height={200}
+              src={getImage("slice-white").src}
+              alt={getImage("slice-white").alt}
+              onClick={() => openLightbox(getImage("slice-white").index)}
+            />
+          </div>
+          <div className="absolute top-4 right-4 md:top-16 md:right-16 w-12 md:w-24 opacity-10 rotate-45 animate-pulse">
+            <SmartImage
+              className="w-full h-auto cursor-pointer"
+              width={200}
+              height={200}
+              src={getImage("drink").src}
+              alt={getImage("drink").alt}
+              onClick={() => openLightbox(getImage("drink").index)}
+            />
+          </div>
+          <div className="absolute bottom-4 left-4 md:bottom-16 md:left-16 w-12 md:w-24 opacity-10 -rotate-135 animate-pulse">
+            <SmartImage
+              className="w-full h-auto cursor-pointer"
+              width={200}
+              height={200}
+              src={getImage("drink").src}
+              alt={getImage("drink").alt}
+              onClick={() => openLightbox(getImage("drink").index)}
+            />
+          </div>
+          <div className="absolute bottom-4 right-4 md:bottom-16 md:right-16 w-12 md:w-24 opacity-10 rotate-135 animate-pulse">
+            <SmartImage
+              className="w-full h-auto cursor-pointer"
+              width={200}
+              height={200}
+              src={getImage("slice-white").src}
+              alt={getImage("slice-white").alt}
+              onClick={() => openLightbox(getImage("slice-white").index)}
+            />
+          </div>
+          <div className="relative flex flex-col justify-center items-center p-0 gap-8 md:gap-12">
             <div className="headingWoody" style={{ padding: "0px" }}>
               <span className="spanTitle">HAVE A PIZZASTIC DAY</span>
             </div>
-            <SmartImage
-              className="max-w-[320px] hover:animate-bounce cursor-pointer"
-              width={800}
-              height={200}
-              src={getImage("truck-white").src}
-              alt={getImage("truck-white").alt}
-              onClick={() => openLightbox(getImage("truck-white").index)}
-            />
-          </div>
-          <div className="absolute left-0 right-0 top-0 bottom-0 m-16">
-            <SmartImage
-              className="max-w-[100px] h-auto opacity-10 rotate-45 absolute right-0 animate-pulse cursor-pointer"
-              width={200}
-              height={200}
-              src={getImage("drink").src}
-              alt={getImage("drink").alt}
-              onClick={() => openLightbox(getImage("drink").index)}
-            />
-            <SmartImage
-              className="max-w-[100px] h-auto opacity-10 -rotate-45 absolute left-0 animate-pulse cursor-pointer"
-              width={200}
-              height={200}
-              src={getImage("slice-white").src}
-              alt={getImage("slice-white").alt}
-              onClick={() => openLightbox(getImage("slice-white").index)}
-            />
-            <SmartImage
-              className="max-w-[100px] h-auto opacity-10 rotate-135 absolute bottom-0 right-0 animate-pulse cursor-pointer"
-              width={200}
-              height={200}
-              src={getImage("slice-white").src}
-              alt={getImage("slice-white").alt}
-              onClick={() => openLightbox(getImage("slice-white").index)}
-            />
-            <SmartImage
-              className="max-w-[100px] h-auto opacity-10 -rotate-135 absolute bottom-0 animate-pulse cursor-pointer"
-              width={100}
-              height={100}
-              src={getImage("drink").src}
-              alt={getImage("drink").alt}
-              onClick={() => openLightbox(getImage("drink").index)}
-            />
+            <div className="w-full max-w-[220px] md:max-w-[320px] mx-auto">
+              <SmartImage
+                className="w-full h-auto hover:animate-bounce cursor-pointer"
+                width={800}
+                height={200}
+                src={getImage("truck-white").src}
+                alt={getImage("truck-white").alt}
+                onClick={() => openLightbox(getImage("truck-white").index)}
+              />
+            </div>
           </div>
         </div>
       </div>

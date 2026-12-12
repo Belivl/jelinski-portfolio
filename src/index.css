@@ -516,6 +516,11 @@ body {
   background-clip: text;
 }
 
+/* Corbel is a licensed Microsoft font: use the visitor's installed copy, never a bundled one */
+.corbelNormal {
+  font-family: Corbel, "Segoe UI", Candara, "Trebuchet MS", sans-serif;
+}
+
 .headingWoody {
   display: flex;
   flex-direction: column;
@@ -529,6 +534,18 @@ body {
   color: var(--wood-cream);
   font-size: 49px;
   font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Woody project on phones: less air around section titles, and titles that fit the width */
+@media (max-width: 767px) {
+  .headingWoody {
+    padding: 5rem 0 2.5rem;
+  }
+  .spanTitle {
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
+    line-height: 1.1;
+  }
 }
 
 .svg-border-mask {
@@ -860,9 +877,9 @@ html:not(.dark) .plastic-texture::before {
   }
 }
 
-/* ProcessSteps: on desktop each step panel sticks, and shrinks and fades out as the next one slides over it.
+/* ProcessSteps: each step panel sticks, and shrinks and fades out as the next one slides over it.
    Decorative progressive enhancement: browsers without scroll-driven animations just stack. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes stack-recede {
       to {

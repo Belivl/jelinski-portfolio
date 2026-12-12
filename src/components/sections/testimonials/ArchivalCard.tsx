@@ -90,7 +90,7 @@ export function ArchivalCard({
               `${(1 - ny) * 100}%`,
             );
           }}
-          className="group/polaroid -right-2 sm:-right-3 -bottom-8 sm:-bottom-18 z-20 absolute transition-all duration-300"
+          className="group/polaroid -right-2 sm:-right-3 -bottom-12 sm:-bottom-18 z-20 absolute transition-all duration-300"
         >
           {/* Semi-translucent colored washi tape sticker */}
           <div

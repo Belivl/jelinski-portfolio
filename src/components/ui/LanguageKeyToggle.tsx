@@ -11,12 +11,15 @@ interface LanguageKeyToggleProps {
   language: "en" | "pl";
   onChange: (lang: "en" | "pl") => void;
   className?: string;
+  /** Bigger touch-friendly keys below the sm breakpoint */
+  mobileLarge?: boolean;
 }
 
 export function LanguageKeyToggle({
   language,
   onChange,
   className,
+  mobileLarge,
 }: LanguageKeyToggleProps) {
   const { t } = useLanguage();
 
@@ -29,7 +32,7 @@ export function LanguageKeyToggle({
     <KeyCapSocket
       role="group"
       aria-label="Language selection"
-      className={cn("h-10 gap-1", className)}
+      className={cn("h-10 gap-1", mobileLarge && "h-13 gap-1.5 sm:h-10 sm:gap-1", className)}
     >
       {options.map((opt) => {
         const isActive = language === opt.code;
@@ -42,14 +45,14 @@ export function LanguageKeyToggle({
                 active={isActive}
                 withSocket={false}
                 size="auto"
-                className="w-9 h-8"
+                className={cn("w-9 h-8", mobileLarge && "w-12 h-11 sm:w-9 sm:h-8")}
                 onClick={() => {
                   if (!isActive) onChange(opt.code);
                 }}
                 aria-pressed={isActive}
                 aria-label={`Switch to ${opt.label}`}
               >
-                <span className=" font-bold text-[11px]">{opt.label}</span>
+                <span className={cn("font-bold text-[11px]", mobileLarge && "text-sm sm:text-[11px]")}>{opt.label}</span>
               </KeyCapButton>
             </TooltipTrigger>
             <TooltipContent side="top">

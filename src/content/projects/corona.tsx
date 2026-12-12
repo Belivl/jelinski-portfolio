@@ -128,21 +128,21 @@ export function CoronaPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-9 rounded-md w-full">
-        <div className="grid place-items-center py-24">
+      <div className="flex flex-col gap-6 md:gap-9 rounded-md w-full">
+        <div className="grid place-items-center py-8 md:py-24">
           <div
             onClick={() => openLightbox(0)}
             className="cursor-pointer contents"
           >
             <SmartImage
-              className="w-[60%]"
+              className="w-[85%] md:w-[60%]"
               src={imagePath[0].src}
               alt={imagePath[0].alt}
             />
           </div>
         </div>
         <SameHeightRow
-          gap={16}
+          gap="clamp(6px, 2vw, 16px)"
           roundEvery={true}
           images={[imagePath[1], imagePath[2], imagePath[3]]}
           onImageClick={(idx) => openLightbox(1 + idx)}
@@ -159,22 +159,22 @@ export function CoronaPost() {
             />
           </div>
         </div>
-        <div className="w-full grid grid-cols-3 gallery-card p-8">
-          <TiltBox className="scale-75" onClick={() => openLightbox(5)}>
+        <div className="w-full grid grid-cols-3 gallery-card p-1 md:p-8">
+          <TiltBox className="scale-90 md:scale-75" onClick={() => openLightbox(5)}>
             <SmartImage
               src={imagePath[5].src}
               alt={imagePath[5].alt}
               className="w-full overflow-hidden rounded-sm border shadow-xl light:border-neutral-500 dark:border-neutral-500"
             />
           </TiltBox>
-          <TiltBox className="scale-75" onClick={() => openLightbox(6)}>
+          <TiltBox className="scale-90 md:scale-75" onClick={() => openLightbox(6)}>
             <SmartImage
               src={imagePath[6].src}
               alt={imagePath[6].alt}
               className="w-full overflow-hidden rounded-sm border shadow-xl light:border-neutral-500 dark:border-neutral-500"
             />
           </TiltBox>
-          <TiltBox className="scale-75" onClick={() => openLightbox(7)}>
+          <TiltBox className="scale-90 md:scale-75" onClick={() => openLightbox(7)}>
             <SmartImage
               src={imagePath[7].src}
               alt={imagePath[7].alt}

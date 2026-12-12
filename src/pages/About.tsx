@@ -19,7 +19,9 @@ import { ThreeDGoldFrame } from "@/components/ui/ThreeDGoldFrame";
 import { Corkboard } from "@/components/ui/Corkboard";
 
 const PORTRAITS: PortraitPhoto[] = [
-  { src: "https://ik.imagekit.io/j3l1n5k1/photography/profile3.avif" },
+  {
+    src: "https://ik.imagekit.io/j3l1n5k1/photography/profilev3.avif?updatedAt=1769002627937",
+  },
   {
     src: "https://ik.imagekit.io/j3l1n5k1/photography/about/JEL-09061_NO1z5YtJxG.avif",
   },

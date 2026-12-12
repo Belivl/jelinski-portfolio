@@ -129,7 +129,7 @@ export const DESIGN_IMAGES = [
     alt: "placeholder2",
   },
   {
-    src: "https://ik.imagekit.io/j3l1n5k1/gfx/project/szachovy/szachovy_logo_u5uJvt3q1.avif?updatedAt=1769088090153",
+    src: "https://ik.imagekit.io/j3l1n5k1/gfx/project/szachovy/szachovy_logo_u5uJvt3q1.avif",
     alt: "szachovy",
   },
   {
@@ -206,12 +206,13 @@ export function DesignGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-1 mx-auto w-full container"
+        // Mobile: tighter gaps between images and a little side padding
+        className="flex flex-col gap-1 mx-auto w-full container px-3 md:px-0 [--gallery-gap:6px] md:[--gallery-gap:16px]"
       >
         <GalleryYear year="2020">
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               // The index passed here is local to the row.
@@ -236,7 +237,7 @@ export function DesignGallery() {
         <GalleryYear year="2017">
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["outoftheblack1", "outoftheblack2"];
@@ -246,7 +247,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["belial1", "belial2", "fbbanner2017"];
@@ -260,7 +261,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["zso1", "zso2", "krzych", "emka"];
@@ -293,7 +294,7 @@ export function DesignGallery() {
         <GalleryYear year="2016">
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["personal1", "8mj"];
@@ -303,7 +304,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-sm"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["hbb1", "hbb2"];
@@ -313,7 +314,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["mesotiqbanner", "mesotiqavi", "mesotiqavigold"];
@@ -327,7 +328,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["stiggi98_1", "stiggi98_2"];
@@ -337,7 +338,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["mj1", "mj2"];
@@ -350,7 +351,7 @@ export function DesignGallery() {
         <GalleryYear year="2015">
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder1", "placeholder2", "szachovy"];
@@ -364,7 +365,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = [
@@ -386,7 +387,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["personal2", "personal3"];
@@ -396,7 +397,7 @@ export function DesignGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["personal4", "personal5"];
@@ -409,7 +410,7 @@ export function DesignGallery() {
         <GalleryYear year="2014">
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder3", "placeholder4"];

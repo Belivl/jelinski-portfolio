@@ -416,6 +416,7 @@ export const translations = {
                 showPhoto: "Show portrait {n}",
             },
             spinCube: "Spin the 3D cube",
+            spinVinyl: "Spin the record",
             introTitles: {
                 photo: "Why I shoot",
                 make: "What I make",
@@ -1901,6 +1902,7 @@ export const translations = {
                 showPhoto: "Pokaż portret {n}",
             },
             spinCube: "Zakręć kostką 3D",
+            spinVinyl: "Zakręć płytą",
             introTitles: {
                 photo: "Dlaczego fotografuję",
                 make: "Co tworzę",

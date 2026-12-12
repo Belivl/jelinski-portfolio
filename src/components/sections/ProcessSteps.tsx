@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Images, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -32,6 +32,7 @@ export function ProcessSteps() {
       live = false;
     };
   }, []);
+
 
   const reviewText =
     language === "pl" ? review?.text_pl || review?.text : review?.text;
@@ -158,16 +159,32 @@ export function ProcessSteps() {
 
   // The real review closes the story as one more panel in the stack
   const panelCount = steps.length + (reviewText ? 1 : 0);
+
+  // Tall panels (common on mobile) can't stick at the top or their bottom would never be seen,
+  // so each panel's height feeds its sticky offset: it scrolls fully into view, then pins by its bottom edge
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const ro = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const h = e.borderBoxSize?.[0]?.blockSize ?? (e.target as HTMLElement).offsetHeight;
+        (e.target as HTMLElement).style.setProperty("--panel-h", `${h}px`);
+      }
+    });
+    Array.from(list.children).forEach((li) => ro.observe(li));
+    return () => ro.disconnect();
+  }, [panelCount]);
   const panel = (i: number) => ({
     className: cn(
       // Every panel is the same height on desktop so the stack lines up
-      "relative grid items-center gap-10 rounded-[28px] border border-white/0 bg-transparent p-5 sm:p-8 lg:sticky lg:top-(--stack-top) lg:h-[34rem] lg:gap-16 lg:p-10",
+      "sticky top-(--stack-top) grid items-center gap-10 rounded-[28px] border border-white/0 bg-transparent p-5 [--stack-base:5rem] [--stack-step:0.75rem] sm:p-8 lg:h-[34rem] lg:gap-16 lg:p-10 lg:[--stack-base:7.5rem] lg:[--stack-step:1.25rem]",
       // Only panels that get covered recede; the last one never does
       i < panelCount - 1 && "stack-panel",
     ),
     style: {
-      // Only the desktop sticky stack uses the offset; on a relative panel it would shift it down
-      "--stack-top": `calc(7.5rem + ${i} * 1.25rem)`,
+      // Stack just under the navbar, unless the panel is too tall to fit: then pin its bottom to the viewport
+      "--stack-top": `min(calc(var(--stack-base) + ${i} * var(--stack-step)), calc(100svh - var(--panel-h, 0px) - 1rem))`,
       viewTimelineName: `--step-${i}`,
       ...(i < panelCount - 1 && { "--next-step": `--step-${i + 1}` }),
     } as React.CSSProperties,
@@ -189,8 +206,9 @@ export function ProcessSteps() {
           </h2>
         </div>
 
-        {/* Steps: on desktop each panel sticks and the next one stacks over it */}
+        {/* Steps: each panel sticks and the next one stacks over it */}
         <ol
+          ref={listRef}
           role="list" /* Safari drops list semantics when list-style is none */
           className="space-y-10 lg:space-y-24"
           style={

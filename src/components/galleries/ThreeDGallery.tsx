@@ -247,12 +247,13 @@ export function ThreeDGallery() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col gap-4 mx-auto w-full container"
+        // Mobile: tighter gaps between images and a little side padding
+        className="flex flex-col gap-4 mx-auto w-full container px-3 md:px-0 [--gallery-gap:6px] md:[--gallery-gap:16px]"
       >
         <GalleryYear year="2025">
           <SameHeightRow
             className="rounded-md md:rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["tinkerbell1", "loveangel"];
@@ -265,7 +266,7 @@ export function ThreeDGallery() {
         <GalleryYear year="2024">
           <SameHeightRow
             className="rounded-md md:rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["emeraldcut1", "cubegrowth", "gem1"];
@@ -279,7 +280,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-md md:rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["tie", "chris"];
@@ -292,7 +293,7 @@ export function ThreeDGallery() {
         <GalleryYear year="2022">
           <SameHeightRow
             className="rounded-md md:rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["butterflies1", "butterflies2", "butterflies3"];
@@ -312,7 +313,7 @@ export function ThreeDGallery() {
 
           <SameHeightRow
             className="rounded-md md:rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["diffgr", "sugardonut"];
@@ -320,7 +321,7 @@ export function ThreeDGallery() {
             }}
             images={[getImg("diffgr"), getImg("sugardonut")]}
           ></SameHeightRow>
-          <div className="gap-4 grid grid-cols-2 md:grid-flow-col w-full">
+          <div className="gap-(--gallery-gap) grid grid-cols-2 md:grid-flow-col w-full">
             {[
               "jackdaniels",
               "test3",
@@ -349,7 +350,7 @@ export function ThreeDGallery() {
           />
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["trippyswirling", "caustictestprism"];
@@ -358,7 +359,7 @@ export function ThreeDGallery() {
             images={[getImg("trippyswirling"), getImg("caustictestprism")]}
           ></SameHeightRow>
 
-          <div className="gap-4 grid grid-cols-1 md:grid-flow-col w-full">
+          <div className="gap-(--gallery-gap) grid grid-cols-1 md:grid-flow-col w-full">
             <div
               onClick={() => openLightbox("pencils0083")}
               className="cursor-pointer"
@@ -388,7 +389,7 @@ export function ThreeDGallery() {
         </GalleryYear>
 
         <GalleryYear year="2021">
-          <div className="gap-4 grid grid-cols-3 w-full">
+          <div className="gap-(--gallery-gap) grid grid-cols-3 w-full">
             {["placeholder1", "placeholder2", "placeholder3"].map((id) => (
               <div
                 key={id}
@@ -413,7 +414,7 @@ export function ThreeDGallery() {
               className="border border-white/10 rounded-xl w-full h-auto object-contain transition-all duration-500 ease-in-out cursor-pointer"
             />
           </div>
-          <div className="gap-4 grid grid-cols-3 w-full">
+          <div className="gap-(--gallery-gap) grid grid-cols-3 w-full">
             {["placeholder4", "placeholder5", "placeholder6"].map((id) => (
               <div
                 key={id}
@@ -430,7 +431,7 @@ export function ThreeDGallery() {
           </div>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder7", "placeholder8"];
@@ -441,7 +442,7 @@ export function ThreeDGallery() {
 
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder10", "ringtest1s"];
@@ -454,7 +455,7 @@ export function ThreeDGallery() {
         <GalleryYear year="2020">
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["laser0024", "laser0106", "laser0044"];
@@ -468,7 +469,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["pyrite1", "glasswave"];
@@ -478,7 +479,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["chairwhite", "pill"];
@@ -488,7 +489,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = [
@@ -525,7 +526,7 @@ export function ThreeDGallery() {
           </div>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder11", "placeholder12"];
@@ -535,7 +536,7 @@ export function ThreeDGallery() {
           ></SameHeightRow>
           <SameHeightRow
             className="rounded-xl overflow-hidden"
-            gap={16}
+            gap="var(--gallery-gap)"
             roundEvery={true}
             onImageClick={(idx) => {
               const ids = ["placeholder13", "placeholder14", "placeholder15"];

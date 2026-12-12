@@ -75,7 +75,7 @@ export function BelialPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-6  w-full overflow-clip">
+      <div className="flex flex-col gap-3 md:gap-6 w-full overflow-clip">
         <div className="grid grid-cols-3 w-full rounded-xl overflow-clip">
           <SmartImage
             src={images[0].src}
@@ -103,18 +103,18 @@ export function BelialPost() {
           />
         </div>
         <SameHeightRow
-          gap={16}
+          gap="clamp(6px, 2vw, 16px)"
           roundEvery
           images={[images[3], images[4]]}
           onImageClick={(idx) => openLightbox(3 + idx)}
         />
         <SameHeightRow
-          gap={16}
+          gap="clamp(6px, 2vw, 16px)"
           roundEvery
           images={[images[5], images[6]]}
           onImageClick={(idx) => openLightbox(5 + idx)}
         />
-        <div className="grid grid-cols-2 gap-6 w-full">
+        <div className="grid grid-cols-2 gap-3 md:gap-6 w-full">
           {images.slice(7).map((item, index) => (
             <SmartImage
               key={index}

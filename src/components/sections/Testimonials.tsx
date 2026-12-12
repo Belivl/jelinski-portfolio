@@ -87,7 +87,7 @@ export function Testimonials({
               whileInView={{ opacity: 1, scale: 1, rotate: -1.5 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, ease: "easeOut" }}
-              className="z-10 relative flex justify-center items-center mx-auto mb-8 sm:mb-10 select-none"
+              className="z-10 relative flex justify-center items-center mx-auto mb-8 sm:mb-10 mt-6 md:mt-0 select-none"
             >
               <div className="relative group/title">
                 {/* Transparent tape decoration: Top-Left Corner (-rotate-36) */}
@@ -129,7 +129,7 @@ export function Testimonials({
               whileInView={{ opacity: 1, x: 0, rotate: 0.8 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
-              className="z-10 relative mx-auto mb-14 sm:mb-20 max-w-xl group/subtitle select-none"
+              className="z-10 relative mx-auto mb-14 sm:mb-20 max-w-xl px-6 group/subtitle select-none"
             >
               {/* Authentic Pin anchoring the subtitle paper scrap */}
               <div className="absolute -top-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]">
@@ -158,14 +158,14 @@ export function Testimonials({
                   />
                 </div>
 
-                <p className="relative z-10 font-['Caveat',cursive] text-neutral-800 text-xl sm:text-2xl md:text-3xl text-center tracking-normal text-balance leading-relaxed">
+                <p className="relative z-10 font-['Caveat',cursive] text-neutral-800 text-xl sm:text-2xl md:text-3xl text-center tracking-normal text-balance leading-tight">
                   {t.testimonials.description}
                 </p>
               </div>
             </motion.div>
 
             {/* Editorial Grid: First 6 slots*/}
-            <div className="z-20 relative gap-8 md:gap-9 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div className="z-20 relative gap-8 md:gap-9 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 px-3">
               {initialCards.map((card, idx) => (
                 <ArchivalCard
                   key={card.id}

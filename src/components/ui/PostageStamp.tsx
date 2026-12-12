@@ -1364,7 +1364,8 @@ export function PostageStamp({
       case "lg":
         return "w-16 h-[76.8px]";
       case "xl":
-        return "w-20 h-[96px] sm:w-26 sm:h-[124.8px] md:w-32 md:h-[153.6px]";
+        // Only the blog post's postcard front uses xl: about a tenth of the card's width, like a real stamp
+        return "w-12 h-[57.6px] sm:w-16 sm:h-[76.8px] md:w-20 md:h-[96px] lg:w-24 lg:h-[115.2px]";
       case "responsive":
         return "w-11 h-[52.8px] md:w-13 md:h-[62.4px]";
       case "md":

@@ -59,7 +59,7 @@ export function VenomPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-9 rounded-md w-full">
+      <div className="flex flex-col gap-6 md:gap-9 rounded-md w-full">
         <YouTubeEmbed
           videoId="sfdSUw73QSI"
           title="Venom Esport Team Intro"
@@ -85,7 +85,7 @@ export function VenomPost() {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-9 rounded-md w-full">
+        <div className="flex flex-col gap-6 md:gap-9 rounded-md w-full">
           <YouTubeEmbed
             videoId="kIftEYqm4NQ"
             title="Venom Esport Team Intro alt"

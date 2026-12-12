@@ -10,7 +10,8 @@ interface ImageProps {
 
 interface SameHeightRowProps {
   images: ImageProps[];
-  gap?: number;
+  /** px, or any CSS length (e.g. "var(--gallery-gap)") so the gap can change per breakpoint */
+  gap?: number | string;
   roundEvery?: boolean;
   className?: string;
 }
@@ -25,6 +26,7 @@ export const SameHeightRow: React.FC<
   onImageClick,
 }) => {
   const images = rawImages.filter((img) => !!img.src);
+  const gapCss = typeof gap === "number" ? `${gap}px` : gap;
   const [ratios, setRatios] = useState<number[]>(
     new Array(images.length).fill(0),
   );
@@ -50,12 +52,12 @@ export const SameHeightRow: React.FC<
       className={`flex flex-row w-full ${
         roundEvery ? "" : "overflow-hidden"
       } ${className}`}
-      style={{ gap: `${gap}px` }}
+      style={{ gap: gapCss }}
     >
       {images.map((img, index) => {
         // Mobile: 100% width. Desktop: Calculated percentage
         const widthPercentage = allLoaded
-          ? `calc((100% - ${(images.length - 1) * gap}px) * ${
+          ? `calc((100% - ${images.length - 1} * ${gapCss}) * ${
               ratios[index] / totalRatio
             })`
           : `${100 / images.length}%`;

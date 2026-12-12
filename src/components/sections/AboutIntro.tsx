@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { StickerPeel } from "@/components/StickerPeel";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { VinylDisc } from "@/components/ui/VinylDisc";
 import { projects } from "@/data/projectData";
 import { PolaroidCard } from "@/components/gallery/PolaroidCard";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -22,10 +23,11 @@ interface Placement {
   left: number;
 }
 
-/** What sits in a scrap's gutter: a peelable sticker, the 3D metal cube, a floating UI card or an empty polaroid. */
+/** What sits in a scrap's gutter: a peelable sticker, the 3D metal cube, a spinnable record, a floating UI card or an empty polaroid. */
 type GutterItem =
   | (Placement & { kind?: "sticker"; src: string; peel: number })
   | (Placement & { kind: "cube" })
+  | (Placement & { kind: "vinyl"; src: string })
   | (Placement & { kind: "ui"; projectId: string })
   | (Placement & { kind: "polaroid" });
 
@@ -120,10 +122,10 @@ const SECTIONS: SectionMeta[] = [
     text: "description2",
     stickers: [
       {
+        kind: "vinyl",
         src: `${G}/vinyl_disc.webp`,
         width: 140,
-        rotate: -6,
-        peel: 45,
+        rotate: 0,
         top: 16,
         left: 4,
       },
@@ -186,7 +188,12 @@ export function AboutIntro({
   );
 
   return (
-    <div className={cn("my-24 flex flex-col gap-20 sm:gap-16", className)}>
+    <div
+      className={cn(
+        "my-24 flex flex-col gap-20 sm:gap-16 px-2 md:px-0",
+        className,
+      )}
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.95, rotate: -2 }}
         whileInView={{ opacity: 1, scale: 1, rotate: -1.5 }}
@@ -227,7 +234,7 @@ export function AboutIntro({
           </div>
         </div>
       </motion.div>
-      
+
       {sections.map(({ meta, title, text }, i) => {
         const left = i % 2 === 0; // scrap sits left, stickers in the right gutter
         const [mobileSticker] = meta.stickers;
@@ -256,7 +263,8 @@ export function AboutIntro({
                   className={cn(
                     // Mobile: slimmer padding for more text width; the top keeps room for the perched sticker and polaroid
                     "relative overflow-hidden border border-[#d2dfd4]/60 bg-[#f8f7f2] px-4 pb-6 pt-14 sm:py-10",
-                    left ? "sm:pl-10 sm:pr-16" : "sm:pl-16 sm:pr-10",
+                    // Right padding clears the top-right polaroid; the left one leaves room for a left gutter's stickers
+                    left ? "sm:pl-10 sm:pr-20" : "sm:pl-16 sm:pr-20",
                   )}
                 >
                   {meta.grain && (
@@ -303,11 +311,7 @@ export function AboutIntro({
               </div>
 
               {photos.length > 0 && (
-                <NotePolaroid
-                  photo={photos[i % photos.length]}
-                  index={i}
-                  left={left}
-                />
+                <NotePolaroid photo={photos[i % photos.length]} index={i} />
               )}
             </motion.div>
 
@@ -388,6 +392,17 @@ function GutterPiece({
           <MetalCube3D size={item.width} label={t.about.spinCube} />
         </Suspense>
       </div>
+    );
+  }
+
+  if (item.kind === "vinyl") {
+    return (
+      <VinylDisc
+        src={item.src}
+        size={item.width}
+        label={t.about.spinVinyl}
+        style={pos}
+      />
     );
   }
 
@@ -499,35 +514,24 @@ function FloatingUiCard({
 const POLAROID_TILTS = [6, -5, 4, -7];
 
 /**
- * One of my portraits as a captionless PolaroidCard, shrunk and pinned over a note's top corner. On
- * desktop it overlaps only the gutter-side padding, so it never covers the text; on mobile
- * it hangs over the opposite top corner, above the title, so it clears the mobile sticker.
+ * One of my portraits as a captionless PolaroidCard, shrunk and pinned over every note's top-right
+ * corner. On desktop it hangs half outside the note and the rest covers only the right padding.
+ * Stickers sit above it (z-20 vs z-10) where they meet.
  */
 function NotePolaroid({
   photo,
   index,
-  left,
 }: {
   photo: PortraitPhoto;
   index: number;
-  left: boolean;
 }) {
   const { t } = useLanguage();
   const reduced = useReducedMotion();
   const tilt = POLAROID_TILTS[index % POLAROID_TILTS.length];
-  // Desktop: pinned on the gutter side (right of a left note); mobile: the other corner
-  const gutterRight = left;
 
   return (
-    // Zero-size anchor at the corner; the card grows away from it
-    <div
-      className={cn(
-        "absolute -top-16 z-10 size-0 sm:-top-14",
-        gutterRight
-          ? "-left-1 sm:left-auto sm:-right-20"
-          : "-right-1 sm:right-auto sm:-left-20",
-      )}
-    >
+    // Zero-size anchor at the top-right corner; the card grows left and down from it
+    <div className="absolute -top-16 -right-1 z-10 size-0 sm:-top-14 sm:-right-12">
       <motion.div
         initial={reduced ? false : { opacity: 0, y: -16, rotate: 0 }}
         whileInView={{ opacity: 1, y: 0, rotate: tilt }}
@@ -536,21 +540,11 @@ function NotePolaroid({
         transition={{ type: "spring", stiffness: 200, damping: 16, delay: 0.2 }}
         className={cn(
           // Full-size box is mostly empty after the scale below, so only the card takes the pointer
-          "pointer-events-none absolute top-6 w-max",
-          gutterRight
-            ? "left-0 origin-top-left sm:left-auto sm:right-0 sm:origin-top-right"
-            : "right-0 origin-top-right sm:right-auto sm:left-0 sm:origin-top-left",
+          "pointer-events-none absolute top-6 right-0 w-max origin-top-right",
         )}
       >
         {/* The showcase card is ~345-430px tall; shrink it to a note-corner snapshot */}
-        <div
-          className={cn(
-            "scale-[0.32] sm:scale-[0.4]",
-            gutterRight
-              ? "origin-top-left sm:origin-top-right"
-              : "origin-top-right sm:origin-top-left",
-          )}
-        >
+        <div className="origin-top-right scale-[0.32] sm:scale-[0.4]">
           <PolaroidCard
             url={photo.src}
             title={t.about.hero.photoAlt}

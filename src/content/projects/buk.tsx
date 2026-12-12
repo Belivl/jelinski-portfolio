@@ -98,20 +98,20 @@ export function BukPost() {
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
       />
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3 md:gap-8">
         {[0, 2, 4, 6, 8, 10, 12, 14, 16].map((startIndex) => (
           <SameHeightRow
             key={startIndex}
             roundEvery
             images={[bukPath[startIndex], bukPath[startIndex + 1]]}
-            gap={16}
+            gap="clamp(6px, 2vw, 16px)"
             onImageClick={(idx) => openLightbox(startIndex + idx)}
           />
         ))}
         <SameHeightRow
           roundEvery
           images={[bukPath[18]]}
-          gap={16}
+          gap="clamp(6px, 2vw, 16px)"
           onImageClick={(idx) => openLightbox(18 + idx)}
         />
       </div>

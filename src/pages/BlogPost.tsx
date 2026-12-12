@@ -28,6 +28,11 @@ import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
 import { BlogGallerySwitcher } from "@/components/blog/gallery/BlogGallerySwitcher";
 import { KeyCapButton } from "@/components/ui/KeyCapButton";
 import { PostNavigation } from "@/components/blog/PostNavigation";
+import {
+  filterPosts,
+  readSavedSelection,
+  withNormalizedCategory,
+} from "@/components/gallery/gallerySelection";
 
 export function BlogPost() {
   const { t } = useLanguage();
@@ -62,6 +67,19 @@ export function BlogPost() {
     };
     fetchData();
   }, [id]);
+
+  // Prev/next follow the gallery's saved filters, so browsing stays inside the filtered set.
+  // A post outside that set (e.g. opened from elsewhere) walks every post instead.
+  const navPosts = useMemo(() => {
+    const selection = readSavedSelection();
+    if (!selection || !post) return allPosts;
+    const filtered = filterPosts(
+      allPosts.map(withNormalizedCategory),
+      selection.filters,
+      selection.sortOrder,
+    );
+    return filtered.some((p) => p.id === post.id) ? filtered : allPosts;
+  }, [allPosts, post]);
 
   // Handle deep linking - MOVED UP and made safe
   // We need to calculate postPhotos before this hook, or memoize it
@@ -158,7 +176,7 @@ export function BlogPost() {
     post.id || title,
   );
 
-  const currentPostIndex = allPosts.findIndex((p) => p.id === post.id);
+  const currentPostIndex = navPosts.findIndex((p) => p.id === post.id);
 
   return (
     <motion.div
@@ -487,11 +505,11 @@ export function BlogPost() {
         <div className="mt-20 border-t border-white/10 pt-16">
           <PostNavigation
             prevPost={
-              currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null
+              currentPostIndex > 0 ? navPosts[currentPostIndex - 1] : null
             }
             nextPost={
-              currentPostIndex >= 0 && currentPostIndex < allPosts.length - 1
-                ? allPosts[currentPostIndex + 1]
+              currentPostIndex >= 0 && currentPostIndex < navPosts.length - 1
+                ? navPosts[currentPostIndex + 1]
                 : null
             }
           />
