@@ -24,7 +24,7 @@ function CoinToss() {
           </div>
         }
       >
-        <BelialCoin3D label={t.projects.flipCoin} />
+        <BelialCoin3D label={t.projects.flipCoin} scale={0.65} />
       </Suspense>
     </div>
   );

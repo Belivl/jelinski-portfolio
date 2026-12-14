@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -15,26 +15,64 @@ const half = Math.max(1, Math.ceil(ctaPhotosList.length / 2));
 const ROW1 = ctaPhotosList.slice(0, half);
 const ROW2 = ctaPhotosList.slice(half);
 
+// Fold geometry in CSS px. Mobile keeps roughly the desktop proportions (fold ≈ 14% of the width
+// on a 1440px screen) instead of letting 200px folds swallow a 390px screen.
+const BEND_DESKTOP = { zone: 200, rounding: 140, perspective: 750 };
+const BEND_MOBILE = { zone: 64, rounding: 48, perspective: 260 };
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
 /** Closing call to action over two film strips of photos rolling around a bent 3D surface. */
 export function CtaSection() {
   const { t } = useLanguage();
   const row1Ref = useRef<FilmItem[]>([]);
   const row2Ref = useRef<FilmItem[]>([]);
+  const bend = useIsDesktop() ? BEND_DESKTOP : BEND_MOBILE;
 
+  // Fetch the strip photos only when the section nears the viewport (it's last on the page)
+  const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    row1Ref.current = loadFilmItems(ROW1, 0);
-    row2Ref.current = loadFilmItems(ROW2.length > 0 ? ROW2 : ROW1, half);
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        row1Ref.current = loadFilmItems(ROW1, 0);
+        row2Ref.current = loadFilmItems(ROW2.length > 0 ? ROW2 : ROW1, half);
+      },
+      { rootMargin: "800px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
-  // Streamed every frame into the WebGL Bend texture
+  // Streamed every frame into the WebGL Bend texture. Bend hands over a device-pixel canvas
+  // (DPR capped at 2, as in Bend.resize); draw in CSS px so the film looks the same on any screen.
   const renderFrame = useCallback(
-    (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) =>
-      drawFilmstrip(ctx, width, height, time, row1Ref.current, row2Ref.current),
+    (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      drawFilmstrip(ctx, width / dpr, height / dpr, time, row1Ref.current, row2Ref.current);
+      ctx.restore();
+    },
     [],
   );
 
   return (
     <motion.section
+      ref={sectionRef}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 1.2 }}
@@ -48,10 +86,10 @@ export function CtaSection() {
       */}
       <div className="z-0 absolute inset-0 flex justify-center items-center overflow-hidden pointer-events-none">
         <Bend
-          zone={200}
+          zone={bend.zone}
           angle={80}
-          rounding={140}
-          perspective={750}
+          rounding={bend.rounding}
+          perspective={bend.perspective}
           direction="in"
           axis="x"
           left
@@ -59,20 +97,19 @@ export function CtaSection() {
           autoBend={1.0}
           tilt={0.5}
           renderFrame={renderFrame}
-          // Mobile: the side folds eat most of a narrow screen, so blow the strips up
-          className="w-full h-full origin-center scale-150 md:scale-100"
+          className="w-full h-full"
         />
 
         {/* Outer Left & Right Depth Vignettes */}
         <div
-          className="left-0 z-3 absolute inset-y-0 w-32 md:w-56 pointer-events-none"
+          className="left-0 z-3 absolute inset-y-0 w-10 md:w-56 pointer-events-none"
           style={{
             background:
               "linear-gradient(to right, var(--cta-veil-95) 0%, var(--cta-veil-50) 60%, transparent 100%)",
           }}
         />
         <div
-          className="right-0 z-3 absolute inset-y-0 w-32 md:w-56 pointer-events-none"
+          className="right-0 z-3 absolute inset-y-0 w-10 md:w-56 pointer-events-none"
           style={{
             background:
               "linear-gradient(to left, var(--cta-veil-95) 0%, var(--cta-veil-50) 60%, transparent 100%)",

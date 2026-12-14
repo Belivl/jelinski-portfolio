@@ -12,6 +12,9 @@ import { Input } from "@/components/ui/input";
 
 import { Layers } from "lucide-react";
 import { SuggestInput } from "./SuggestInput";
+import { CreditsEditor } from "./CreditsEditor";
+import { sameCredit } from "../../../convex/modelCredits";
+import type { PhotoCredit } from "@/data/photos";
 import { DatePicker } from "./DatePicker";
 import { CATEGORIES } from "./types";
 import type { Photo, CopiedPhotoAttributesBuffer } from "./types";
@@ -49,6 +52,8 @@ export interface BulkEditViewProps {
   commonCategory: string | null;
   commonTags: string[];
   toggleBulkTag: (tag: string) => void;
+  /** Apply a credits change to each selected photo separately (they may already differ). */
+  bulkEditCredits: (change: (credits: PhotoCredit[]) => PhotoCredit[]) => void;
 }
 
 export function BulkEditView({
@@ -83,7 +88,14 @@ export function BulkEditView({
   commonCategory,
   commonTags,
   toggleBulkTag,
+  bulkEditCredits,
 }: BulkEditViewProps) {
+  // Credits every selected photo shares; adding/removing applies to all of them
+  const selected = photos.filter((p) => selectedPhotos.has(p.id || (p as { _id?: string })._id || ""));
+  const commonCredits = (selected[0]?.credits ?? []).filter((c) =>
+    selected.every((p) => (p.credits ?? []).some((o) => sameCredit(o, c))),
+  );
+
   return (
     <div className="w-full mx-auto space-y-6">
       <Card className="bg-amber-500/10 border-amber-500/30">
@@ -185,6 +197,15 @@ export function BulkEditView({
               )}
             </CardContent>
           </Card>
+
+          <CreditsEditor
+            credits={commonCredits}
+            note="Shows people on every selected photo. Adding or removing applies to all selected."
+            onAdd={(credit) =>
+              bulkEditCredits((credits) => (credits.some((c) => sameCredit(c, credit)) ? credits : [...credits, credit]))
+            }
+            onRemove={(credit) => bulkEditCredits((credits) => credits.filter((c) => !sameCredit(c, credit)))}
+          />
 
           {/* Bulk Core Attributes */}
           <Card className="bg-neutral-900/60 border-white/10">

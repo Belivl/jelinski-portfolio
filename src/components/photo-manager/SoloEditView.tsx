@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { CornerBorders } from "@/components/ui/CornerBorders";
 import { SuggestInput } from "./SuggestInput";
+import { CreditsEditor } from "./CreditsEditor";
+import { sameCredit } from "../../../convex/modelCredits";
 import { DatePicker } from "./DatePicker";
 import { CATEGORIES } from "./types";
 import type { Photo, CopiedPhotoAttributesBuffer } from "./types";
@@ -252,6 +254,19 @@ export function SoloEditView({
               </div>
             </CardContent>
           </Card>
+
+          <CreditsEditor
+            credits={selectedPhoto.credits ?? []}
+            onAdd={(credit) =>
+              photoId && updatePhoto(photoId, { credits: [...(selectedPhoto.credits ?? []), credit] })
+            }
+            onRemove={(credit) =>
+              photoId &&
+              updatePhoto(photoId, {
+                credits: (selectedPhoto.credits ?? []).filter((c) => !sameCredit(c, credit)),
+              })
+            }
+          />
 
           {/* Category Selector */}
           <Card className="bg-neutral-900/50 backdrop-blur-xl border-white/10 shadow-lg gap-0 z-30 py-3">

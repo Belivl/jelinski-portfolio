@@ -9,7 +9,7 @@ export function ContactSocials() {
   const channels = getActiveChannels(t.contact.social);
 
   return (
-    <div className="mt-48 flex flex-col gap-24">
+    <div className="mt-48 flex flex-col gap-8  md:gap-24">
       <div className="flex flex-col gap-8">
         <div className="text-center max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold mb-3">{t.contact.socialTitle}</h2>

@@ -79,7 +79,7 @@ export function Projects() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="pt-10 md:pt-14 pb-20 min-h-screen"
+      className="pt-0 md:pt-14 pb-20 min-h-screen"
     >
       <SEO title={`${current.label} · ${t.projects.title}`} description={t.projects.description} />
 

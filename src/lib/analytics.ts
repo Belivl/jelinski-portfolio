@@ -22,6 +22,8 @@
  * - inquiry-step      { step, offer }           reached step 2, 3 or 4 of the contact letter
  * - inquiry-sent      { offer, currency, budget }
  * - inquiry-error     { offer }
+ * - language-bar      { action, to }            language suggestion bar: action "switch" or "dismiss"
+ * - model-link        { model, kind, where, story } a credited model's link; where: story header or lightbox
  */
 
 export type TrackData = Record<string, string | number | boolean | undefined>;

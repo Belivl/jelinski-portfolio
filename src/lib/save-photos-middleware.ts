@@ -15,7 +15,9 @@ export const savePhotosMiddleware = (): Plugin => {
           req.on("end", () => {
             try {
               const photos = JSON.parse(body);
-              const fileContent = `export interface Photo {
+              const fileContent = `import type { Id } from "../../convex/_generated/dataModel";
+
+export interface Photo {
     id?: string;
     url: string;
     title?: string;
@@ -24,6 +26,19 @@ export const savePhotosMiddleware = (): Plugin => {
     tags: string[];
     date?: string;
     place?: string;
+    titleKey?: string;
+    placeKey?: string;
+    blogPostId?: string;
+    objectTop?: boolean;
+    objectPosition?: string;
+    /** People on the photo (Convex \`models\` ids). Only Convex photos carry credits. */
+    credits?: PhotoCredit[];
+}
+
+export interface PhotoCredit {
+    modelId: Id<"models">;
+    /** Defaults to "model" when missing. */
+    role?: 'model' | 'makeup' | 'styling' | 'hair' | 'other';
 }
 
 export const photoData: Photo[] = ${JSON.stringify(photos, null, 4)};

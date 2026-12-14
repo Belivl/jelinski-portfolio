@@ -60,7 +60,7 @@ export function BonsaiZenSection() {
   return (
     <section
       aria-labelledby="zen-garden-title"
-      className="relative mx-auto my-32 sm:my-48 w-full px-4 sm:px-6"
+      className="relative mx-auto my-8 sm:my-24 w-full px-4 sm:px-6"
     >
       {/* Stage spans the full max-w-4xl (cancels the section padding) so leaves can travel. */}
       <div

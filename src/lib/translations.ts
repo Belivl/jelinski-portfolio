@@ -1,5 +1,10 @@
 export const translations = {
     en: {
+        languageBar: {
+            message: 'This site is also available in English.',
+            switch: 'Switch to English',
+            dismiss: 'Close',
+        },
         nav: {
             home: 'Home',
             gallery: 'Portfolio',
@@ -59,7 +64,7 @@ export const translations = {
                     highlights: [
                         '1.5h relaxed session',
                         '15 retouched frames',
-                        'Private online gallery (7 days)',
+                        'Private online gallery (14 days)',
                     ],
                     deliverables: '1.5h shoot • 15 edited photos • private online gallery',
                 },
@@ -71,7 +76,7 @@ export const translations = {
                     highlights: [
                         '2-4h party coverage',
                         '60+ high-res edited photos',
-                        'Online gallery for guests (5 days)',
+                        'Online gallery for guests (20 days)',
                     ],
                     deliverables: '2-4h party coverage • 60+ high-res photos • online gallery for guests',
                 },
@@ -350,6 +355,10 @@ export const translations = {
             metaDate: "Date",
             metaPlace: "Place",
             metaPhotos: "Photos",
+            credits: {
+                roles: { model: "Featuring", makeup: "Makeup", styling: "Styling", hair: "Hair", other: "With" },
+                kinds: { instagram: "Instagram", website: "Website", contact: "Contact", other: "Link" },
+            },
             share: "Share this article:",
             process: "The Process",
             next: "Next",
@@ -465,7 +474,7 @@ export const translations = {
                     place: 'Gdansk, Poland',
                     logo: 'https://balticsail.pl/wp-content/uploads/2024/01/bsg_logo.svg',
                     website: 'https://www.balticsail.pl/',
-                    projectLink: '/blog/balticsail'
+                    projectLink: '/blog/balticsail22'
                 },
                 {
                     role: 'Graphic Designer',
@@ -558,6 +567,7 @@ export const translations = {
                     fullName: "Full Name",
                     email: "Your Email",
                     date: "Project Date (optional)",
+                    pickDate: "Select date",
                     location: "Project Location (optional)",
                     budget: {
                         toggle: "Do you have a fixed budget?",
@@ -684,7 +694,7 @@ export const translations = {
                 step2: {
                     badge: "Step 2 • Details",
                     title: "When and where?",
-                    subtitle: "Michał is based in Gdańsk and shoots across Tricity, Poland, and abroad.",
+                    subtitle: "I'm based in Sopot and shoot across Tricity, Poland, and abroad.",
                     locationLabel: "City",
                     locationElsewhere: "Elsewhere / Travel",
                     locationOtherPlaceholder: "e.g. Warsaw, Berlin, Paris...",
@@ -692,12 +702,12 @@ export const translations = {
                     dateFlexible: "Leave empty for flexible timing",
                     budgetTitle: "Budget",
                     packageTiers: "Package prices",
-                    questionsTitle: "Questions for Michał",
+                    questionsTitle: "Questions for Photographer",
                     questionsHint: "Optional. Pick any to add them to your letter, or skip them.",
                     questionsPackage: "About this package",
                     questionsGeneral: "General",
                     questionsOwn: "Your own question",
-                    questionsOwnPlaceholder: "Ask Michał anything…",
+                    questionsOwnPlaceholder: "Ask me anything…",
                     questionsOwnAdd: "Add",
                     backBtn: "Back",
                     continueBtn: "Continue to sender",
@@ -1486,6 +1496,11 @@ export const translations = {
         }
     },
     pl: {
+        languageBar: {
+            message: 'Ta strona jest dostępna również po polsku.',
+            switch: 'Przełącz na polski',
+            dismiss: 'Zamknij',
+        },
         nav: {
             home: 'Strona Główna',
             gallery: 'Portfolio',
@@ -1545,7 +1560,7 @@ export const translations = {
                     highlights: [
                         '1.5h luźnej sesji',
                         '15 dopracowanych kadrów',
-                        'Prywatna galeria online do 7 dni',
+                        'Prywatna galeria online do 14 dni',
                     ],
                     deliverables: 'Około 1.5h sesji • 15 gotowych zdjęć • prywatna galeria do pobrania',
                 },
@@ -1557,7 +1572,7 @@ export const translations = {
                     highlights: [
                         '2-4h reportażu z przyjęcia',
                         '60+ obrobionych zdjęć wysokiej jakości',
-                        'Galeria online dla gości do 5 dni',
+                        'Galeria online dla gości do 20 dni',
                     ],
                     deliverables: '2-4h reportażu • od 60 gotowych zdjęć • galeria online dla gości',
                 },
@@ -1836,6 +1851,10 @@ export const translations = {
             metaDate: "Data",
             metaPlace: "Miejsce",
             metaPhotos: "Zdjęcia",
+            credits: {
+                roles: { model: "Na zdjęciach", makeup: "Makijaż", styling: "Stylizacja", hair: "Fryzury", other: "Współpraca" },
+                kinds: { instagram: "Instagram", website: "Strona", contact: "Kontakt", other: "Link" },
+            },
             share: "Udostępnij ten artykuł:",
             process: "Proces",
             next: "Następny",
@@ -1951,7 +1970,7 @@ export const translations = {
                     place: 'Gdańsk, Polska',
                     logo: 'https://balticsail.pl/wp-content/uploads/2024/01/bsg_logo.svg',
                     website: 'https://www.balticsail.pl/',
-                    projectLink: '/blog/balticsail'
+                    projectLink: '/blog/balticsail22'
                 },
                 {
                     role: 'Projektant Graficzny',
@@ -1961,7 +1980,7 @@ export const translations = {
                     place: 'Gdynia, Polska',
                     logo: 'https://ik.imagekit.io/j3l1n5k1/gfx/logo_umg_nxynFlH9U.png',
                     website: 'https://umg.edu.pl/pl',
-                    projectLink: '/projects/2'
+                    projectLink: ''
                 }
             ]
         },
@@ -2046,6 +2065,7 @@ export const translations = {
                     fullName: "Imię i nazwisko",
                     email: "Twój Email",
                     date: "Data Projektu (opcjonalnie)",
+                    pickDate: "Wybierz datę",
                     location: "Lokalizacja Projektu (opcjonalnie)",
                     budget: {
                         toggle: "Czy masz ustalony budżet?",
@@ -2172,7 +2192,7 @@ export const translations = {
                 step2: {
                     badge: "Krok 2 • Szczegóły",
                     title: "Lokalizacja, termin oraz budżet",
-                    subtitle: "Michał stacjonuje w Gdańsku i realizuje sesje w Trójmieście, w całej Polsce oraz za granicą.",
+                    subtitle: "Stacjonuje w Sopocie i realizuje sesje w Trójmieście, w całej Polsce oraz za granicą.",
                     locationLabel: "Miasto",
                     locationElsewhere: "Inne / Wyjazd",
                     locationOtherPlaceholder: "np. Warszawa, Berlin, Paryż...",
@@ -2180,12 +2200,12 @@ export const translations = {
                     dateFlexible: "Zostaw puste, jeśli termin jest elastyczny",
                     budgetTitle: "Budżet",
                     packageTiers: "Ceny pakietów",
-                    questionsTitle: "Pytania do Michała",
+                    questionsTitle: "Pytania do Fotografa",
                     questionsHint: "Opcjonalnie. Wybierz te, które mają trafić do listu, albo pomiń ten krok.",
                     questionsPackage: "O tym pakiecie",
                     questionsGeneral: "Ogólne",
                     questionsOwn: "Twoje pytanie",
-                    questionsOwnPlaceholder: "Zapytaj Michała o cokolwiek…",
+                    questionsOwnPlaceholder: "Zapytaj mnie o cokolwiek…",
                     questionsOwnAdd: "Dodaj",
                     backBtn: "Wstecz",
                     continueBtn: "Dalej: nadawca",

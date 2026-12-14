@@ -18,6 +18,17 @@ const designerImages = [
   "https://ik.imagekit.io/j3l1n5k1/gfx/project/amandel/AmandelPackagingV6_4__fHN9eEG51.avif?updatedAt=1769087011869",
 ];
 
+/**
+ * Hero image transforms. Shared by the Hero component and the build-time preload in
+ * index.html (src/lib/hero-preload-plugin.ts), so the preloaded URL is exactly the one <img> picks.
+ * q80 is indistinguishable from q95 at this size under the scrim, at roughly half the bytes.
+ */
+export const HERO_DESKTOP_MIN_WIDTH = 769; // Hero treats innerWidth > 768 as desktop
+export const HERO_TRANSFORMATION = {
+  desktop: [{ width: 2200, quality: 80 }],
+  mobile: [{ width: 900, quality: 80 }],
+};
+
 export const heroPhotos: HomePhotoItem[] = [
   { url: "https://ik.imagekit.io/j3l1n5k1/photography/2025/06-28/JEL07119_BjgCqE9dD.avif?updatedAt=1769014192475", objectPosition: "50% 50%" },
   "https://ik.imagekit.io/j3l1n5k1/photography/2025/06-28/JEL06668_AuiU0fTRj.avif?updatedAt=1769014191823",

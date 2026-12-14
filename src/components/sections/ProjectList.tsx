@@ -26,7 +26,7 @@ export function ProjectList() {
       : projects.filter((p) => p.category === activeCategory);
 
   return (
-    <div className="mx-auto w-full container mt-36">
+    <div className="mx-auto w-full container mt-12">
       <FilterBar
         categories={categories}
         activeCategory={activeCategory}
@@ -34,7 +34,7 @@ export function ProjectList() {
         title={t.projects.projectType}
       />
 
-      <div className="gap-6 grid grid-cols-1 md:grid-cols-3 mx-auto mt-8 perspective-midrange">
+      <div className="gap-6 grid grid-cols-1 md:grid-cols-3 mx-auto mt-8 px-4 perspective-midrange">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />

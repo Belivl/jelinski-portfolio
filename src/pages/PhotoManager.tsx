@@ -6,7 +6,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useAllPhotos } from "@/hooks/usePhotos";
-import { photoData as staticPhotos } from "@/data/photos";
+import { photoData as staticPhotos, type PhotoCredit } from "@/data/photos";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -368,6 +368,20 @@ export function PhotoManager() {
       idsToUpdate.forEach((id) => next.add(id));
       return next;
     });
+  };
+
+  // Change each selected photo's credits separately: bulk add must keep people already credited
+  const bulkEditCredits = (change: (credits: PhotoCredit[]) => PhotoCredit[]) => {
+    const idsToUpdate = new Set<string>();
+    setPhotos((prev) =>
+      prev.map((p) => {
+        const pId = p.id || (p as any)._id;
+        if (!pId || !selectedPhotos.has(pId)) return p;
+        idsToUpdate.add(pId);
+        return { ...p, credits: change(p.credits ?? []) };
+      }),
+    );
+    setDirtyIds((prev) => new Set([...prev, ...idsToUpdate]));
   };
 
   const toggleTag = (photoId: string, tag: string) => {
@@ -858,6 +872,7 @@ export function PhotoManager() {
                 commonCategory,
                 commonTags,
                 toggleBulkTag,
+                bulkEditCredits,
               }}
               soloProps={{
                 setSelectedPhotoId,

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { MapPin, Calendar, Camera } from "lucide-react";
 import { GlowContent } from "./GlowContent";
@@ -11,6 +12,8 @@ interface RetroDisplayProps {
   currentIndex?: number;
   totalPhotos?: number;
   className?: string;
+  /** Extra line under the metadata row (e.g. model credits). */
+  footer?: ReactNode;
 }
 
 export function RetroDisplay({
@@ -21,6 +24,7 @@ export function RetroDisplay({
   // currentIndex,
   // totalPhotos,
   className,
+  footer,
 }: RetroDisplayProps) {
   return (
     <GlassScreen className={className}>
@@ -85,6 +89,7 @@ export function RetroDisplay({
             {camera || "---"}
           </span>
         </div>
+        {footer}
       </div>
     </GlassScreen>
   );

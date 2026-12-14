@@ -1,3 +1,5 @@
+import type { Id } from "../../convex/_generated/dataModel";
+
 export interface Photo {
     id?: string;
     url: string;
@@ -12,6 +14,14 @@ export interface Photo {
     blogPostId?: string;
     objectTop?: boolean;
     objectPosition?: string;
+    /** People on the photo (Convex `models` ids). Only Convex photos carry credits. */
+    credits?: PhotoCredit[];
+}
+
+export interface PhotoCredit {
+    modelId: Id<"models">;
+    /** Defaults to "model" when missing. */
+    role?: 'model' | 'makeup' | 'styling' | 'hair' | 'other';
 }
 
 export interface BlogPost {

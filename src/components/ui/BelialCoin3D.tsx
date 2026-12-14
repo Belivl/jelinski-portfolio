@@ -238,8 +238,18 @@ function Coin({ tossSignal, idle }: { tossSignal: number; idle: boolean }) {
 /**
  * Drop-in 3D coin. The canvas is larger than the coin (and ignores the pointer) so the toss
  * arc has room; the round button over the resting coin is the click/keyboard target.
+ * Resize it with `scale`, not a CSS transform: the canvas measures itself with
+ * getBoundingClientRect, so a transformed parent shrinks it twice and pushes it off-centre.
  */
-export function BelialCoin3D({ className, label = "Flip the coin" }: { className?: string; label?: string }) {
+export function BelialCoin3D({
+  className,
+  label = "Flip the coin",
+  scale = 1,
+}: {
+  className?: string;
+  label?: string;
+  scale?: number;
+}) {
   const reduceMotion = useReducedMotion();
   const [tossSignal, setTossSignal] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -255,7 +265,8 @@ export function BelialCoin3D({ className, label = "Flip the coin" }: { className
   }, []);
 
   return (
-    <div ref={wrapRef} className={cn("relative size-28", className)}>
+    // The wrapper (the click target) tracks the coin's size; 112px = size-28 at scale 1
+    <div ref={wrapRef} className={cn("relative", className)} style={{ width: 112 * scale, height: 112 * scale }}>
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[380px] -translate-x-1/2 -translate-y-1/2">
         <Canvas
           frameloop={inView ? "always" : "never"}
@@ -267,7 +278,9 @@ export function BelialCoin3D({ className, label = "Flip the coin" }: { className
           <directionalLight position={[3, 4, 6]} intensity={0.6} />
           {/* The model and logo load inside the canvas; nothing shows until both are in. */}
           <Suspense fallback={null}>
-            <Coin tossSignal={tossSignal} idle={!reduceMotion} />
+            <group scale={scale}>
+              <Coin tossSignal={tossSignal} idle={!reduceMotion} />
+            </group>
           </Suspense>
         </Canvas>
       </div>

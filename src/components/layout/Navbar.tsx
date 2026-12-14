@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/LanguageContext";
 import { BroadcastBanner } from "@/components/layout/BroadcastBanner";
+import { LanguageBar } from "@/components/layout/LanguageBar";
 import KeyCapButton, { KeyCapSocket } from "../ui/KeyCapButton";
 
 // Repeating 40px film sprocket perforation mask (punches transparent holes through background color)
@@ -44,6 +45,7 @@ export function Navbar() {
 
   return (
     <header className="top-0 right-0 left-0 z-50 sticky w-full">
+      <LanguageBar />
       <BroadcastBanner />
       <nav
         className={cn(

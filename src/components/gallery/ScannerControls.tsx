@@ -21,6 +21,8 @@ interface ScannerControlsProps {
     camera?: string;
   };
   onCommentClick?: () => void;
+  /** Shown under the photo metadata on the display (model credits). */
+  displayFooter?: React.ReactNode;
 }
 
 export function ScannerControls({
@@ -31,6 +33,7 @@ export function ScannerControls({
   onClose,
   currentPhoto,
   onCommentClick,
+  displayFooter,
 }: ScannerControlsProps) {
   return (
     <div className="bottom-0 z-50 fixed inset-x-0 flex justify-center px-2 md:px-4 pb-2 md:pb-4 pointer-events-none w-fit mx-auto">
@@ -76,6 +79,7 @@ export function ScannerControls({
             currentIndex={currentIndex}
             totalPhotos={totalPhotos}
             className="w-fit"
+            footer={displayFooter}
           />
         </div>
 

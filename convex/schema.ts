@@ -3,6 +3,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { zenGardenValidator } from "./zenGarden";
 import { artBannersValidator } from "./artBanners";
+import { modelFields, photoCreditValidator } from "./modelCredits";
 
 export default defineSchema({
   adminSessions: defineTable({
@@ -68,6 +69,8 @@ export default defineSchema({
     objectTop: v.optional(v.boolean()),
     objectPosition: v.optional(v.string()),
     externalId: v.optional(v.string()),
+    /** People on the photo (see models). Shown, merged per story, on the story page. */
+    credits: v.optional(v.array(photoCreditValidator)),
   })
     .index("by_category", ["category"])
     .index("by_date", ["date"])
@@ -75,6 +78,9 @@ export default defineSchema({
       searchField: "title",
       filterFields: ["category"],
     }),
+
+  /** Models and other collaborators credited on photos, with their public links. */
+  models: defineTable(modelFields).index("by_name", ["name"]),
 
   siteSettings: defineTable({
     key: v.string(), // "global"

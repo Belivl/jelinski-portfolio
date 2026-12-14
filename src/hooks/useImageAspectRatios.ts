@@ -15,11 +15,12 @@ const failed = new Set<string>();
 const IMAGEKIT_ENDPOINT = "https://ik.imagekit.io/j3l1n5k1";
 const PROBE_TRANSFORM = "w-32,q-20";
 
-function probeUrl(url: string): string {
+/** Same image with an ImageKit transformation (replacing any existing `tr`). Non-ImageKit URLs pass through. */
+export function imagekitUrl(url: string, transform: string): string {
   if (url.includes("ik.imagekit.io")) {
     try {
       const u = new URL(url);
-      u.searchParams.set("tr", PROBE_TRANSFORM);
+      u.searchParams.set("tr", transform);
       return u.toString();
     } catch {
       return url;
@@ -27,9 +28,14 @@ function probeUrl(url: string): string {
   }
   // Bare ImageKit paths (e.g. "photography/2021/x.avif"), as SmartImage treats them.
   if (!url.startsWith("http") && !url.startsWith("/")) {
-    return `${IMAGEKIT_ENDPOINT}/${url.replace(/^\/+/, "")}?tr=${PROBE_TRANSFORM}`;
+    return `${IMAGEKIT_ENDPOINT}/${url.replace(/^\/+/, "")}?tr=${transform}`;
   }
   return url;
+}
+
+/** Tiny thumbnail URL: enough to read an image's aspect ratio without downloading it. */
+export function probeUrl(url: string): string {
+  return imagekitUrl(url, PROBE_TRANSFORM);
 }
 
 function probe(url: string): Promise<void> {

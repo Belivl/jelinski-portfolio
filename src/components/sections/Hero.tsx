@@ -3,7 +3,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useState, useEffect, useCallback } from "react";
 import { debounce } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
-import { HERO_IMAGES } from "@/data/home";
+import { HERO_DESKTOP_MIN_WIDTH, HERO_IMAGES, HERO_TRANSFORMATION } from "@/data/home";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
 
@@ -13,14 +13,14 @@ export function Hero() {
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== "undefined" && window.innerWidth > 768,
+    () => typeof window !== "undefined" && window.innerWidth >= HERO_DESKTOP_MIN_WIDTH,
   );
 
   // Curate top hero photos for high-impact showcase
   const topHeroPhotos = HERO_IMAGES.slice(0, 16);
   useEffect(() => {
     const checkIsDesktop = () => {
-      setIsDesktop(window.innerWidth > 768);
+      setIsDesktop(window.innerWidth >= HERO_DESKTOP_MIN_WIDTH);
     };
 
     checkIsDesktop();
@@ -64,10 +64,8 @@ export function Hero() {
   const objectPosition =
     typeof currentPhoto !== "string" ? currentPhoto.objectPosition : undefined;
 
-  // q80 is indistinguishable from q95 at this size under the scrim, at roughly half the bytes.
-  const heroTransformation = isDesktop
-    ? [{ width: 2200, quality: 80 }]
-    : [{ width: 900, quality: 80 }];
+  // Slide 1 with these transforms is also preloaded from index.html (hero-preload-plugin.ts)
+  const heroTransformation = isDesktop ? HERO_TRANSFORMATION.desktop : HERO_TRANSFORMATION.mobile;
 
   // Warm the next slide during the 6.5s dwell so it doesn't pop in. Same
   // component and props, so the browser picks the same srcset candidate.

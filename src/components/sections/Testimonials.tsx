@@ -65,7 +65,7 @@ export function Testimonials({
   const additionalCards = items.slice(5);
 
   return (
-    <section className="relative py-16 md:py-32 overflow-hidden">
+    <section className="relative pt-16 md:py-32 overflow-hidden">
       {/* Mobile: no side padding, so the gold frame runs to the window edges */}
       <div className="z-10 relative mx-auto px-0 sm:px-6 container">
         <ThreeDGoldFrame>

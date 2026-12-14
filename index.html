@@ -45,6 +45,27 @@
     <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Web fonts, linked here rather than @import-ed in index.css (an @import is found only after
+         the CSS bundle downloads). Satoshi (body) and Oswald (hero headline) block first paint so the
+         hero text doesn't reflow; the rest load without blocking (media="print" swap). -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,400,300&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" />
+    <link
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Roboto:wght@100;200;300;400;500;600;700;800;900&family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
+    />
+    <!-- Glyph subset (桜 紅葉) for the zen garden ornament; separate because text= applies per request -->
+    <link
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=%E6%A1%9C%E7%B4%85%E8%91%89&display=swap"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Roboto:wght@100;200;300;400;500;600;700;800;900&family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" />
+    </noscript>
     <script>
       // Umami: drop events from local dev and from admin/dev tools, so stats only show visitors
       window.umamiBeforeSend = function (type, payload) {

@@ -13,6 +13,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { handlePhotoContextMenu } from "@/lib/imageProtection";
 import { Magnify } from "@/components/canvasui/Magnify";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { PhotoCredits } from "./PhotoCredits";
 import { ArrowLeft, ArrowRight, Info, Power } from "lucide-react";
 import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
 
@@ -116,6 +117,20 @@ export function PhotoLightbox({
       getNestedTranslation(t, currentPhoto.placeKey)) ||
       translatedData.place ||
       currentPhoto.place);
+
+  // People on this photo. If any photo in the set is credited, keep the line on every photo
+  // ("---" when empty) so the display doesn't change height while stepping through.
+  const anyCredited = photos.some((p) => p.credits?.length);
+  const photoCredits =
+    currentPhoto && anyCredited ? (
+      <PhotoCredits
+        photos={[currentPhoto]}
+        where="lightbox"
+        storyId={currentPhoto.blogPostId}
+        reserveLine
+        singleLine
+      />
+    ) : null;
 
   /* --- FILMSTRIP LOGIC --- */
 
@@ -371,6 +386,7 @@ export function PhotoLightbox({
             onCommentClick={
               enableComments ? () => setShowComments(true) : undefined
             }
+            displayFooter={photoCredits}
           />
         </div>
       )}
@@ -806,6 +822,7 @@ export function PhotoLightbox({
                 currentIndex={currentIndex}
                 totalPhotos={photos.length}
                 className="w-full max-w-sm"
+                footer={photoCredits}
               />
               <button
                 onClick={() => setShowInfo(false)}

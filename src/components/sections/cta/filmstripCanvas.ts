@@ -1,4 +1,8 @@
 import type { HomePhotoItem } from "@/data/home";
+import { imagekitUrl } from "@/hooks/useImageAspectRatios";
+
+// Strips are at most 250 CSS px tall: 500px covers 2x screens (originals are several MB in total)
+const FILM_TRANSFORM = "h-500,q-70";
 
 /** A photo on the strip: its image, whether it has loaded, its aspect ratio and frame number. */
 export interface FilmItem {
@@ -11,7 +15,7 @@ export interface FilmItem {
 /** Start loading the photos; each item fills in its real aspect ratio once its image loads. */
 export function loadFilmItems(photos: HomePhotoItem[], startIndex: number): FilmItem[] {
   return photos.map((item, i) => {
-    const src = typeof item === "string" ? item : item.url;
+    const src = imagekitUrl(typeof item === "string" ? item : item.url, FILM_TRANSFORM);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.src = src;
@@ -43,6 +47,7 @@ export function loadFilmItems(photos: HomePhotoItem[], startIndex: number): Film
 /**
  * Draw one frame of two endless film strips (tilted -2.5°) scrolling in opposite
  * directions, with sprocket holes moving in step with the film. `time` is in seconds.
+ * `width`/`height` are in CSS pixels: scale the context by the device pixel ratio first.
  */
 export function drawFilmstrip(
   ctx: CanvasRenderingContext2D,
@@ -68,7 +73,8 @@ export function drawFilmstrip(
   // Extra horizontal margin to cover corners when tilted
   const extraMargin = Math.ceil(height * 0.12) + 220;
 
-  const rowH = Math.min(Math.round(height * 0.44), 250);
+  // Narrow screens get shorter strips so several frames stay visible, as on desktop
+  const rowH = Math.min(Math.round(height * 0.44), 250, Math.max(150, Math.round(width * 0.42)));
   const gapY = Math.round(height * 0.02);
   const startY = Math.max(8, Math.round((height - (rowH * 2 + gapY)) / 2));
 

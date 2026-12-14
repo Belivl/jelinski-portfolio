@@ -9,11 +9,14 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as artBanners from "../artBanners.js";
 import type * as auth from "../auth.js";
 import type * as cardModel from "../cardModel.js";
 import type * as cards from "../cards.js";
 import type * as comments from "../comments.js";
 import type * as helpers from "../helpers.js";
+import type * as modelCredits from "../modelCredits.js";
+import type * as models from "../models.js";
 import type * as photos from "../photos.js";
 import type * as siteSettings from "../siteSettings.js";
 import type * as stats from "../stats.js";
@@ -27,11 +30,14 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  artBanners: typeof artBanners;
   auth: typeof auth;
   cardModel: typeof cardModel;
   cards: typeof cards;
   comments: typeof comments;
   helpers: typeof helpers;
+  modelCredits: typeof modelCredits;
+  models: typeof models;
   photos: typeof photos;
   siteSettings: typeof siteSettings;
   stats: typeof stats;

@@ -19,7 +19,7 @@ export function Contact() {
     >
       <SEO title={t.contact.title} description={t.contact.description} />
       <div className="container mx-auto px-6 max-w-4xl cursor-default">
-        <h1 className="mb-16 text-5xl md:text-7xl font-bold tracking-normal text-center">
+        <h1 className=" mb-8 md:mb-16 text-4xl md:text-7xl font-bold tracking-normal text-center">
           {t.contact.title}
         </h1>
 

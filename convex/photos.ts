@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
 import { requireAdmin } from "./auth";
+import { photoCreditValidator } from "./modelCredits";
 
 export const getPhotos = query({
   args: { 
@@ -81,6 +82,7 @@ export const addPhoto = mutation({
     objectTop: v.optional(v.boolean()),
     objectPosition: v.optional(v.string()),
     externalId: v.optional(v.string()),
+    credits: v.optional(v.array(photoCreditValidator)),
   },
   handler: async (ctx, { token, ...photo }) => {
     await requireAdmin(ctx, token);
@@ -106,6 +108,7 @@ export const updatePhoto = mutation({
       objectTop: v.optional(v.boolean()),
       objectPosition: v.optional(v.string()),
       externalId: v.optional(v.string()),
+    credits: v.optional(v.array(photoCreditValidator)),
     }),
   },
   handler: async (ctx, args) => {
@@ -140,6 +143,7 @@ export const importPhotos = mutation({
             objectTop: v.optional(v.boolean()),
             objectPosition: v.optional(v.string()),
             externalId: v.optional(v.string()),
+    credits: v.optional(v.array(photoCreditValidator)),
         }))
     },
     handler: async (ctx, args) => {

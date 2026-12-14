@@ -15,7 +15,7 @@ export function GalleryYear({ year, children }: { year: string; children: ReactN
       <div className="flex items-center gap-4 sm:gap-6 mb-8 px-4 md:px-0">
         <h2
           id={`year-${year}-heading`}
-          className="font-cinematic text-6xl sm:text-8xl font-bold leading-none tabular-nums text-neutral-100"
+          className="font-cinematic text-3xl sm:text-8xl font-bold leading-none tabular-nums text-neutral-100"
         >
           {year}
         </h2>

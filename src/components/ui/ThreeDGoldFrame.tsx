@@ -318,7 +318,12 @@ export function ThreeDGoldFrame({
       ctx.restore();
 
       // 5. CORNER MITER JOINT SEAM LINES (fine diagonal incision with subtle highlight)
-      const drawMiterJoint = (x1: number, y1: number, x2: number, y2: number) => {
+      const drawMiterJoint = (
+        x1: number,
+        y1: number,
+        x2: number,
+        y2: number,
+      ) => {
         // Subtle deep shadow crevice
         ctx.strokeStyle = "rgba(18, 9, 2, 0.75)";
         ctx.lineWidth = 1.5;

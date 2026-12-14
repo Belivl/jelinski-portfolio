@@ -48,7 +48,7 @@ export function About() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="min-h-screen pt-10 md:pt-14 pb-20 bg-background"
+      className="min-h-screen pt-0 md:pt-14 pb-20 bg-background"
     >
       <SEO title={t.about.title} description={t.about.description} />
       <AboutLayoutProvider value={layout}>
@@ -66,7 +66,7 @@ function ConsoleLayout() {
   return (
     <div className="container mx-auto px-4 sm:px-6 overflow-hidden cursor-default">
       {/* Mobile: cancels the page's side padding so the gold frame runs to the window edges */}
-      <div className="-mx-4 sm:mx-auto max-w-5xl mt-12 sm:mt-16">
+      <div className="-mx-4 sm:mx-auto max-w-5xl mt-0 sm:mt-16">
         <ThreeDGoldFrame>
           <Corkboard className="px-6 sm:px-8 md:px-10">
             <AboutIntro className="my-0 py-14 sm:py-16" photos={PORTRAITS} />

@@ -28,6 +28,7 @@ import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
 import { BlogGallerySwitcher } from "@/components/blog/gallery/BlogGallerySwitcher";
 import { KeyCapButton } from "@/components/ui/KeyCapButton";
 import { PostNavigation } from "@/components/blog/PostNavigation";
+import { PhotoCredits } from "@/components/gallery/PhotoCredits";
 import {
   filterPosts,
   readSavedSelection,
@@ -281,6 +282,8 @@ export function BlogPost() {
                     </div>
                   ))}
               </dl>
+
+              <PhotoCredits photos={postPhotos} where="story" storyId={post.id} />
             </GlassScreen>
           </motion.div>
         </header>

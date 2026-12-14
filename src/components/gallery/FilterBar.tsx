@@ -29,7 +29,7 @@ export function FilterBar({
     // Mobile: heading above a full-width key grid; from sm, heading beside the keys
     <div className="my-6 flex w-full flex-col items-stretch gap-3 px-4 sm:px-0 sm:flex-row sm:items-center sm:gap-8">
       {title && (
-        <h3 className="flex items-center gap-2 font-sato text-xl font-bold uppercase text-neutral-400 sm:ml-4">
+        <h3 className="flex items-center gap-2 font-sato text-xl font-bold  text-neutral-400 ml-4">
           {title} :
         </h3>
       )}

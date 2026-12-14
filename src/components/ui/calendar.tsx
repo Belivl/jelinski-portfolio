@@ -13,6 +13,12 @@ import {
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 
+/** "grudzień (12)" in the calendar's locale (DateLib carries the `locale` prop). */
+function monthLabel(date: Date, dateLib?: { options: { locale?: { code?: string } } }) {
+  const code = dateLib?.options.locale?.code ?? "default"
+  return `${date.toLocaleString(code, { month: "long" })} (${String(date.getMonth() + 1).padStart(2, "0")})`
+}
+
 function Calendar({
   className,
   classNames,
@@ -39,10 +45,9 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthCaption: (date) =>
-          `${date.toLocaleString("default", { month: "long" })} (${String(date.getMonth() + 1).padStart(2, "0")})`,
-        formatMonthDropdown: (date) =>
-          `${date.toLocaleString("default", { month: "long" })} (${String(date.getMonth() + 1).padStart(2, "0")})`,
+        // Month names follow the `locale` prop (react-day-picker/locale), not the browser
+        formatMonthCaption: (date, _options, dateLib) => monthLabel(date, dateLib),
+        formatMonthDropdown: (date, dateLib) => monthLabel(date, dateLib),
         ...formatters,
       }}
       classNames={{

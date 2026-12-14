@@ -17,14 +17,21 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { CalendarIcon } from "lucide-react";
+import { enUS, pl } from "react-day-picker/locale";
 import { useLanguage } from "@/lib/LanguageContext";
 
-function formatDate(date: Date | undefined) {
+/** Calendar locale (month/weekday names, week start) and date-format locale per site language. */
+const LOCALES = {
+  en: { picker: enUS, format: "en-US" },
+  pl: { picker: pl, format: "pl-PL" },
+} as const;
+
+function formatDate(date: Date | undefined, locale: string) {
   if (!date) {
     return "";
   }
 
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -38,15 +45,11 @@ function isValidDate(date: Date | undefined) {
   return !isNaN(date.getTime());
 }
 
-function getTomorrowFormattedDate() {
+function getTomorrow() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-
-  return tomorrow.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  tomorrow.setHours(0, 0, 0, 0);
+  return tomorrow;
 }
 
 export function DatePickerInput({
@@ -61,15 +64,15 @@ export function DatePickerInput({
   /** Restyle the field (e.g. for light paper backgrounds). */
   groupClassName?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const locale = LOCALES[language];
   const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(
-    externalValue
-      ? new Date(externalValue)
-      : new Date(getTomorrowFormattedDate()),
-  );
+  const [date, setDate] = React.useState<Date | undefined>(() => {
+    const parsed = externalValue ? new Date(externalValue) : undefined;
+    return isValidDate(parsed) ? parsed : getTomorrow();
+  });
   const [month, setMonth] = React.useState<Date | undefined>(date);
-  const [value, setValue] = React.useState(externalValue || formatDate(date));
+  const [value, setValue] = React.useState(externalValue || formatDate(date, locale.format));
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -82,7 +85,7 @@ export function DatePickerInput({
         <InputGroupInput
           id="date"
           value={value}
-          placeholder={getTomorrowFormattedDate()}
+          placeholder={formatDate(getTomorrow(), locale.format)}
           onChange={(e) => {
             const date = new Date(e.target.value);
             const newValue = e.target.value;
@@ -107,10 +110,9 @@ export function DatePickerInput({
                 id="date-picker"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Select date"
+                aria-label={t.contact.inquiry.form.pickDate}
               >
                 <CalendarIcon />
-                <span className="sr-only">Select date</span>
               </InputGroupButton>
             </PopoverTrigger>
             <PopoverContent
@@ -121,12 +123,13 @@ export function DatePickerInput({
             >
               <Calendar
                 mode="single"
+                locale={locale.picker}
                 selected={date}
                 month={month}
                 onMonthChange={setMonth}
                 onSelect={(date) => {
                   setDate(date);
-                  const formattedDate = formatDate(date);
+                  const formattedDate = formatDate(date, locale.format);
                   setValue(formattedDate);
                   externalOnChange?.(formattedDate);
                   setOpen(false);

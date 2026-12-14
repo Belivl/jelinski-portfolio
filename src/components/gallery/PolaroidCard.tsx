@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { probeUrl } from "@/hooks/useImageAspectRatios";
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Button } from "../ui/button";
@@ -19,6 +20,8 @@ export interface PolaroidCardProps {
   orientation?: "portrait" | "landscape";
   /** Show the chin with the title and place; off leaves a plain blank chin. Default true. */
   showCaption?: boolean;
+  /** Load the photo eagerly at high priority. Only for a card that is the page's LCP image. */
+  priority?: boolean;
 }
 
 export function PolaroidCard({
@@ -26,6 +29,7 @@ export function PolaroidCard({
   title,
   place,
   objectPosition,
+  priority = false,
   blogPostId,
   index = 0,
   orientation,
@@ -52,8 +56,10 @@ export function PolaroidCard({
       return;
     }
 
+    // A 32px thumbnail is enough for the ratio; probing the original downloaded every
+    // full-size photo on mount, ahead of the lazy-loaded <img>.
     const img = new Image();
-    img.src = url;
+    img.src = probeUrl(url);
     const onDone = () => {
       if (img.naturalWidth && img.naturalHeight) {
         const ratio = img.naturalWidth / img.naturalHeight;
@@ -139,7 +145,7 @@ export function PolaroidCard({
             alt={title || "Polaroid photo"}
             objectPosition={objectPosition || "center"}
             onLoad={handleImageLoad}
-            priority={true}
+            priority={priority}
             className="w-full h-full object-cover transition-all duration-300"
           />
         ) : (

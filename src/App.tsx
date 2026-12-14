@@ -66,6 +66,11 @@ const SecurityTests = lazy(() =>
     default: module.SecurityTests,
   })),
 );
+const ModelsManager = lazy(() =>
+  import("@/pages/ModelsManager").then((module) => ({
+    default: module.ModelsManager,
+  })),
+);
 const DatabaseTools = lazy(() =>
   import("@/pages/DatabaseTools").then((module) => ({
     default: module.DatabaseTools,
@@ -209,6 +214,14 @@ function AppContent() {
                 element={
                   <ProtectedRoute>
                     <SecurityTests />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dev/models"
+                element={
+                  <ProtectedRoute>
+                    <ModelsManager />
                   </ProtectedRoute>
                 }
               />
