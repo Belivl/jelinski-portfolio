@@ -366,6 +366,10 @@ export const translations = {
             prevStory: "Previous story",
             nextStory: "Next story",
             allStories: "All stories",
+            // Photo count badge next to the story gallery heading (see frameCountLabel in BlogGallerySwitcher)
+            frameOne: "frame",
+            frameFew: "frames",
+            frameMany: "frames",
             loading: "Loading content...",
             postNotFound: "Post not found",
             gallery: "Gallery",
@@ -1862,6 +1866,10 @@ export const translations = {
             prevStory: "Poprzednia historia",
             nextStory: "Następna historia",
             allStories: "Wszystkie historie",
+            // 1 kadr, 2-4 kadry (also 22-24…), 5+ kadrów
+            frameOne: "kadr",
+            frameFew: "kadry",
+            frameMany: "kadrów",
             loading: "Wczytywanie...",
             postNotFound: "Post nie znaleziony",
             gallery: "Galeria",

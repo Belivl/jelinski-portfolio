@@ -103,6 +103,7 @@ export function ScannerControls({
             <div className="inline-flex gap-3 items-center justify-center p-1.5 rounded-xl select-none transition-all duration-300 bg-[#0a0a0c] border border-black/90 border-b-gray-600 shadow-[inset_0_3px_7px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(255,255,255,0.08)]">
               <KeyCapButton
                 onClick={onPrev}
+                disabled={currentIndex === 0}
                 aria-label="Previous photo"
                 withSocket={false}
                 size="xl"
@@ -113,6 +114,7 @@ export function ScannerControls({
               </KeyCapButton>
               <KeyCapButton
                 onClick={onNext}
+                disabled={currentIndex !== undefined && totalPhotos !== undefined && currentIndex >= totalPhotos - 1}
                 aria-label="Next photo"
                 withSocket={false}
                 size="xl"

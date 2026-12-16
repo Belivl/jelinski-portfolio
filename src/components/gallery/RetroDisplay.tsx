@@ -27,7 +27,7 @@ export function RetroDisplay({
   footer,
 }: RetroDisplayProps) {
   return (
-    <GlassScreen className={className}>
+    <GlassScreen className={className} softOnMobile>
       {/* Content */}
       <div className="relative z-0 flex flex-col  gap-1  text-amber-100 justify-between w-full min-w-0 sm:min-w-[36ch]">
         <div className="flex items-center justify-between gap-3 mr-1 min-w-0">

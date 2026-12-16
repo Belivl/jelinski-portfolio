@@ -1,4 +1,5 @@
 import type React from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import GlassSurface from "@/components/GlassSurface";
@@ -7,16 +8,25 @@ import GlassSurface from "@/components/GlassSurface";
  * Dark CRT screen behind refractive glass: bezel, noise, scanlines, vignette,
  * a drifting scan line and a GlassSurface layer on top. Shared by the
  * lightbox info display (RetroDisplay) and the blog post header.
+ *
+ * `softOnMobile`: below the sm breakpoint, use a much weaker refraction. The
+ * displacement is in pixels, so on a narrow phone screen the full strength
+ * bends the text too much.
  */
 export function GlassScreen({
   children,
   className,
   contentClassName,
+  softOnMobile = false,
 }: {
   children: React.ReactNode;
   className?: string;
   contentClassName?: string;
+  softOnMobile?: boolean;
 }) {
+  const isMobile = useIsMobile(softOnMobile);
+  const soft = softOnMobile && isMobile;
+
   return (
     <div
       className={cn(
@@ -45,11 +55,11 @@ export function GlassScreen({
         brightness={50}
         opacity={1}
         blur={4}
-        displace={0.5}
-        distortionScale={-30}
-        redOffset={5}
-        greenOffset={5}
-        blueOffset={5}
+        displace={soft ? 0.2 : 0.5}
+        distortionScale={soft ? -8 : -30}
+        redOffset={soft ? 1 : 5}
+        greenOffset={soft ? 1 : 5}
+        blueOffset={soft ? 1 : 5}
         backgroundOpacity={0.02}
         saturation={1.08}
         className="absolute inset-0 z-30 pointer-events-none"
@@ -57,4 +67,20 @@ export function GlassScreen({
       />
     </div>
   );
+}
+
+/** True below Tailwind's sm breakpoint (640px). Only listens when `enabled`. */
+function useIsMobile(enabled: boolean) {
+  const [isMobile, setIsMobile] = useState(
+    () => enabled && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
+  );
+  useEffect(() => {
+    if (!enabled) return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [enabled]);
+  return isMobile;
 }

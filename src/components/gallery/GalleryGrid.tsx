@@ -457,7 +457,7 @@ export function GalleryGrid() {
   return (
     <div className="pb-16">
       {/* Mobile Drawer Filter Trigger */}
-      <div className="lg:hidden mb-6 flex items-center justify-between gap-3 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 sticky top-20 z-30">
+      <div className="lg:hidden mb-6 flex items-center justify-between gap-3 bg-white dark:bg-neutral-900 backdrop-blur-md p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 sticky top-30 z-30">
         <KeyCapButton
           size="sm"
           socketClassName="inline-flex lg:hidden"

@@ -25,7 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AdaptedPaperTexture } from "@/components/ui/PaperShader";
-import { BlogGallerySwitcher } from "@/components/blog/gallery/BlogGallerySwitcher";
+import { BlogGallery } from "@/components/blog/gallery/BlogGallery";
 import { KeyCapButton } from "@/components/ui/KeyCapButton";
 import { PostNavigation } from "@/components/blog/PostNavigation";
 import { PhotoCredits } from "@/components/gallery/PhotoCredits";
@@ -216,6 +216,7 @@ export function BlogPost() {
               // flex-1 only in the sm row: in the mobile column, flex-basis 0 + overflow-hidden collapses the screen and clips its text
               className="sm:flex-1 w-full min-w-0 items-stretch"
               contentClassName="flex flex-col gap-1 text-amber-100 w-full"
+              softOnMobile
             >
               {/* Glow drawn inside one h1 (GlowContent would repeat the heading 3x in the DOM) */}
               <h1 className="relative mx-0.5 font-bold uppercase tracking-wider text-lg md:text-xl leading-tight wrap-break-word sm:truncate drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]">
@@ -495,7 +496,7 @@ export function BlogPost() {
         </Dialog>
 
         <div className="mt-16">
-          <BlogGallerySwitcher
+          <BlogGallery
             photos={postPhotos}
             onPhotoClick={(index) => {
               setCurrentImageIndex(index);

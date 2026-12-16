@@ -1,6 +1,7 @@
 import { motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { useState, useEffect, type ReactNode } from "react";
 import "./Stack.css";
+import { usePerfLite } from "@/lib/performance";
 
 interface CardRotateProps {
   children: ReactNode;
@@ -8,6 +9,8 @@ interface CardRotateProps {
   sensitivity: number;
   disableDrag?: boolean;
   isTop?: boolean;
+  /** Restrict drag to the horizontal axis so vertical swipes scroll the page. */
+  horizontalOnly?: boolean;
 }
 
 function CardRotate({
@@ -16,6 +19,7 @@ function CardRotate({
   sensitivity,
   disableDrag = false,
   isTop = false,
+  horizontalOnly = false,
 }: CardRotateProps) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -23,12 +27,12 @@ function CardRotate({
   const rotateY = useTransform(x, [-100, 100], [-25, 25]);
 
   function handleDragEnd(_: unknown, info: PanInfo) {
-    if (
-      Math.abs(info.offset.x) > sensitivity ||
-      Math.abs(info.offset.y) > sensitivity ||
-      Math.abs(info.velocity.x) > 350 ||
-      Math.abs(info.velocity.y) > 350
-    ) {
+    const swipedX =
+      Math.abs(info.offset.x) > sensitivity || Math.abs(info.velocity.x) > 350;
+    const swipedY =
+      !horizontalOnly &&
+      (Math.abs(info.offset.y) > sensitivity || Math.abs(info.velocity.y) > 350);
+    if (swipedX || swipedY) {
       onSendToBack();
     }
     x.set(0);
@@ -40,8 +44,12 @@ function CardRotate({
   return (
     <motion.div
       className={isTop && !disableDrag ? "card-rotate" : "card-rotate-disabled"}
+      // Motion writes an inline touch-action that overrides Stack.css:
+      // "none" for drag={true}, "pan-y" for drag="x". Horizontal-only drag
+      // lets vertical swipes scroll the page on touch screens.
       style={{ x, y, rotateX, rotateY }}
-      drag={isTop && !disableDrag}
+      drag={isTop && !disableDrag ? (horizontalOnly ? "x" : true) : false}
+      dragDirectionLock={horizontalOnly}
       dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
       dragElastic={0.65}
       whileTap={isTop && !disableDrag ? { cursor: "grabbing" } : undefined}
@@ -81,6 +89,21 @@ export default function Stack({
 }: StackProps) {
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  // Touch screens (phones, tablets) drag horizontally only, so a vertical
+  // swipe over the stack scrolls the page instead of flinging a card.
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const update = () => setIsTouch(mq.matches || window.innerWidth < mobileBreakpoint);
+    update();
+    mq.addEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      mq.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [mobileBreakpoint]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -138,9 +161,12 @@ export default function Stack({
     });
   };
 
+  // Lite mode (weak devices): no autoplay, cards only move when touched.
+  const perfLite = usePerfLite();
+
   // Autoplay
   useEffect(() => {
-    if (autoplay && stack.length > 1 && !isPaused) {
+    if (autoplay && !perfLite && stack.length > 1 && !isPaused) {
       const interval = setInterval(() => {
         if (stack.length > 0) {
           const topCard = stack[stack.length - 1];
@@ -150,7 +176,7 @@ export default function Stack({
 
       return () => clearInterval(interval);
     }
-  }, [autoplay, autoplayDelay, stack, isPaused]);
+  }, [autoplay, perfLite, autoplayDelay, stack, isPaused]);
 
   // Fan Geometry
   const visibleCount = Math.min(stack.length, maxVisible);
@@ -191,6 +217,7 @@ export default function Stack({
             sensitivity={sensitivity}
             disableDrag={shouldDisableDrag}
             isTop={isTop}
+            horizontalOnly={isTouch}
           >
             <motion.div
               className="card"

@@ -69,6 +69,18 @@ function resolveSource(rawUrl: string): ObsessionSource {
 export function CurrentObsession() {
   const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
+  // Below sm, Spotify's embed lays out as its compact 80px player
+  const [isPhone, setIsPhone] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 639px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsPhone(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const { settings } = useSiteSettings();
   const [sheetObsession, setSheetObsession] = useState<ObsessionData | null>(
     null,
@@ -141,21 +153,26 @@ export function CurrentObsession() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <KeyCapSocket className="flex w-full flex-col items-stretch rounded-[18px] p-2">
-          {source.kind === "spotify" ? (
-            // Spotify's own player straight away: one click on its play button starts the song.
-            <iframe
-              title={`${obsession.title} by ${obsession.artist} on Spotify`}
-              className="block w-full rounded-[12px] bg-black shadow-[0_0_0_1px_rgba(0,0,0,0.9)]"
-              data-testid="embed-iframe"
-              style={{ border: 0 }}
-              src={source.embedUrl}
-              width="100%"
-              height="152"
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              loading="lazy"
-            />
-          ) : (
+        {source.kind === "spotify" ? (
+          // Spotify's own player straight away: one click on its play button starts the song.
+          // No socket around it, and the frame matches the player's height: Spotify's compact
+          // 80px player on phones, the 152px one from sm up (a fixed 152 left an empty band on phones).
+          <iframe
+            title={`${obsession.title} by ${obsession.artist} on Spotify`}
+            className="block w-full h-fit rounded-[12px] bg-black"
+            data-testid="embed-iframe"
+            // Transparent, so any space the player doesn't fill shows the page. Spotify's player is a
+            // dark-scheme document; if the iframe's color-scheme differs, the browser paints an opaque
+            // white backdrop behind it. Pinned to dark so it matches in both site themes.
+            style={{ border: 0, colorScheme: "dark" }}
+            src={source.embedUrl}
+            width="100%"
+            height={isPhone ? 80 : 152}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          />
+        ) : (
+          <KeyCapSocket className="flex w-full flex-col items-stretch rounded-[18px] p-2">
             <AnimatePresence mode="wait">
               {!isPlaying ? (
                 <motion.div
@@ -237,8 +254,8 @@ export function CurrentObsession() {
                 </motion.div>
               )}
             </AnimatePresence>
-          )}
-        </KeyCapSocket>
+          </KeyCapSocket>
+        )}
       </motion.div>
     </section>
   );

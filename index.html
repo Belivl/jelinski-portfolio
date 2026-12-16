@@ -13,6 +13,25 @@
         document.querySelector('meta[name="color-scheme"]').content = theme;
         document.documentElement.classList.toggle("dark", theme === "dark");
       })();
+      // Lite mode for weak devices, before first paint (keep in sync with staticLiteGuess in src/lib/performance.ts)
+      (function () {
+        var lite = false;
+        try {
+          var p = new URLSearchParams(location.search).get("perf");
+          var o = p === "lite" || p === "full" ? p : p === "auto" ? null : localStorage.getItem("perf");
+          if (o === "lite" || o === "full") lite = o === "lite";
+          else {
+            var n = navigator;
+            lite =
+              (n.connection && n.connection.saveData) ||
+              (n.deviceMemory !== undefined && n.deviceMemory <= 4) ||
+              (n.hardwareConcurrency !== undefined && n.hardwareConcurrency <= 4) ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches ||
+              (p !== "auto" && localStorage.getItem("perf-auto") === "lite");
+          }
+        } catch (e) {}
+        if (lite) document.documentElement.classList.add("perf-lite");
+      })();
     </script>
     <meta
       name="description"

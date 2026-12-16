@@ -6,6 +6,7 @@ import { playKeyPress } from "@/lib/mechanicalAudio";
 import { track, type TrackData } from "@/lib/analytics";
 import { KEYCAP_SOCKET, keycapBezel, keycapFace } from "./keycap/styles";
 import "./SpecularButton.css";
+import { usePerfLite } from "@/lib/performance";
 
 const PAD = 20;
 
@@ -208,8 +209,10 @@ export const KeyCapButton = React.forwardRef<any, KeyCapButtonProps>(
     const isPressed = active || variant === "active";
     const sizeConfig = SIZE_STYLES[size] || SIZE_STYLES.md;
     const isSmall = size === "sm" || size === "icon-sm";
+    // Lite mode (weak devices) skips the WebGL glow: it renders every frame while on screen.
+    const perfLite = usePerfLite();
     const enableSpecular =
-      specular !== undefined ? specular : isGold && !isSmall;
+      !perfLite && (specular !== undefined ? specular : isGold && !isSmall);
 
     const innerRef = useRef<any>(null);
     const fxRef = useRef<HTMLSpanElement>(null);
@@ -471,6 +474,7 @@ export const KeyCapButton = React.forwardRef<any, KeyCapButtonProps>(
     }, [
       isGold,
       specular,
+      enableSpecular,
       disabled,
       specularLineColor,
       specularBaseColor,

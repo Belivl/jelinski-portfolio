@@ -79,7 +79,7 @@ export function AdvancedFilterBar({
     return counts;
   }, [photos, posts, viewMode]);
 
-  // Photos (or stories) per year, oldest first, for the year chart
+  // Photos (or stories) per year, oldest first (the year chips list them newest first)
   const yearCounts = useMemo(() => {
     const items: { date?: string }[] = viewMode === "photos" ? photos : posts;
     const counts: Record<string, number> = {};
@@ -92,7 +92,6 @@ export function AdvancedFilterBar({
       .map((yr) => ({ year: yr, count: counts[yr] || 0 }))
       .sort((a, b) => a.year.localeCompare(b.year));
   }, [photos, posts, viewMode, availableYears]);
-  const maxYearCount = Math.max(1, ...yearCounts.map((y) => y.count));
 
   const cameraCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -275,65 +274,43 @@ export function AdvancedFilterBar({
         </div>
       </details>
 
-      {/* 3. YEAR: the archive as a small bar chart, oldest to newest; each bar is a radio */}
+      {/* 3. YEAR: wrapping chips, newest first, each a radio with its count. Wraps onto new rows as years are added */}
       {yearCounts.length > 0 && (
-        <fieldset className="space-y-3 px-1">
-          <div className="flex items-baseline justify-between">
-            <legend className="text-[13px] font-medium text-neutral-600 dark:text-neutral-400">{sb.year}</legend>
-            <label className="cursor-pointer text-xs text-neutral-500 transition-colors has-checked:text-neutral-200 hover:text-neutral-800 dark:hover:text-neutral-200">
-              <input
-                type="radio"
-                name="filter-year"
-                value="all"
-                checked={filters.year === "all"}
-                onChange={() => onFilterChange({ ...filters, year: "all" })}
-                className="peer sr-only"
-              />
-              <span className="rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-amber-400">
-                {sb.anyYear}
-              </span>
-            </label>
-          </div>
-          <div className="flex h-28 items-end gap-1">
-            {yearCounts.map(({ year, count }) => {
-              const selected = filters.year === year;
-              return (
-                <label key={year} className="group flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-1.5">
-                  <input
-                    type="radio"
-                    name="filter-year"
-                    value={year}
-                    checked={selected}
-                    onChange={() => onFilterChange({ ...filters, year })}
-                    aria-label={sb.yearBar.replace("{year}", year).replace("{count}", String(count))}
-                    className="peer sr-only"
-                  />
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "text-[10px] tabular-nums transition-colors",
-                      selected ? "text-amber-700 dark:text-amber-300" : "text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300",
-                    )}
-                  >
-                    {count}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "w-full rounded-t-[3px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-amber-400",
-                      selected ? "bg-amber-400" : "bg-neutral-700 group-hover:bg-neutral-500",
-                    )}
-                    style={{ height: `${Math.max(6, (count / maxYearCount) * 100) * 0.7}%` }}
-                  />
-                  <span
-                    aria-hidden
-                    className={cn("text-[11px] tabular-nums", selected ? "font-semibold text-neutral-900 dark:text-white" : "text-neutral-500")}
-                  >
-                    {year.slice(2) === year ? year : `\u2019${year.slice(2)}`}
-                  </span>
-                </label>
-              );
-            })}
+        <fieldset className="space-y-2 px-1">
+          <legend className="mb-2 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">{sb.year}</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {[{ year: "all", label: sb.anyYear, count: null as number | null }, ...[...yearCounts].reverse().map((y) => ({ ...y, label: y.year }))].map(
+              ({ year, label, count }) => {
+                const selected = filters.year === year;
+                return (
+                  <label key={year} className="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="filter-year"
+                      value={year}
+                      checked={selected}
+                      onChange={() => onFilterChange({ ...filters, year })}
+                      aria-label={count === null ? label : sb.yearBar.replace("{year}", year).replace("{count}", String(count))}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs tabular-nums transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-amber-400",
+                        selected
+                          ? "border-amber-400 bg-amber-400 font-semibold text-neutral-950"
+                          : "border-neutral-300 text-neutral-700 hover:border-neutral-500 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-500 dark:hover:text-white",
+                      )}
+                    >
+                      {label}
+                      {count !== null && (
+                        <span className={selected ? "text-neutral-800" : "text-neutral-500"}>{count}</span>
+                      )}
+                    </span>
+                  </label>
+                );
+              },
+            )}
           </div>
         </fieldset>
       )}

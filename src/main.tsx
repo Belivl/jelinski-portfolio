@@ -6,6 +6,9 @@ import App from "./App.tsx";
 import { LanguageProvider } from "./lib/LanguageContext";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { ConvexClientProvider } from "./components/providers/ConvexClientProvider";
+import { startPerfMonitor } from "./lib/performance";
+
+startPerfMonitor();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

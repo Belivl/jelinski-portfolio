@@ -226,35 +226,18 @@ export function PhotoLightbox({
       key: string;
       photoIndex: number;
       photo: Photo | null;
-      isEmptyNegative: boolean;
       width: number;
       left: number;
       centerX: number;
     }> = [];
 
-    const maxAllowedWidth = maxFrameWidth;
-
-    // 1. Leader frame (EXP 00)
-    const leaderWidth = Math.min((STRIP_HEIGHT_PX - 72) * 1.5, maxAllowedWidth);
-    items.push({
-      key: "film-leader",
-      photoIndex: -1,
-      photo: null,
-      isEmptyNegative: true,
-      width: leaderWidth,
-      left: currentLeft,
-      centerX: currentLeft + leaderWidth / 2,
-    });
-    currentLeft += leaderWidth + GAP_PX;
-
-    // 2. Photo frames
+    // Photo frames (no leader/trailer: the strip starts and ends on a photo)
     photos.forEach((p, idx) => {
       const w = getPhotoWidth(p);
       items.push({
         key: `photo-${p.id || idx}`,
         photoIndex: idx,
         photo: p,
-        isEmptyNegative: false,
         width: w,
         left: currentLeft,
         centerX: currentLeft + w / 2,
@@ -262,21 +245,9 @@ export function PhotoLightbox({
       currentLeft += w + GAP_PX;
     });
 
-    // 3. Trailer frame (EXP END)
-    const trailerWidth = Math.min(
-      (STRIP_HEIGHT_PX - 72) * 1.5,
-      maxAllowedWidth,
-    );
-    items.push({
-      key: "film-trailer",
-      photoIndex: photos.length,
-      photo: null,
-      isEmptyNegative: true,
-      width: trailerWidth,
-      left: currentLeft,
-      centerX: currentLeft + trailerWidth / 2,
-    });
-    currentLeft += trailerWidth;
+
+    // Drop the gap after the last frame
+    if (photos.length > 0) currentLeft -= GAP_PX;
 
     // Photo center lookup by photoIndex
     const photoCenters: Record<number, number> = {};
@@ -467,11 +438,16 @@ export function PhotoLightbox({
           onClick={(e) => e.stopPropagation()}
           onContextMenu={handlePhotoContextMenu}
           drag="x"
+          // The first and last photos are the strip's ends: no pulling past them into empty film
+          // (only a slight give, so the stop reads as physical)
           dragConstraints={{
-            left: targetTrackX - 350,
-            right: targetTrackX + 350,
+            left: currentIndex < photos.length - 1 ? targetTrackX - 350 : targetTrackX,
+            right: currentIndex > 0 ? targetTrackX + 350 : targetTrackX,
           }}
-          dragElastic={0.2}
+          dragElastic={{
+            left: currentIndex < photos.length - 1 ? 0.2 : 0.05,
+            right: currentIndex > 0 ? 0.2 : 0.05,
+          }}
           onDragEnd={(_, info) => {
             const swipeThreshold = 50;
             const velocityThreshold = 400;
@@ -513,20 +489,8 @@ export function PhotoLightbox({
                 {/* Film body behind the frame window, so its rounded corners sit on black film */}
                 <div className="flex flex-1 min-h-0 bg-black">
 
-                {/* Frame Content: Photo or Empty Negative */}
-                {item.isEmptyNegative ? (
-                  <div className="relative flex flex-col flex-1 justify-center items-center bg-[#090a0d] rounded-md overflow-hidden select-none">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_0%,transparent_75%)]" />
-                    <div className=" font-semibold text-[11px] text-neutral-500/40 uppercase tracking-widest">
-                      {item.photoIndex < 0 ? "◀ FILM LEADER" : "FILM TRAILER ▶"}
-                    </div>
-                    <div className="mt-1 text-[9px] text-amber-500/20">
-                      {item.photoIndex < 0
-                        ? "EXP 00"
-                        : `EXP ${photos.length + 1}`}
-                    </div>
-                  </div>
-                ) : item.photo ? (
+                {/* Frame Content */}
+                {item.photo ? (
                   <div
                     ref={isCenter ? activePhotoContainerRef : undefined}
                     className="relative inset-shadow-sm/50 flex flex-1 justify-center items-center bg-black rounded-md overflow-hidden cursor-pointer"
@@ -764,6 +728,7 @@ export function PhotoLightbox({
             <KeyCapSocket className="gap-2">
               <KeyCapButton
                 onClick={handlePrev}
+                disabled={currentIndex === 0}
                 withSocket={false}
                 size="xl"
                 innerClassName="px-5 py-3"
@@ -773,6 +738,7 @@ export function PhotoLightbox({
               </KeyCapButton>
               <KeyCapButton
                 onClick={handleNext}
+                disabled={currentIndex >= photos.length - 1}
                 withSocket={false}
                 size="xl"
                 innerClassName="px-5 py-3"

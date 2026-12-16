@@ -6,12 +6,14 @@ import { ArrowRight } from "lucide-react";
 import { HERO_DESKTOP_MIN_WIDTH, HERO_IMAGES, HERO_TRANSFORMATION } from "@/data/home";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
+import { usePerfLite } from "@/lib/performance";
 
 export function Hero() {
   const { t } = useLanguage();
 
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const perfLite = usePerfLite();
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.innerWidth >= HERO_DESKTOP_MIN_WIDTH,
   );
@@ -85,7 +87,8 @@ export function Hero() {
         <AnimatePresence mode="sync">
           <motion.div
             key={`${photoUrl}-${objectPosition || ""}-${isObjectTop ? "top" : ""}`}
-            initial={{ opacity: 0, scale: 1.06 }}
+            // Lite mode: plain crossfade, no zoom of a full-screen image
+            initial={{ opacity: 0, scale: perfLite ? 1 : 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1.0] }}
