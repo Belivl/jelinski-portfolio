@@ -69,18 +69,6 @@ function resolveSource(rawUrl: string): ObsessionSource {
 export function CurrentObsession() {
   const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
-  // Below sm, Spotify's embed lays out as its compact 80px player
-  const [isPhone, setIsPhone] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 639px)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    const update = () => setIsPhone(mq.matches);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
   const { settings } = useSiteSettings();
   const [sheetObsession, setSheetObsession] = useState<ObsessionData | null>(
     null,
@@ -155,19 +143,19 @@ export function CurrentObsession() {
       >
         {source.kind === "spotify" ? (
           // Spotify's own player straight away: one click on its play button starts the song.
-          // No socket around it, and the frame matches the player's height: Spotify's compact
-          // 80px player on phones, the 152px one from sm up (a fixed 152 left an empty band on phones).
+          // Spotify picks its layout from the iframe height: 152px or more gets the full player,
+          // anything shorter the compact 80px one, and the unused rest of the frame shows its white
+          // page. So the frame is exactly one of those heights: compact on phones, full from sm up.
+          // The height lives in CSS (a CSS height such as h-fit overrides the height attribute and
+          // falls back to the browser's 150px default, just under the cutoff).
           <iframe
             title={`${obsession.title} by ${obsession.artist} on Spotify`}
-            className="block w-full h-fit rounded-[12px] bg-black"
+            className="block w-full h-20 sm:h-[152px] rounded-[12px]"
             data-testid="embed-iframe"
-            // Transparent, so any space the player doesn't fill shows the page. Spotify's player is a
-            // dark-scheme document; if the iframe's color-scheme differs, the browser paints an opaque
-            // white backdrop behind it. Pinned to dark so it matches in both site themes.
+            // Spotify's player is a dark-scheme document; if the iframe's color-scheme differs, the
+            // browser paints an opaque white backdrop behind it. Pinned to dark for both site themes.
             style={{ border: 0, colorScheme: "dark" }}
             src={source.embedUrl}
-            width="100%"
-            height={isPhone ? 80 : 152}
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
           />

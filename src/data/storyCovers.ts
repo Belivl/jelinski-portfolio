@@ -7,6 +7,22 @@ export interface StoryCoverItem {
 }
 
 export const storyCovers: Record<string, { objectPosition?: string; objectTop?: boolean }> = {
+  "swiatlosila26": {
+    "objectPosition": "46% 18%",
+    "objectTop": true
+  },
+  "https://ik.imagekit.io/j3l1n5k1/photography/2026/09-04/JEL-5493-2_ev472OB6b4.avif?updatedAt=1797870889688&tr=q-80": {
+    "objectPosition": "46% 18%",
+    "objectTop": true
+  },
+  "wesasikrzys": {
+    "objectPosition": "49% 31%",
+    "objectTop": false
+  },
+  "https://ik.imagekit.io/j3l1n5k1/photography/2026/08-29/JEL-83_JnLGijLlAj.avif?updatedAt=1797873322461&tr=q-80": {
+    "objectPosition": "49% 31%",
+    "objectTop": false
+  },
   "ningyo26": {
     "objectTop": false
   },

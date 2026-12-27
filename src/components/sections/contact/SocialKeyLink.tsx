@@ -32,15 +32,15 @@ export function SocialKeyLink({
       size="auto"
       socketClassName="flex w-full rounded-[18px]"
       className="w-full h-[4.25rem] rounded-[12px]"
-      innerClassName="relative overflow-hidden justify-start rounded-[10px] pl-[7.25rem] pr-5"
+      innerClassName="relative overflow-hidden justify-start rounded-[10px] pl-[5.25rem] sm:pl-[7.25rem] pr-5"
     >
       {/* Brand sticker: white die-cut outline, cropped by the key face */}
       <span
         aria-hidden="true"
-        className="absolute -bottom-6 left-4 size-[4.75rem] transition-transform duration-300 ease-out group-hover:-translate-y-3.5 group-hover:rotate-0 motion-reduce:transition-none"
+        className="absolute -bottom-3 sm:-bottom-6 left-4 size-[3.25rem] sm:size-[4.75rem] transition-transform duration-300 ease-out group-hover:-translate-y-2 sm:group-hover:-translate-y-3.5 group-hover:rotate-0 motion-reduce:transition-none"
         style={{ rotate: `${tilt}deg` }}
       >
-        <Icon className="size-full [filter:drop-shadow(2.5px_0_0_#fff)_drop-shadow(-2.5px_0_0_#fff)_drop-shadow(0_2.5px_0_#fff)_drop-shadow(0_-2.5px_0_#fff)_drop-shadow(0_4px_6px_rgba(0,0,0,0.45))]" />
+        <Icon className="size-full [filter:drop-shadow(2px_0_0_#fff)_drop-shadow(-2px_0_0_#fff)_drop-shadow(0_2px_0_#fff)_drop-shadow(0_-2px_0_#fff)_drop-shadow(0_4px_6px_rgba(0,0,0,0.45))] sm:[filter:drop-shadow(2.5px_0_0_#fff)_drop-shadow(-2.5px_0_0_#fff)_drop-shadow(0_2.5px_0_#fff)_drop-shadow(0_-2.5px_0_#fff)_drop-shadow(0_4px_6px_rgba(0,0,0,0.45))]" />
       </span>
 
       <span className="min-w-0 flex-1 truncate text-left font-semibold font-sato text-lg sm:text-xl text-neutral-900 dark:text-neutral-100">{handle}</span>

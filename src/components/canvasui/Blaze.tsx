@@ -314,7 +314,10 @@ void main () {
       return;
     }
     vec4 fire = texture(uFire, uv);
-    outColor = vec4(fire.rgb, clamp(fire.a * 0.85, 0.0, 1.0));
+    // The canvas is premultiplied, so alpha must cover the brightest channel (fire.a is that max).
+    // With less alpha than color the browser adds the fire's light onto the page: fine on dark
+    // pages, but on light ones the sparks wash out to white and look like they sit behind a haze.
+    outColor = vec4(fire.rgb, clamp(fire.a, 0.0, 1.0));
     return;
   }
 

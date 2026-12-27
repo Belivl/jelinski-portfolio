@@ -22,6 +22,8 @@ export interface PolaroidCardProps {
   showCaption?: boolean;
   /** Load the photo eagerly at high priority. Only for a card that is the page's LCP image. */
   priority?: boolean;
+  /** Fill the parent's width (photo keeps its ratio) instead of the fixed polaroid sizes. For grids. */
+  fluid?: boolean;
 }
 
 export function PolaroidCard({
@@ -34,6 +36,7 @@ export function PolaroidCard({
   index = 0,
   orientation,
   showCaption = true,
+  fluid = false,
 }: PolaroidCardProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -103,13 +106,17 @@ export function PolaroidCard({
     <div
       ref={cardRef}
       onPointerMove={handlePointerMove}
-      className="group/polaroid relative select-none pointer-events-auto transition-all duration-300 bg-[#faf9f6] text-neutral-900 rounded-lg shadow-[0_20px_40px_-10px_rgba(0,0,0,0.65),0_6px_16px_-4px_rgba(0,0,0,0.35)] hover:shadow-[0_26px_50px_-10px_rgba(0,0,0,0.75),0_10px_24px_-4px_rgba(0,0,0,0.45)] border border-black/8 flex flex-col w-fit h-fit p-2.5 sm:p-3 max-w-[calc(100vw-36px)] overflow-hidden"
+      className={`group/polaroid relative select-none pointer-events-auto transition-all duration-300 bg-[#faf9f6] text-neutral-900 rounded-lg shadow-[0_20px_40px_-10px_rgba(0,0,0,0.65),0_6px_16px_-4px_rgba(0,0,0,0.35)] hover:shadow-[0_26px_50px_-10px_rgba(0,0,0,0.75),0_10px_24px_-4px_rgba(0,0,0,0.45)] border border-black/8 flex flex-col h-fit overflow-hidden ${
+        fluid ? "w-full p-2 sm:p-3" : "w-fit p-2.5 sm:p-3 max-w-[calc(100vw-36px)]"
+      }`}
     >
       {/* Authentic Polaroid Photo Aperture — hugs exact photo aspect ratio for equal top/left/right padding */}
       <div
         style={{ aspectRatio: effectiveAspectRatio }}
         className={`relative z-10 overflow-clip rounded-[4px] bg-neutral-200/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)] border border-black/10 ${
-          isLandscape
+          fluid
+            ? "w-full"
+            : isLandscape
             ? "w-[285px] sm:w-[355px] md:w-[405px] max-w-[calc(100vw-60px)]"
             : "h-[285px] sm:h-[330px] md:h-[365px]"
         }`}

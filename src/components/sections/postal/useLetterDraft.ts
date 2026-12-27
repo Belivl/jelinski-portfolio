@@ -91,7 +91,6 @@ export function useLetterDraft(copy: PostalCopy, offer: PhotographyOffer, locati
       if (option) setPicked((prev) => prev.filter((p) => p !== option.id));
       if (option?.group === "custom") setCustom((prev) => prev.filter((c) => c.id !== option.id));
     },
-    addQuestion: () => setQuestions([...resolvedQuestions, copy.letter.defaultNewQuestion]),
     reset: () => {
       setSalutation(null);
       setIntro(null);

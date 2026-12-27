@@ -41,7 +41,7 @@ export function VisionStep({
                   onChange={() => onSelectPackage(tier.id)}
                   className="peer sr-only"
                 />
-                {/* The polaroid (same paper, frame and chin as PolaroidCard) */}
+                {/* The polaroid (same frame and chin as PolaroidCard, on dark paper) */}
                 <span
                   className={`relative block transition-transform duration-200 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-amber-400 ${
                     selected
@@ -54,8 +54,8 @@ export function VisionStep({
                     filter: `drop-shadow(0 ${selected ? 14 : 6}px ${selected ? 16 : 8}px rgba(0,0,0,${selected ? 0.35 : 0.22}))`,
                   }}
                 >
-                  <span className="block rounded-lg border border-black/8 bg-[#faf9f6] p-2 sm:p-2.5 text-neutral-900">
-                    <span className="relative block aspect-4/5 overflow-hidden rounded-[4px] border border-black/10 bg-neutral-200/60 shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]">
+                  <span className="block rounded-lg border border-white/10 bg-neutral-900 p-2 sm:p-2.5 text-neutral-100">
+                    <span className="relative block aspect-4/5 overflow-hidden rounded-[4px] border border-black/60 bg-neutral-800 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]">
                       <SmartImage
                         src={tier.photo.src}
                         alt=""
@@ -71,7 +71,7 @@ export function VisionStep({
                       <span className="block font-sato text-xs sm:text-sm font-semibold leading-tight tracking-tight text-balance">
                         {tier.title}
                       </span>
-                      <span className="mt-0.5 block text-[11px] sm:text-xs font-semibold tabular-nums text-neutral-500">
+                      <span className="mt-0.5 block text-[11px] sm:text-xs font-semibold tabular-nums text-neutral-400">
                         {tierPrice(tier, form.currency)} {currencySymbol(form.currency)}
                       </span>
                     </span>

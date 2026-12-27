@@ -34,7 +34,7 @@ export const INITIAL_FORM: InquiryForm = {
   projectType: "portraits",
   details: "",
   date: "",
-  location: "Gdańsk",
+  location: "Sopot",
   hasBudget: true,
   budget: "500",
   currency: "PLN",
@@ -83,16 +83,6 @@ export const tierPrice = (tier: PhotographyTier | undefined, currency: Currency)
   currency === "PLN" ? (tier?.pricePLN ?? 500) : (tier?.priceEUR ?? 120);
 
 export const currencySymbol = (currency: Currency) => (currency === "PLN" ? "zł" : "€");
-
-/** Tri-City and nearby suggestions shown under the location field. */
-export const getNearbyCities = (copy: PostalCopy) => [
-  "Gdańsk",
-  "Sopot",
-  "Gdynia",
-  "Rumia",
-  "Reda",
-  copy.step2.locationElsewhere,
-];
 
 /** Everything that ends up in the letter, already resolved (edits or defaults). */
 export interface LetterContent {

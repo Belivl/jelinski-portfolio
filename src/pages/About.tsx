@@ -68,7 +68,7 @@ function ConsoleLayout() {
       {/* Mobile: cancels the page's side padding so the gold frame runs to the window edges */}
       <div className="-mx-4 sm:mx-auto max-w-5xl mt-0 sm:mt-16">
         <ThreeDGoldFrame>
-          <Corkboard className="px-6 sm:px-8 md:px-10">
+          <Corkboard className="px-3 sm:px-8 md:px-10">
             <AboutIntro className="my-0 py-14 sm:py-16" photos={PORTRAITS} />
           </Corkboard>
         </ThreeDGoldFrame>

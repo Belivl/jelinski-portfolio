@@ -1,6 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Music } from "lucide-react";
+import {
+  ArrowUpRight,
+  AudioWaveform,
+  Coffee,
+  Drum,
+  Flag,
+  Globe,
+  Guitar,
+  Heart,
+  House,
+  Lightbulb,
+  MicVocal,
+  Moon,
+  Music,
+  Piano,
+  Radio,
+  Speaker,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
@@ -44,6 +63,42 @@ const PLATFORM_ACCENT: Record<string, string> = {
   spotify: "#1ed760",
   soundcloud: "#ff7700",
 };
+
+/**
+ * Icon for a playlist without a cover, picked from words in its title (titles come from the
+ * sheet, so this matches keywords rather than exact names). First match wins: keep the more
+ * specific genres ("International Rap", "PL Rap") above the general ones ("Rap").
+ */
+const GENRE_ICONS: [RegExp, LucideIcon][] = [
+  [/international|world|global/, Globe],
+  [/\bpl\b|polsk|polish/, Flag],
+  [/\brap|hip.?hop|\btrap\b/, MicVocal],
+  [/big room|festival/, Speaker],
+  [/house/, House],
+  [/drum+ ?(&|and|n) ?bass|\bdnb\b|jungle/, Drum],
+  [/dubstep|bass|riddim/, AudioWaveform],
+  [/electro|edm|techno|trance/, Zap],
+  [/rock|metal|punk|grunge/, Guitar],
+  [/indie|\balt(ernative)?\b/, Radio],
+  [/shadow|dark|night/, Moon],
+  [/oswiec|enlighten/, Lightbulb],
+  [/jazz|piano|classical/, Piano],
+  [/chill|lo.?fi|ambient|coffee/, Coffee],
+  [/love|romance/, Heart],
+];
+
+function genreIcon(title: string): LucideIcon {
+  // Lower-case and strip diacritics, so "Oświecenie" matches "oswiec"
+  const key = title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return GENRE_ICONS.find(([re]) => re.test(key))?.[1] ?? Music;
+}
+
+function GenreIcon({ title, className }: { title: string; className?: string }) {
+  return createElement(genreIcon(title), { className, "aria-hidden": true });
+}
 
 const fallbackRows = (): SheetRow[] =>
   siteConfig.playlist.map((p, i) => ({ ...p, id: `local-${i}` }));
@@ -186,7 +241,7 @@ function PlaylistKey({
           />
         ) : (
           <span className="absolute inset-0 grid place-items-center">
-            <Music className="size-5 text-neutral-500 transition-colors group-hover:text-neutral-700 dark:group-hover:text-neutral-300" />
+            <GenreIcon title={playlist.title} className="size-5 text-neutral-500 transition-colors group-hover:text-neutral-700 dark:group-hover:text-neutral-300" />
           </span>
         )}
       </span>

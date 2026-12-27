@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -35,6 +35,46 @@ export function Navbar() {
     location.pathname.startsWith("/art/") ||
     location.pathname.startsWith("/projects");
 
+  // Publish the header's live height as --header-h so sticky bars below it (e.g. the gallery's
+  // mobile tab bar) sit flush under it, whether or not the language bar, banner or film strip shows.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => {
+      root.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--header-h");
+    };
+  }, []);
+
+  // While the mobile menu is open: lock page scroll and close on Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+    const { body, documentElement } = document;
+    const prevOverflow = body.style.overflow;
+    const prevPaddingRight = body.style.paddingRight;
+    // Make up for the scrollbar's width (if any) so the page doesn't shift sideways.
+    const scrollbar = window.innerWidth - documentElement.clientWidth;
+    body.style.overflow = "hidden";
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPaddingRight;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
   const navLinks = [
     { name: t.nav.gallery, path: "/gallery", icon: BookImage },
     { name: t.nav.services, path: "/services", icon: CircleDollarSign },
@@ -44,7 +84,24 @@ export function Navbar() {
   ];
 
   return (
-    <header className="top-0 right-0 left-0 z-50 sticky w-full">
+    <header ref={headerRef} className="top-0 right-0 left-0 z-50 sticky w-full">
+      {/* Mobile menu backdrop: dims the page so the open menu stands out; tapping it closes the
+          menu. -z-10 keeps it under the header's own bars (the header is its stacking context)
+          but over the page (the header sits at z-50). */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="mobile-menu-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setIsOpen(false)}
+            className="md:hidden fixed inset-0 -z-10 bg-black/55 dark:bg-black/70"
+          />
+        )}
+      </AnimatePresence>
       <LanguageBar />
       <BroadcastBanner />
       <nav
@@ -183,7 +240,8 @@ export function Navbar() {
                         tabIndex={isCurrent ? -1 : undefined}
                         disableSound={isCurrent}
                         className={cn(
-                          "w-full",
+                          // Taller than the xl default (h-11) for easier tapping
+                          "w-full h-13",
                           isCurrent && "pointer-events-none",
                         )}
                         innerClassName="justify-start gap-3 uppercase"
@@ -232,7 +290,8 @@ export function Navbar() {
             animate={{ height: 36 }}
             exit={{ height: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full overflow-hidden shrink-0 pointer-events-none select-none"
+            // Desktop only: hidden on mobile
+            className="hidden md:block relative w-full overflow-hidden shrink-0 pointer-events-none select-none"
           >
             {/* Fixed-height rail pinned to the bottom so it slides out from under the nav */}
             <div className="absolute inset-x-0 bottom-0 h-9">

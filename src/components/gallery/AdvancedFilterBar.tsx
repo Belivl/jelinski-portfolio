@@ -1,17 +1,20 @@
 import { useState, useMemo } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
-  X,
   ChevronDown,
   Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { KeySegment } from "./KeySegment";
 import { KEYCAP_SOCKET, keycapBezel, keycapFace } from "@/components/ui/keycap/styles";
 import { COMMERCIAL_CATEGORIES, PERSONAL_CATEGORIES, getCategoryIcon } from "./categories";
 import { playKeyPress } from "@/lib/mechanicalAudio";
 import type { Photo, BlogPost } from "@/data/photos.ts";
 import { TAG_CATEGORIES } from "@/data/tags";
 import { useLanguage } from "@/lib/LanguageContext";
+import * as SelectPrimitive from "@radix-ui/react-select";
 
 export interface FilterState {
   category: string;
@@ -32,6 +35,9 @@ interface AdvancedFilterBarProps {
   photos: Photo[];
   posts?: BlogPost[];
   viewMode?: "photos" | "stories" | "map";
+  /** Time order of the results; the sort control shows only when onSortChange is given. */
+  sortOrder?: "desc" | "asc";
+  onSortChange?: (order: "desc" | "asc") => void;
   onCloseMobile?: () => void;
 }
 
@@ -45,6 +51,8 @@ export function AdvancedFilterBar({
   photos,
   posts = [],
   viewMode = "photos",
+  sortOrder = "desc",
+  onSortChange,
   onCloseMobile,
 }: AdvancedFilterBarProps) {
   const { t } = useLanguage();
@@ -79,18 +87,16 @@ export function AdvancedFilterBar({
     return counts;
   }, [photos, posts, viewMode]);
 
-  // Photos (or stories) per year, oldest first (the year chips list them newest first)
-  const yearCounts = useMemo(() => {
+  // Years that actually have photos (or stories) in the current view, newest first
+  const yearOptions = useMemo(() => {
     const items: { date?: string }[] = viewMode === "photos" ? photos : posts;
-    const counts: Record<string, number> = {};
+    const present = new Set<string>();
     items.forEach((item) => {
       const head = item.date?.split("-")[0] ?? "";
       const yr = head.length === 2 ? `20${head}` : head;
-      if (yr.length === 4) counts[yr] = (counts[yr] || 0) + 1;
+      if (yr.length === 4) present.add(yr);
     });
-    return availableYears
-      .map((yr) => ({ year: yr, count: counts[yr] || 0 }))
-      .sort((a, b) => a.year.localeCompare(b.year));
+    return availableYears.filter((yr) => present.has(yr)).sort((a, b) => b.localeCompare(a));
   }, [photos, posts, viewMode, availableYears]);
 
   const cameraCounts = useMemo(() => {
@@ -175,24 +181,9 @@ export function AdvancedFilterBar({
     (c) => categories.includes(c) || (categoryCounts[c] || 0) > 0,
   );
 
-  const activeChips: { key: string; label: string; remove: () => void }[] = [
-    ...(filters.year !== "all"
-      ? [{ key: "year", label: filters.year, remove: () => onFilterChange({ ...filters, year: "all" }) }]
-      : []),
-    ...(filters.camera && viewMode === "photos"
-      ? [{ key: "camera", label: filters.camera, remove: () => onFilterChange({ ...filters, camera: null }) }]
-      : []),
-    ...(viewMode === "photos"
-      ? filters.tags.map((tag) => ({ key: `tag-${tag}`, label: `#${tag}`, remove: () => toggleTag(tag) }))
-      : []),
-    ...(filters.searchQuery
-      ? [{ key: "search", label: `\u201c${filters.searchQuery}\u201d`, remove: () => onFilterChange({ ...filters, searchQuery: "" }) }]
-      : []),
-  ];
-
   return (
     <aside className="w-full flex flex-col gap-6 text-neutral-800 dark:text-neutral-200">
-      {/* Header: what's filtered right now, each removable, and one way to clear everything */}
+      {/* Header: the filter count and one way to clear everything */}
       <div className="space-y-3 px-1">
         <div className="flex h-7 items-center justify-between">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{sb.filters}</h2>
@@ -206,23 +197,25 @@ export function AdvancedFilterBar({
             </button>
           )}
         </div>
-        {activeChips.length > 0 && (
-          <ul role="list" className="flex flex-wrap gap-1.5">
-            {activeChips.map((chip) => (
-              <li key={chip.key}>
-                <button
-                  type="button"
-                  onClick={chip.remove}
-                  aria-label={sb.removeFilter.replace("{name}", chip.label)}
-                  className="group inline-flex items-center gap-1 rounded-full bg-amber-100 py-0.5 pr-1.5 pl-2.5 text-xs font-medium text-neutral-900 transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-                >
-                  {chip.label}
-                  <X className="size-3 text-neutral-600 group-hover:text-neutral-900" aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+      </div>
+
+      {/* SEARCH: free text across titles, places and stories in the current view */}
+      <div className="relative px-1">
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-500" />
+        <input
+          type="search"
+          value={filters.searchQuery || ""}
+          onChange={(e) => onFilterChange({ ...filters, searchQuery: e.target.value })}
+          placeholder={
+            viewMode === "photos"
+              ? t.gallery.searchPhotosPlaceholder
+              : viewMode === "stories"
+                ? t.gallery.searchStoriesPlaceholder
+                : t.gallery.searchMapPlaceholder
+          }
+          aria-label={t.gallery.openSearch}
+          className="w-full h-10 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background dark:bg-neutral-950 pr-2 pl-9 text-[13px] text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-500 focus:border-amber-400 focus:outline-none"
+        />
       </div>
 
       {/* 1. COMMERCIAL WORK (Primary Priority) */}
@@ -274,45 +267,33 @@ export function AdvancedFilterBar({
         </div>
       </details>
 
-      {/* 3. YEAR: wrapping chips, newest first, each a radio with its count. Wraps onto new rows as years are added */}
-      {yearCounts.length > 0 && (
-        <fieldset className="space-y-2 px-1">
-          <legend className="mb-2 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">{sb.year}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {[{ year: "all", label: sb.anyYear, count: null as number | null }, ...[...yearCounts].reverse().map((y) => ({ ...y, label: y.year }))].map(
-              ({ year, label, count }) => {
-                const selected = filters.year === year;
-                return (
-                  <label key={year} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="filter-year"
-                      value={year}
-                      checked={selected}
-                      onChange={() => onFilterChange({ ...filters, year })}
-                      aria-label={count === null ? label : sb.yearBar.replace("{year}", year).replace("{count}", String(count))}
-                      className="peer sr-only"
-                    />
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs tabular-nums transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-amber-400",
-                        selected
-                          ? "border-amber-400 bg-amber-400 font-semibold text-neutral-950"
-                          : "border-neutral-300 text-neutral-700 hover:border-neutral-500 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-500 dark:hover:text-white",
-                      )}
-                    >
-                      {label}
-                      {count !== null && (
-                        <span className={selected ? "text-neutral-800" : "text-neutral-500"}>{count}</span>
-                      )}
-                    </span>
-                  </label>
-                );
-              },
-            )}
-          </div>
-        </fieldset>
+      {/* SORT: newest / oldest first as two keys; the pressed one is the current order */}
+      {onSortChange && (
+        <div className="space-y-2 px-1">
+          <h3 id="filter-sort-label" className="text-[13px] font-medium text-neutral-600 dark:text-neutral-400">{sb.sort}</h3>
+          <KeySegment
+            ariaLabelledBy="filter-sort-label"
+            value={sortOrder}
+            onChange={onSortChange}
+            options={[
+              { value: "desc", label: t.blog.newestFirst, icon: ArrowDown },
+              { value: "asc", label: t.blog.oldestFirst, icon: ArrowUp },
+            ]}
+          />
+        </div>
+      )}
+
+      {/* 3. YEAR: a keycap dropdown listing only years that have photos (or stories) in this view, newest first */}
+      {yearOptions.length > 0 && (
+        <div className="space-y-2 px-1">
+          <h3 id="filter-year-label" className="text-[13px] font-medium text-neutral-600 dark:text-neutral-400">{sb.year}</h3>
+          <YearKeySelect
+            value={yearOptions.includes(filters.year) ? filters.year : "all"}
+            years={yearOptions}
+            anyLabel={sb.anyYear}
+            onChange={(year) => onFilterChange({ ...filters, year })}
+          />
+        </div>
       )}
 
       {/* 4. CAMERA: few enough to list; each row a radio with its photo count */}
@@ -523,5 +504,91 @@ function CategoryKey({
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Year picker as a socketed mechanical key that opens a list. The key reads pressed (amber)
+ * while a specific year is selected; "any year" leaves it at rest.
+ */
+function YearKeySelect({
+  value,
+  years,
+  anyLabel,
+  onChange,
+}: {
+  value: string;
+  years: string[];
+  anyLabel: string;
+  onChange: (year: string) => void;
+}) {
+  const active = value !== "all";
+  return (
+    <SelectPrimitive.Root
+      value={value}
+      onValueChange={(year) => {
+        playKeyPress();
+        onChange(year);
+      }}
+    >
+      <div className={cn("p-1 rounded-xl", KEYCAP_SOCKET)}>
+        <div
+          className={cn(
+            "group p-px rounded-[9px] transition-all duration-150",
+            keycapBezel(active),
+            active ? "translate-y-0.5" : "hover:translate-y-px active:translate-y-0.5",
+          )}
+        >
+          <SelectPrimitive.Trigger
+            aria-labelledby="filter-year-label"
+            className={cn(
+              "relative w-full flex items-center justify-between gap-2 rounded-[7px] px-3 py-2 text-xs tabular-nums transition-all duration-150 cursor-pointer select-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400",
+              keycapFace(active),
+              active ? "font-bold" : "hover:text-(--key-text-hover)",
+            )}
+          >
+            <SelectPrimitive.Value />
+            <SelectPrimitive.Icon asChild>
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  "size-4 shrink-0 transition-colors",
+                  active ? "text-amber-700 dark:text-amber-400" : "text-neutral-600 dark:text-neutral-400",
+                )}
+              />
+            </SelectPrimitive.Icon>
+          </SelectPrimitive.Trigger>
+        </div>
+      </div>
+      <SelectPrimitive.Portal>
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={6}
+          className={cn(
+            "z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-y-auto rounded-xl border border-(--key-socket-border) p-1 shadow-lg",
+            "bg-linear-to-b from-(--key-face-from) to-(--key-face-to)",
+          )}
+        >
+          <SelectPrimitive.Viewport className="flex flex-col gap-1">
+            {["all", ...years].map((year) => (
+              <SelectPrimitive.Item
+                key={year}
+                value={year}
+                className={cn(
+                  "flex cursor-pointer select-none items-center justify-between gap-2 rounded-[7px] px-3 py-1.5 text-xs tabular-nums outline-none transition-colors",
+                  "text-(--key-text) data-highlighted:bg-black/5 dark:data-highlighted:bg-white/10 data-highlighted:text-(--key-text-hover)",
+                  "data-[state=checked]:font-bold data-[state=checked]:text-amber-700 dark:data-[state=checked]:text-amber-400",
+                )}
+              >
+                <SelectPrimitive.ItemText>{year === "all" ? anyLabel : year}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemIndicator>
+                  <Check aria-hidden className="size-3.5" />
+                </SelectPrimitive.ItemIndicator>
+              </SelectPrimitive.Item>
+            ))}
+          </SelectPrimitive.Viewport>
+        </SelectPrimitive.Content>
+      </SelectPrimitive.Portal>
+    </SelectPrimitive.Root>
   );
 }

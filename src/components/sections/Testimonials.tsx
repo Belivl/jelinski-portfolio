@@ -72,7 +72,7 @@ export function Testimonials({
           {/* Corkboard Container */}
           <div
             ref={corkboardRef}
-            className="relative bg-white dark:bg-[#141211] px-6 sm:px-8 md:px-14 py-10 sm:py-16 md:py-20 rounded-xs overflow-hidden"
+            className="relative bg-white dark:bg-[#141211] px-3 sm:px-8 md:px-14 py-10 sm:py-16 md:py-20 rounded-xs overflow-hidden"
           >
             {/* Porous Dark Cork Texture Overlay (dark mode; light mode is a plain white board) */}
             <div className="absolute inset-0 hidden dark:block bg-[#161413]" />

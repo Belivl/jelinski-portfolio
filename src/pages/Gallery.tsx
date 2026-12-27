@@ -12,10 +12,10 @@ export function Gallery() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="min-h-screen pt-4 md:pt-8 pb-20 bg-background"
+      className="min-h-screen pt-1 md:pt-8 pb-6 md:pb-20 bg-background"
     >
       <SEO title={t.gallery.title} description={t.gallery.description} />
-      <div className="container mx-auto px-6 cursor-default">
+      <div className="container mx-auto px-2 sm:px-6 cursor-default">
         <GalleryGrid />
       </div>
     </motion.div>

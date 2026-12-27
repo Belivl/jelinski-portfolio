@@ -8,6 +8,8 @@ import { useFoldTimeline } from "@/hooks/useFoldTimeline";
 import { useLanguage } from "@/lib/LanguageContext";
 import { playAirmailWhooshSound } from "@/lib/mechanicalAudio";
 import { Button } from "@/components/ui/button";
+import { KeyCapButton } from "@/components/ui/KeyCapButton";
+import { ArrowRight } from "lucide-react";
 
 type Phase =
   | "flat"
@@ -277,6 +279,11 @@ export function InquiryEnvelope({
   const paperTransform = `translate(${geometry.offsetX * fold}px, ${destinationTop * fold}px) scale(${paperScale * (1 - 0.13 * curl)}, ${paperScale * (1 + 0.055 * curl)})`;
   const showFoldingLetter = visualPos > 3 && visualPos < 6 && !reduceMotion;
 
+  // The stage keeps the flat sheet's full height (its tongue reaches y≈352 of 361). As the bottom
+  // flap folds up, the envelope ends at y=248, so the actions move up with it instead of
+  // leaving an empty band between the envelope and the Send key.
+  const toolbarLift = clamp(visualPos - 1) * (352 - 248) * scale;
+
   const departure =
     phase === "leaving" && !reduceMotion
       ? "translate(110vw, -120px) rotate(18deg) scale(0.5)"
@@ -317,6 +324,7 @@ export function InquiryEnvelope({
             <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
               <AdaptedPaperTexture
                 variant="postcard"
+                imageFit="fill"
                 className="w-full h-full opacity-95 mix-blend-multiply"
                 style={{
                   filter: "contrast(1.75) brightness(0.97)",
@@ -454,7 +462,10 @@ export function InquiryEnvelope({
           )}
 
           {/* 4. UNIFIED ACTION TOOLBAR (Positioned directly underneath the envelope) */}
-          <div className="relative z-30 flex flex-wrap items-center justify-center gap-2.5 pt-2 font-sato">
+          <div
+            className="relative z-30 flex flex-wrap items-center justify-center gap-2.5 pt-2 font-sato"
+            style={{ marginTop: -toolbarLift }}
+          >
             {phase === "sending" ? (
               <Button type="button" disabled className={primaryButtonClass}>
                 <span>{envT.sendingBtn}</span>
@@ -475,14 +486,20 @@ export function InquiryEnvelope({
                 </span>
               </Button>
             ) : phase === "ready" ? (
-              <Button
+              // The main call to action: the gold key, as on "Book a session"
+              <KeyCapButton
                 type="button"
-                className={primaryButtonClass}
+                size="xl"
+                variant="gold"
                 disabled={isSending}
                 onClick={() => commit()}
               >
                 {envT.sendLetterBtn}
-              </Button>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="ml-1 size-5 stroke-3 text-gray-900 transition-transform duration-300 group-hover:-rotate-45"
+                />
+              </KeyCapButton>
             ) : phase === "error" ? (
               <Button
                 type="button"

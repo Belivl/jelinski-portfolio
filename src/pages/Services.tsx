@@ -28,7 +28,7 @@ export function Services() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="min-h-screen overflow-x-clip pt-10 md:pt-14 pb-16 bg-background dark:bg-neutral-950"
+      className="min-h-screen overflow-x-clip pt-10 md:pt-14 pb-16 bg-background "
     >
       <SEO
         title={`${t.pricing.title} | Michal Jelinski`}

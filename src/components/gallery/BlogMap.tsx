@@ -3,8 +3,9 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { BlogPost } from "@/data/photos";
 import { useLanguage } from "@/lib/LanguageContext";
-import { Navigation, MapPin, X, RotateCcw } from "lucide-react";
-import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
+import { MapPin, X, RotateCcw } from "lucide-react";
+import { KeyCapButton } from "@/components/ui/KeyCapButton";
+import { KeySegment } from "./KeySegment";
 import { PolaroidCard } from "./PolaroidCard";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -23,6 +24,9 @@ const getColor = (str: string) => {
 
 // In-memory cache for detected image aspect ratios (naturalWidth / naturalHeight) matching Featured PolaroidCard
 const mapRatioCache = new Map<string, number>();
+
+// Phones: anchored popups get cut off at the screen edge, so pins open the centered modal instead
+const isPhone = () => window.matchMedia("(max-width: 639px)").matches;
 
 export function BlogMap({ posts }: BlogMapProps) {
   const { t } = useLanguage();
@@ -307,32 +311,36 @@ export function BlogMap({ posts }: BlogMapProps) {
 
         marker.setPopup(popup);
 
-        // Cluster zoom logic when popup is small
-        if (group.length > 1) {
-          const hasMultipleCoordinates = group.some(
+        // Pins whose stories sit at different points zoom in first (until close enough);
+        // otherwise phones get the centered modal and larger screens the anchored popup.
+        const hasMultipleCoordinates =
+          group.length > 1 &&
+          group.some(
             (p) =>
               p.location &&
               (p.location.lat !== firstPost.location?.lat ||
                 p.location.lng !== firstPost.location?.lng),
           );
 
-          if (hasMultipleCoordinates) {
-            el.addEventListener("click", (e) => {
-              const m = map.current;
-              if (!m) return;
-
-              const currentZoomLevel = m.getZoom();
-              if (currentZoomLevel < 17 && firstPost.location) {
-                e.stopPropagation();
-                m.flyTo({
-                  center: [firstPost.location.lng, firstPost.location.lat],
-                  zoom: Math.min(currentZoomLevel + 2, 18),
-                  duration: 800,
-                });
-              }
+        el.addEventListener("click", (e) => {
+          const m = map.current;
+          if (!m) return;
+          const currentZoomLevel = m.getZoom();
+          if (hasMultipleCoordinates && currentZoomLevel < 17 && firstPost.location) {
+            e.stopPropagation();
+            m.flyTo({
+              center: [firstPost.location.lng, firstPost.location.lat],
+              zoom: Math.min(currentZoomLevel + 2, 18),
+              duration: 800,
             });
+            return;
           }
-        }
+          if (isPhone()) {
+            // Stops the map's click handler, so the anchored popup stays closed
+            e.stopPropagation();
+            setSelectedModalGroup(group);
+          }
+        });
       }
 
       markers.current.push(marker);
@@ -359,123 +367,55 @@ export function BlogMap({ posts }: BlogMapProps) {
 
   return (
     <div className="flex flex-col w-full">
-      {/* 1. Compact KeyCap Filter Bar Outside & Above Map */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2 sm:p-2.5 bg-neutral-950/85 backdrop-blur-md border border-white/10 rounded-2xl mb-3 shadow-lg">
-        {/* Filter Groups */}
-        <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-          {/* Country KeyCap Segment */}
-          <div className="flex items-center gap-1.5 px-2">
-            <span className="text-[10px] uppercase font-bold text-neutral-400 shrink-0 tracking-wider">
-              {t.blog.allCountries}:
-            </span>
-            <KeyCapSocket className="p-0.5 gap-0.5">
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={countryFilter === "all"}
-                variant="dark"
-                onClick={() => setCountryFilter("all")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                All
-              </KeyCapButton>
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={countryFilter === "poland"}
-                variant="dark"
-                onClick={() => setCountryFilter("poland")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                {t.blog.poland}
-              </KeyCapButton>
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={countryFilter === "outside"}
-                variant="dark"
-                onClick={() => setCountryFilter("outside")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                {t.blog.outsidePoland}
-              </KeyCapButton>
-            </KeyCapSocket>
-          </div>
+      {/* 1. Filter bar above the map: same card and keycap material as the gallery toolbar */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-4 p-2 mb-3 rounded-2xl bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 shadow-lg text-neutral-800 dark:text-neutral-200">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+          <span id="map-country-label" className="shrink-0 pl-1 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">
+            {t.blog.mapCountry}
+          </span>
+          <KeySegment
+            ariaLabelledBy="map-country-label"
+            value={countryFilter}
+            onChange={setCountryFilter}
+            className="w-full sm:w-auto"
+            options={[
+              { value: "all", label: t.blog.mapAll },
+              { value: "poland", label: t.blog.poland },
+              { value: "outside", label: t.blog.outsidePoland },
+            ]}
+          />
+        </div>
 
-          {/* Region KeyCap Segment */}
-          <div className="flex items-center gap-1.5 px-2">
-            <span className="text-[10px] uppercase font-bold text-neutral-400 shrink-0 tracking-wider">
-              {t.blog.allRegions}:
-            </span>
-            <KeyCapSocket className="p-0.5 gap-0.5">
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={regionFilter === "all"}
-                variant="dark"
-                onClick={() => setRegionFilter("all")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                All
-              </KeyCapButton>
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={regionFilter === "tricity"}
-                variant="dark"
-                onClick={() => setRegionFilter("tricity")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                {t.blog.tricity}
-              </KeyCapButton>
-              <KeyCapButton
-                type="button"
-                size="sm"
-                withSocket={false}
-                specular={false}
-                active={regionFilter === "outside"}
-                variant="dark"
-                onClick={() => setRegionFilter("outside")}
-                innerClassName="px-2.5 py-1 text-[11px]"
-              >
-                {t.blog.outsideTricity}
-              </KeyCapButton>
-            </KeyCapSocket>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+          <span id="map-region-label" className="shrink-0 pl-1 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">
+            {t.blog.mapRegion}
+          </span>
+          <KeySegment
+            ariaLabelledBy="map-region-label"
+            value={regionFilter}
+            onChange={setRegionFilter}
+            className="w-full sm:w-auto"
+            options={[
+              { value: "all", label: t.blog.mapAll },
+              { value: "tricity", label: t.blog.tricity },
+              { value: "outside", label: t.blog.outsideTricity },
+            ]}
+          />
+        </div>
 
-          {/* Clear Filter Button if active */}
-          {hasActiveFilters && (
-            <KeyCapButton
+        {/* Reset, only while a filter is on */}
+        {hasActiveFilters && (
+        <div className="flex items-center justify-end gap-2 sm:ml-auto">
+            <button
               type="button"
-              size="sm"
-              withSocket={false}
-              specular={false}
-              variant="dark"
               onClick={handleResetFilters}
-              innerClassName="px-2 py-1 text-[11px] text-amber-400 gap-1"
-              title="Reset filters"
+              className="inline-flex items-center gap-1 px-1 text-xs font-medium text-neutral-600 dark:text-neutral-400 underline decoration-neutral-600 underline-offset-4 transition-colors hover:text-neutral-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
-            </KeyCapButton>
-          )}
+              <RotateCcw aria-hidden className="size-3" />
+              {t.gallery.reset}
+            </button>
         </div>
-
-        {/* Counter Badge */}
-        <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-xs text-neutral-300 shrink-0 ml-auto">
-          <Navigation className="w-3.5 h-3.5 text-amber-400" />
-          <span className="font-bold text-white">{filteredPosts.length}</span>
-        </div>
+        )}
       </div>
 
       {/* 2. Map Container with Modal Overlay Support */}
@@ -491,7 +431,7 @@ export function BlogMap({ posts }: BlogMapProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute inset-0 z-40 flex flex-col bg-neutral-950/85 backdrop-blur-xl p-3 sm:p-5"
+              className="absolute inset-0 z-40 flex flex-col justify-center bg-neutral-950/85 backdrop-blur-xl p-3 sm:p-5"
               onClick={() => setSelectedModalGroup(null)}
             >
               <motion.div
@@ -499,7 +439,7 @@ export function BlogMap({ posts }: BlogMapProps) {
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 exit={{ scale: 0.96, y: 12, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                className="flex flex-col w-full h-full bg-[#121214] border border-white/15 rounded-xl overflow-hidden shadow-2xl"
+                className="flex flex-col w-full max-h-full sm:h-full bg-[#121214] border border-white/15 rounded-xl overflow-hidden shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Modal Header */}
@@ -537,11 +477,18 @@ export function BlogMap({ posts }: BlogMapProps) {
                 </div>
 
                 {/* Modal Polaroid Cards Grid */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+                  <div
+                    className={
+                      selectedModalGroup.length === 1
+                        ? "grid grid-cols-1 max-w-64 mx-auto"
+                        : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-start gap-3 sm:gap-6"
+                    }
+                  >
                     {selectedModalGroup.map((post, idx) => (
-                      <div key={post.id} className="flex justify-center">
+                      <div key={post.id} className="flex justify-center min-w-0">
                         <PolaroidCard
+                          fluid
                           url={post.coverImage}
                           title={post.title}
                           place={post.city || post.place}

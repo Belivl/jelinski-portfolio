@@ -213,7 +213,7 @@ export function AboutIntro({
 
           {/* Paper Scrap Body (Clipped) */}
           <div
-            className="relative bg-[#f8f7f2] shadow-[0_16px_36px_rgba(0,0,0,0.55)] px-8 sm:px-14 py-5 sm:py-7 border border-[#d2dfd4]/60 rounded-[2px] text-center transition-transform hover:rotate-0 duration-300"
+            className="relative bg-[#f8f7f2] shadow-[0_16px_36px_rgba(0,0,0,0.55)] px-5 sm:px-14 py-5 sm:py-7 border border-[#d2dfd4]/60 rounded-[2px] text-center transition-transform hover:rotate-0 duration-300"
             style={{
               clipPath:
                 "polygon(2% 0%, 98% 1%, 100% 97%, 97% 100%, 1% 98%, 0% 3%)",

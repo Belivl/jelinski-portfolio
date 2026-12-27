@@ -7,6 +7,20 @@ interface ThreeDGoldFrameProps {
 }
 
 /**
+ * Rail thickness per Tailwind breakpoint (viewport width). Keep in step with the
+ * padding and inset classes on the frame below: p-5 / sm:p-9 / md:p-[58px].
+ */
+const RAIL_PHONE = 20;
+const RAIL_TABLET = 36;
+const RAIL_DESKTOP = 58;
+
+function railThickness(viewportWidth: number) {
+  if (viewportWidth < 640) return RAIL_PHONE;
+  if (viewportWidth < 768) return RAIL_TABLET;
+  return RAIL_DESKTOP;
+}
+
+/**
  * Creates an authentic high-roughness, antique burnished gold leaf pattern
  * with micro-flake texture and hand-beaten pitting, completely seamless without dividing lines.
  */
@@ -64,6 +78,9 @@ function drawMoldedRail(
 ) {
   ctx.save();
 
+  // Relief line widths are tuned for the desktop rail; thinner rails get finer lines.
+  const lw = Math.max(0.5, h / RAIL_DESKTOP);
+
   // 1. Base antique gold leaf fill
   ctx.fillStyle = pattern;
   ctx.fillRect(0, 0, w, h);
@@ -88,7 +105,7 @@ function drawMoldedRail(
   // Scotia shadow incision line (for rich tactile depth and contrast)
   const scotiaY = h * 0.24;
   ctx.strokeStyle = "rgba(14, 7, 1, 0.85)";
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.5 * lw;
   ctx.beginPath();
   ctx.moveTo(0, scotiaY);
   ctx.lineTo(w, scotiaY);
@@ -101,7 +118,7 @@ function drawMoldedRail(
   ogeeGrad.addColorStop(0.5, `rgba(255, 255, 220, ${0.95 * lightIntensity})`);
   ogeeGrad.addColorStop(1, `rgba(255, 242, 170, ${0.25 * lightIntensity})`);
   ctx.strokeStyle = ogeeGrad;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2 * lw;
   ctx.beginPath();
   ctx.moveTo(0, ogeeY);
   ctx.lineTo(w, ogeeY);
@@ -110,7 +127,7 @@ function drawMoldedRail(
   // Inner sight edge highlight line
   const sightY = h * 0.06;
   ctx.strokeStyle = `rgba(255, 248, 190, ${0.8 * lightIntensity})`;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.5 * lw;
   ctx.beginPath();
   ctx.moveTo(0, sightY);
   ctx.lineTo(w, sightY);
@@ -119,7 +136,7 @@ function drawMoldedRail(
   // Cavetto shadow line
   const cavettoY = h * 0.68;
   ctx.strokeStyle = "rgba(25, 14, 2, 0.6)";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.5 * lw;
   ctx.beginPath();
   ctx.moveTo(0, cavettoY);
   ctx.lineTo(w, cavettoY);
@@ -128,7 +145,7 @@ function drawMoldedRail(
   // Outer bevel crest highlight line
   const outerRimY = h * 0.95;
   ctx.strokeStyle = `rgba(255, 245, 175, ${0.7 * lightIntensity})`;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.5 * lw;
   ctx.beginPath();
   ctx.moveTo(0, outerRimY);
   ctx.lineTo(w, outerRimY);
@@ -182,10 +199,13 @@ export function ThreeDGoldFrame({
       lastClientY = e.clientY;
       hasMousePos = true;
       updateLightPos();
+      schedule();
     };
 
     const handleScroll = () => {
+      if (!hasMousePos) return;
       updateLightPos();
+      schedule();
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
@@ -206,27 +226,35 @@ export function ThreeDGoldFrame({
 
     updateCanvasSize();
 
-    // Render loop
-    let animId: number;
+    // Draw on demand: a frame is requested only when something changed (size, or the cursor
+    // moved the light) and while the frame is on screen. A continuous loop re-uploaded the whole
+    // canvas every frame, which made other animations (e.g. the mobile menu) stutter on phones.
+    let animId = 0;
+    let onScreen = false;
+
+    const schedule = () => {
+      if (!animId && onScreen) animId = requestAnimationFrame(render);
+    };
 
     const render = () => {
-      animId = requestAnimationFrame(render);
+      animId = 0;
 
-      // Continuously check if container animated to new height/width (synchronous on every frame)
-      const curW = container.offsetWidth;
-      const curH = container.offsetHeight;
-      if (curW > 0 && curH > 0 && (curW !== width || curH !== height)) {
-        updateCanvasSize();
-      }
-
-      // Smooth light movement
+      // Smooth light movement; keep easing until the light settles on its target
       currentLightX += (targetLightX - currentLightX) * 0.08;
       currentLightY += (targetLightY - currentLightY) * 0.08;
+      const settled =
+        Math.abs(targetLightX - currentLightX) < 0.5 &&
+        Math.abs(targetLightY - currentLightY) < 0.5;
+      if (settled) {
+        currentLightX = targetLightX;
+        currentLightY = targetLightY;
+      } else {
+        schedule();
+      }
 
       ctx.clearRect(0, 0, width, height);
 
-      const isMobile = width < 768;
-      const thickness = isMobile ? 36 : 58;
+      const thickness = railThickness(window.innerWidth);
 
       // Calculate specular highlight intensity based on cursor proximity
       const getLightFactor = (cx: number, cy: number) => {
@@ -361,16 +389,23 @@ export function ThreeDGoldFrame({
       ctx.strokeRect(innerX, innerY, innerW, innerH);
     };
 
-    render();
-
-    // ResizeObserver for fluid responsiveness
+    // Resizing clears the canvas, so redraw after every size change
     const resizeObserver = new ResizeObserver(() => {
       updateCanvasSize();
+      schedule();
     });
     resizeObserver.observe(container);
 
+    // Only draw while the frame is on screen
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      schedule();
+    });
+    visibilityObserver.observe(container);
+
     return () => {
       cancelAnimationFrame(animId);
+      visibilityObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("scroll", handleScroll);
       resizeObserver.disconnect();

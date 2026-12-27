@@ -1,4 +1,5 @@
 import { useState, useMemo, useId, type ReactNode } from "react";
+import { SlotFrame } from "@/components/ui/SlotFrame";
 import {
   Camera,
   Clock,
@@ -307,7 +308,7 @@ export function PricingCalculator({
   })}`;
 
   return (
-    <div className="w-full">
+    <SlotFrame cardClassName="p-5 sm:p-8 lg:p-10">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-8 lg:col-span-7">
           <OptionGroup
@@ -530,6 +531,6 @@ export function PricingCalculator({
           </div>
         </KeyCapSocket>
       </div>
-    </div>
+    </SlotFrame>
   );
 }

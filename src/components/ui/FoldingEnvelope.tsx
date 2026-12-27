@@ -74,7 +74,38 @@ const CREASE = "#9B9DA2";
 const SEAL_X = 170;
 const SEAL_Y = 203;
 const SEAL_SIZE = 44;
+/** Stamp tool art (public/gfx/wax_stamp.png, 268 × 738), scaled so the brass die is about seal-sized. */
+const STAMP_W = 70;
+const STAMP_H = Math.round((STAMP_W * 738) / 268);
+/** Distance from the image top to the die face: the pivot that lands on the seal. */
+const STAMP_FACE_Y = Math.round((STAMP_W * 712) / 268);
 const STAMP_IMPACT = 0.42;
+
+/*
+ * Paper texture is laid out for the closed envelope, not the flat sheet: one image covers its face
+ * (the 180 × 136 pocket, x 80–260, y 112–248). Each flap's pattern is mirrored by that flap's
+ * final fold, so once it has folded over (folds are mirrors, and a mirror undoes itself) it shows
+ * exactly its part of that image. Nested pieces mirror by both of their folds, inner fold first.
+ */
+const FACE = { x: 80, y: 112, w: 180, h: 136 };
+const LEFT_FOLD = foldX(80, 180, 1);
+const RIGHT_FOLD = foldX(260, 180, 1);
+const TOP_FOLD = foldY(112, 170, 1);
+const BOTTOM_FOLD = foldY(248, 170, 1);
+const TONGUE_FOLD = foldY(338.023, 170, 1);
+const PAPER_PATTERNS = {
+  face: "",
+  left: LEFT_FOLD,
+  right: RIGHT_FOLD,
+  top: TOP_FOLD,
+  bottom: BOTTOM_FOLD,
+  tongue: `${TONGUE_FOLD} ${BOTTOM_FOLD}`,
+  topLeft: `${LEFT_FOLD} ${TOP_FOLD}`,
+  topRight: `${RIGHT_FOLD} ${TOP_FOLD}`,
+  bottomLeft: `${LEFT_FOLD} ${BOTTOM_FOLD}`,
+  bottomRight: `${RIGHT_FOLD} ${BOTTOM_FOLD}`,
+} as const;
+type PaperPiece = keyof typeof PAPER_PATTERNS;
 
 // Card: 164×120 base size (fits the 180×136 pocket with margins)
 const CARD_W = 164;
@@ -91,7 +122,7 @@ export function FoldingEnvelope({
   const viewHeight = compact ? 361 : VB_H;
 
   const id = useId();
-  const paper = `url(#${id}-paper)`;
+  const paperOf = (piece: PaperPiece) => `url(#${id}-paper-${piece})`;
   const seg = (k: number) => clamp01(pos - k);
   const sides = seg(0);
   const bottom = seg(1);
@@ -123,12 +154,12 @@ export function FoldingEnvelope({
   const topCorners = (
     <g id="top-corners" transform={topT} visibility={top > 0 ? "visible" : "hidden"}>
       <g transform={leftT} style={{ filter: flapShadow(top) }}>
-        <path id="top-left-corner" d="M58 112L80 90V112H58Z" fill={paper} />
+        <path id="top-left-corner" d="M58 112L80 90V112H58Z" fill={paperOf("topLeft")} />
         <path d="M58 112L80 90V112" fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" />
         <line x1="58" y1="112" x2="80" y2="112" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(top)} />
       </g>
       <g transform={rightT} style={{ filter: flapShadow(top) }}>
-        <path id="top-right-corner" d="M282 112L260 90V112H282Z" fill={paper} />
+        <path id="top-right-corner" d="M282 112L260 90V112H282Z" fill={paperOf("topRight")} />
         <path d="M282 112L260 90V112" fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" />
         <line x1="260" y1="112" x2="282" y2="112" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(top)} />
       </g>
@@ -138,7 +169,7 @@ export function FoldingEnvelope({
     <g id="top-group" transform={topT} style={{ filter: flapShadow(top) }}>
       <path id="top-flap"
         d="M260 90.0001L187.678 17.6778C177.915 7.91468 162.085 7.91469 152.322 17.6778L80 90.0001V112.023H260V90.0001Z"
-        fill={paper} stroke={PAPER_STROKE} strokeOpacity={creaseOpacity(top)} strokeWidth="0.6" strokeLinejoin="round" />
+        fill={paperOf("top")} stroke={PAPER_STROKE} strokeOpacity={creaseOpacity(top)} strokeWidth="0.6" strokeLinejoin="round" />
       <line x1="80" y1="112" x2="260" y2="112" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(top)} />
     </g>
   );
@@ -160,7 +191,7 @@ export function FoldingEnvelope({
       transform={`translate(170 ${cardCy.toFixed(2)}) scale(${cardScaleX.toFixed(4)} ${cardScaleY.toFixed(4)}) translate(${-CARD_W / 2} ${-CARD_H / 2})`}
       style={{ filter: cardShadow }}
     >
-      <path d={cardOutline} fill={paper} stroke={PAPER_STROKE} strokeWidth="0.6" />
+      <path d={cardOutline} fill={`url(#${id}-paper-card)`} stroke={PAPER_STROKE} strokeWidth="0.6" />
       <path d={cardOutline} fill={`url(#${id}-curl-shade)`} opacity={curl * 0.65} />
       <path d={`M0 118 Q82 ${120 - bow} 164 118 Q82 ${120 - bow * 2.2} 0 118Z`}
         fill={`url(#${id}-curl-edge)`} opacity={curl} />
@@ -186,7 +217,7 @@ export function FoldingEnvelope({
       <path
         id="left-flap"
         d={`M80 ${bottom > 0 ? 248 : 270} L58 248 L7.68165 197.678 C-2.08138 187.915 -2.08138 172.085 7.68165 162.322 L58 112 L80 ${top > 0 ? 112 : 90} Z`}
-        fill={paper}
+        fill={paperOf("left")}
       />
       <path d={`${bottom > 0 ? "M58 248" : "M80 270 L58 248"} L7.68165 197.678 C-2.08138 187.915 -2.08138 172.085 7.68165 162.322 L58 112 ${top > 0 ? "" : "L80 90"}`} fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" strokeLinejoin="round" />
       <line x1="80" y1="112" x2="80" y2="248" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(sides)} />
@@ -198,7 +229,7 @@ export function FoldingEnvelope({
       <path
         id="right-flap"
         d={`M260 ${bottom > 0 ? 248 : 270} L282 248 L332.322 197.678 C342.085 187.915 342.085 172.085 332.322 162.322 L282 112 L260 ${top > 0 ? 112 : 90} Z`}
-        fill={paper}
+        fill={paperOf("right")}
       />
       <path d={`${bottom > 0 ? "M282 248" : "M260 270 L282 248"} L332.322 197.678 C342.085 187.915 342.085 172.085 332.322 162.322 L282 112 ${top > 0 ? "" : "L260 90"}`} fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" strokeLinejoin="round" />
       <line x1="260" y1="112" x2="260" y2="248" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(sides)} />
@@ -210,12 +241,12 @@ export function FoldingEnvelope({
   const bottomCorners = (
     <g id="bottom-corners" transform={bottomT}>
       <g transform={leftT} style={{ filter: flapShadow(bottom) }}>
-        <path id="bottom-left-corner" d="M58 248L80 270V248H58Z" fill={paper} />
+        <path id="bottom-left-corner" d="M58 248L80 270V248H58Z" fill={paperOf("bottomLeft")} />
         <path d="M58 248L80 270V248" fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" />
         <line x1="58" y1="248" x2="80" y2="248" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(bottom)} />
       </g>
       <g transform={rightT} style={{ filter: flapShadow(bottom) }}>
-        <path id="bottom-right-corner" d="M282 248L260 270V248H282Z" fill={paper} />
+        <path id="bottom-right-corner" d="M282 248L260 270V248H282Z" fill={paperOf("bottomRight")} />
         <path d="M282 248L260 270V248" fill="none" stroke={PAPER_STROKE} strokeWidth="0.6" />
         <line x1="260" y1="248" x2="282" y2="248" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(bottom)} />
       </g>
@@ -230,7 +261,7 @@ export function FoldingEnvelope({
         <path
           id="bottom-flap"
           d="M260 270.023L192 338.023H148L80 270.023V248H260V270.023Z"
-          fill={paper}
+          fill={paperOf("bottom")}
           stroke={PAPER_STROKE}
           strokeWidth="0.6"
           strokeOpacity={creaseOpacity(bottom)}
@@ -242,7 +273,7 @@ export function FoldingEnvelope({
             <path
               id="bottom-small-flap"
               d="M148 338.023H192L187.678 342.346C177.915 352.109 162.085 352.109 152.322 342.346L148 338.023Z"
-              fill={paper}
+              fill={paperOf("tongue")}
             />
             <line x1="148" y1="338.023" x2="192" y2="338.023" stroke={CREASE} strokeWidth="0.75" opacity={creaseOpacity(tongue)} />
           </g>
@@ -292,13 +323,40 @@ export function FoldingEnvelope({
               <feFuncB type="linear" slope="1.75" intercept="-0.68" />
             </feComponentTransfer>
           </filter>
-          {/* One baked shader image, shared by every paper face; no live WebGL. */}
-          <pattern id={`${id}-paper`} width="256" height="256" patternUnits="userSpaceOnUse">
-            <rect width="256" height="256" fill="#faf8f2" />
+          {/* One baked shader image (no live WebGL) covering the closed envelope's face. The image is
+              portrait, so it is turned on its side to crop less of it; "slice" fills the face edge to edge. */}
+          <pattern id={`${id}-paper-face`} x={FACE.x} y={FACE.y} width={FACE.w} height={FACE.h} patternUnits="userSpaceOnUse">
+            <rect width={FACE.w} height={FACE.h} fill="#faf8f2" />
             <image
               href="/textures/paper/postcard.webp"
-              width="256"
-              height="256"
+              width={FACE.h}
+              height={FACE.w}
+              preserveAspectRatio="xMidYMid slice"
+              transform={`translate(${FACE.w} 0) rotate(90)`}
+              opacity={0.78}
+              filter={`url(#${id}-paper-contrast)`}
+            />
+          </pattern>
+          {/* Every flap reuses the face pattern (href), mirrored by its own final fold */}
+          {(Object.keys(PAPER_PATTERNS) as PaperPiece[])
+            .filter((piece) => piece !== "face")
+            .map((piece) => (
+              <pattern
+                key={piece}
+                id={`${id}-paper-${piece}`}
+                href={`#${id}-paper-face`}
+                patternTransform={PAPER_PATTERNS[piece]}
+              />
+            ))}
+          {/* The letter card: the same image fitted to the card itself */}
+          <pattern id={`${id}-paper-card`} width={CARD_W} height={CARD_H} patternUnits="userSpaceOnUse">
+            <rect width={CARD_W} height={CARD_H} fill="#faf8f2" />
+            <image
+              href="/textures/paper/postcard.webp"
+              width={CARD_H}
+              height={CARD_W}
+              preserveAspectRatio="xMidYMid slice"
+              transform={`translate(${CARD_W} 0) rotate(90)`}
               opacity={0.78}
               filter={`url(#${id}-paper-contrast)`}
             />
@@ -317,15 +375,18 @@ export function FoldingEnvelope({
         </defs>
 
         {/* Stacking (bottom → top): panel, open top flap, card, side flaps, bottom flap, closed top flap */}
+        {/* Flat sheet: a plain backing so no hairline shows between the pieces drawn over it. The
+            pieces are drawn even when flat, so each keeps the same texture from the first frame of the fold. */}
         {pos === 0 && layer !== "front" && <path id="flat-envelope-paper"
           d="M152.322 17.678 C162.085 7.915 177.915 7.915 187.678 17.678 L332.322 162.322 C342.085 172.085 342.085 187.915 332.322 197.678 L187.678 342.346 C177.915 352.109 162.085 352.109 152.322 342.346 L7.682 197.678 C-2.081 187.915 -2.081 172.085 7.682 162.322 Z"
-          fill={paper} />}
-        {pos > 0 && layer !== "front" && <>
-        <path id="inside-panel" d="M260 112H80V248H260V112Z" fill={paper} />
+          fill="#faf8f2" />}
+        {layer !== "front" && <>
+        <path id="inside-panel" d="M260 112H80V248H260V112Z" fill={paperOf("face")} />
         {!topFlipped && topGroup}
         </>}
         {showCard && card}
-        {pos > 0 && layer !== "back" && <>
+        {/* While flat, the flaps belong to the back layer: the front layer sits above the letter */}
+        {(pos > 0 ? layer !== "back" : layer !== "front") && <>
         {leftGroup}
         {rightGroup}
         {bottomFlipped && bottomCorners}
@@ -367,44 +428,22 @@ export function FoldingEnvelope({
           style={{
             left: SEAL_X - VB_X,
             top: SEAL_Y - viewY,
-            width: 84,
-            height: 154,
+            width: STAMP_W,
+            height: STAMP_H,
             opacity: stampOpacity,
-            transformOrigin: "50% 140px",
-            transform: `translate(-50%, -140px) translate(${release * 22}px, ${-stampLift + compression * 3}px) rotate(${-9 * (1 - approach) + release * 14}deg) scale(${1 + stampLift * 0.0015})`,
+            transformOrigin: `50% ${STAMP_FACE_Y}px`,
+            transform: `translate(-50%, -${STAMP_FACE_Y}px) translate(${release * 22}px, ${-stampLift + compression * 3}px) rotate(${-9 * (1 - approach) + release * 14}deg) scale(${1 + stampLift * 0.0015})`,
             filter: `drop-shadow(${5 + stampLift * 0.15}px ${4 + stampLift * 0.12}px ${2 + stampLift * 0.09}px rgba(0,0,0,0.45))`,
           }}
         >
-          <svg width="84" height="154" viewBox="0 0 84 154" fill="none">
-            <defs>
-              <linearGradient id={`${id}-stamp-wood`}>
-                <stop stopColor="#160d09" />
-                <stop offset="0.3" stopColor="#603b26" />
-                <stop offset="0.48" stopColor="#875538" />
-                <stop offset="0.66" stopColor="#48291c" />
-                <stop offset="1" stopColor="#1c100c" />
-              </linearGradient>
-              <linearGradient id={`${id}-stamp-brass`}>
-                <stop stopColor="#624017" />
-                <stop offset="0.22" stopColor="#b38943" />
-                <stop offset="0.4" stopColor="#ffe3a0" />
-                <stop offset="0.57" stopColor="#c29a52" />
-                <stop offset="0.8" stopColor="#82591f" />
-                <stop offset="1" stopColor="#e2bb70" />
-              </linearGradient>
-            </defs>
-            {/* Turned walnut grip, narrow neck, and a heavy brass die. */}
-            <path d="M30 88 C32 70 17 49 18 29 C18 0 66 0 66 29 C67 49 52 70 54 88Z"
-              fill={`url(#${id}-stamp-wood)`} stroke="#25150e" />
-            <path d="M29 24 C26 44 38 59 38 79" stroke="#c99060" strokeOpacity="0.25" strokeWidth="2" strokeLinecap="round" />
-            <ellipse cx="42" cy="87" rx="13" ry="4" fill="#392313" />
-            <rect x="29" y="87" width="26" height="27" rx="3" fill={`url(#${id}-stamp-brass)`} />
-            <path d="M29 107 Q42 103 55 107 L67 123 H17Z" fill={`url(#${id}-stamp-brass)`} />
-            <rect x="15" y="121" width="54" height="20" rx="4" fill={`url(#${id}-stamp-brass)`} stroke="#72501f" />
-            <ellipse cx="42" cy="140" rx="26" ry="7" fill="#715020" stroke="#dbb974" />
-            <path d="M19 125 H65" stroke="#ffdf9c" strokeOpacity="0.75" />
-            <path d="M20 136 H64" stroke="#694516" strokeOpacity="0.7" />
-          </svg>
+          <img
+            src="/gfx/wax_stamp.png"
+            alt=""
+            draggable={false}
+            width={STAMP_W}
+            height={STAMP_H}
+            className="w-full h-full object-contain select-none"
+          />
         </div>
       )}
     </div>

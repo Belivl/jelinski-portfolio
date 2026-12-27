@@ -161,6 +161,12 @@ export interface AdaptedPaperTextureProps extends PaperTextureProps {
   opacity?: number;
   /** Keep live interactive WebGL canvas mounted instead of pre-baked static texture */
   live?: boolean;
+  /**
+   * How the baked texture fills the box. "cover" (default) keeps its grain undistorted but crops it
+   * whenever the box's shape differs from the image; "fill" stretches the whole sheet edge to edge,
+   * for long or resizing surfaces such as the inquiry letter where cropping cut off its edges and creases.
+   */
+  imageFit?: "cover" | "fill";
 }
 
 /**
@@ -179,6 +185,7 @@ export function AdaptedPaperTexture({
   style,
   opacity,
   live = false,
+  imageFit = "cover",
   ...overrides
 }: AdaptedPaperTextureProps) {
   const bakedSrc = BAKED_PAPER_TEXTURES[variant] || BAKED_PAPER_TEXTURES.postcard;
@@ -206,7 +213,7 @@ export function AdaptedPaperTexture({
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover pointer-events-none select-none"
+          className={`w-full h-full pointer-events-none select-none ${imageFit === "fill" ? "object-fill" : "object-cover"}`}
         />
       </div>
     );

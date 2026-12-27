@@ -10,7 +10,6 @@ import { ShinyText } from "@/components/ShinyText";
 import { PAPER_HINT, PAPER_LABEL, RECESSED_FIELD, RECESSED_GROUP } from "./paper";
 import {
   currencySymbol,
-  getNearbyCities,
   tierPrice,
   type Currency,
   type InquiryForm,
@@ -65,33 +64,9 @@ export function DetailsStep({
             enterKeyHint="next"
             value={form.location}
             onChange={(e) => onChange({ location: e.target.value })}
-            placeholder="Gdańsk"
+            placeholder="Sopot"
             className={`mt-2 ${RECESSED_FIELD}`}
           />
-          <KeyCapSocket
-            role="group"
-            aria-label={copy.step2.locationLabel}
-            className="mt-3 flex flex-wrap justify-start gap-1.5 p-1.5"
-          >
-            {getNearbyCities(copy).map((city) => {
-              const active = form.location === city;
-              return (
-                <KeyCapButton
-                  key={city}
-                  withSocket={false}
-                  size="auto"
-                  active={active}
-                  aria-pressed={active}
-                  onClick={() => onChange({ location: city })}
-                  className="h-8"
-                  innerClassName="gap-1.5 px-2.5 text-xs"
-                >
-                  <KeyCapLed on={active} />
-                  {city}
-                </KeyCapButton>
-              );
-            })}
-          </KeyCapSocket>
         </div>
 
         <div>
@@ -283,7 +258,9 @@ function OwnQuestion({ copy, draft }: { copy: PostalCopy; draft: LetterDraft }) 
           size="auto"
           onClick={add}
           disabled={!text.trim()}
-          className="h-12 shrink-0"
+          // The socket is the input's 48px (h-12) tall, padding included, and the key fills it
+          socketClassName="h-12 shrink-0 p-1"
+          className="h-full"
           innerClassName="gap-1.5 px-4 text-sm"
         >
           <Plus className="size-4" aria-hidden="true" />

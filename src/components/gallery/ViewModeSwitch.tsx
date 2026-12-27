@@ -8,7 +8,7 @@ export type GalleryViewMode = "stories" | "photos" | "map";
 
 /**
  * Stories / Photos / Map as a bank of three mechanical keys; the active one stays pressed.
- * `compact` shows icons only (mobile bar), otherwise icon + label.
+ * `compact` is the denser mobile variant: keys share the width, smaller icon + label.
  */
 export function ViewModeSwitch({
   value,
@@ -46,10 +46,10 @@ export function ViewModeSwitch({
             }}
             aria-label={label}
             aria-pressed={active}
-            title={compact ? tip : undefined}
+            title={tip}
             className={cn(
               "relative flex items-center justify-center rounded-[9px] h-9 cursor-pointer select-none transition-all duration-150 group",
-              compact && "w-9",
+              compact && "flex-1 min-w-0",
               active && "cursor-default",
               keycapTravel(active),
             )}
@@ -63,13 +63,15 @@ export function ViewModeSwitch({
               <div
                 className={cn(
                   "flex items-center justify-center h-full rounded-[6px] transition-all duration-150",
-                  compact ? "w-full" : "gap-2 px-4 sm:px-5 py-1.5 text-xs tracking-wider",
+                  compact
+                    ? "w-full gap-1.5 px-2 text-[11px] tracking-wide"
+                    : "gap-2 px-4 sm:px-5 py-1.5 text-xs tracking-wider",
                   keycapFace(active),
                   active ? "font-bold" : "font-medium group-hover:text-neutral-900 dark:group-hover:text-white",
                 )}
               >
-                <Icon className={cn("shrink-0", compact ? "w-4 h-4" : "w-3.5 h-3.5")} />
-                {!compact && <span>{label}</span>}
+                <Icon className="shrink-0 w-3.5 h-3.5" />
+                <span className="truncate">{label}</span>
               </div>
             </div>
           </button>

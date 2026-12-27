@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
+import { SlotFrame } from "@/components/ui/SlotFrame";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BalancedMasonry } from "@/components/gallery/BalancedMasonry";
@@ -29,10 +30,8 @@ import { Button } from "@/components/ui/button";
 import { getBlogPosts } from "@/lib/contentful";
 import type { BlogPost } from "@/data/photos";
 import {
-  ArrowUp,
   SlidersHorizontal,
   X,
-  Search,
   Columns3,
   ChevronLeft,
   ChevronRight,
@@ -51,15 +50,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupButton,
-} from "@/components/ui/input-group";
 import { KeyCapButton, KeyCapSocket } from "@/components/ui/KeyCapButton";
 import { cn } from "@/lib/utils";
-import { getPageNumbers } from "@/lib/pagination";
+import { getCompactPageNumbers, getPageNumbers } from "@/lib/pagination";
 
 // maplibre-gl is ~1 MB: load it only when someone opens the Map view
 const BlogMap = lazy(() =>
@@ -425,39 +418,10 @@ export function GalleryGrid() {
     (viewMode === "photos" ? filters.tags.length : 0) +
     (filters.searchQuery ? 1 : 0);
 
-  /** Sort by time with a hover tip: in the mobile sticky bar and in the desktop toolbar. */
-  const sortButton = (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <KeyCapButton
-          size="icon"
-          socketClassName="h-11 w-12"
-          onClick={() => {
-            setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-          }}
-          aria-label={t.gallery.sortByTime}
-        >
-          <ArrowUp
-            className={cn(
-              "w-3.5 h-3.5 transition-transform duration-200",
-              sortOrder === "desc" && "rotate-180",
-            )}
-          />
-        </KeyCapButton>
-      </TooltipTrigger>
-      <TooltipContent
-        side="bottom"
-        className="text-[11px] bg-background dark:bg-neutral-950 border border-black/10 dark:border-white/15 text-neutral-800 dark:text-neutral-200"
-      >
-        {sortOrder === "desc" ? t.blog.newestFirst : t.blog.oldestFirst}
-      </TooltipContent>
-    </Tooltip>
-  );
-
   return (
-    <div className="pb-16">
+    <div className="pb-2 md:pb-16">
       {/* Mobile Drawer Filter Trigger */}
-      <div className="lg:hidden mb-6 flex items-center justify-between gap-3 bg-white dark:bg-neutral-900 backdrop-blur-md p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 sticky top-30 z-30">
+      <div className="lg:hidden mb-4 flex items-center justify-between gap-1.5 sm:gap-3 bg-white dark:bg-neutral-900 backdrop-blur-md p-1.5 sm:p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 sticky top-[calc(var(--header-h,4.5rem)+0.25rem)] z-30">
         <KeyCapButton
           size="sm"
           socketClassName="inline-flex lg:hidden"
@@ -466,7 +430,7 @@ export function GalleryGrid() {
         >
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300" />
-            <span>{t.gallery.filterWork}</span>
+            <span className="hidden sm:inline">{t.gallery.filterWork}</span>
             {activeFiltersCount > 0 && (
               <span className="w-4 h-4 rounded-full bg-amber-400 text-black font-bold text-[10px] flex items-center justify-center">
                 {activeFiltersCount}
@@ -475,22 +439,20 @@ export function GalleryGrid() {
           </div>
         </KeyCapButton>
 
-        {/* View mode switch (icons) and sort, side by side (mobile) */}
-        <div className="flex items-center gap-2">
-          <ViewModeSwitch
-            value={viewMode}
-            onChange={handleViewModeChange}
-            compact
-          />
-          {sortButton}
-        </div>
+        {/* View mode switch with labels (mobile); sorting lives in the filter drawer */}
+        <ViewModeSwitch
+          value={viewMode}
+          onChange={handleViewModeChange}
+          compact
+          className="flex-1 min-w-0 sm:flex-none"
+        />
       </div>
 
       {/* Main Split Layout: Left Sticky Sidebar (desktop) + Right Grid */}
       <div className="flex flex-col lg:flex-row items-start gap-8 xl:gap-10">
         {/* Desktop Sticky Left Sidebar (~300px) */}
         <div className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 custom-scrollbar">
-          <div className="bg-white/70 dark:bg-neutral-900/60 backdrop-blur-md p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xl">
+          <SlotFrame cardClassName="p-5">
             <AdvancedFilterBar
               categories={categories}
               availableCameras={cameras}
@@ -501,14 +463,20 @@ export function GalleryGrid() {
               photos={photos}
               posts={posts}
               viewMode={viewMode}
+              sortOrder={sortOrder}
+              onSortChange={setSortOrder}
             />
-          </div>
+          </SlotFrame>
         </div>
 
         {/* Right Content Column */}
         <div ref={gridTopRef} className="flex-1 min-w-0 w-full space-y-6">
           {/* Top Gallery Toolbar: Sleek shadcn Component Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-2 rounded-2xl bg-white dark:bg-neutral-900 backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-lg text-neutral-800 dark:text-neutral-200">
+          {/* Without search it can be empty on small screens (stories: columns are sm+; map: nothing below lg) */}
+          <div className={cn(
+            "flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-2 rounded-2xl bg-white dark:bg-neutral-900 backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-lg text-neutral-800 dark:text-neutral-200",
+            viewMode === "photos" ? "flex" : viewMode === "stories" ? "hidden sm:flex" : "hidden lg:flex",
+          )}>
             {/* Left: view mode switch */}
             <ViewModeSwitch
               value={viewMode}
@@ -517,46 +485,7 @@ export function GalleryGrid() {
               className="hidden lg:inline-flex h-11 shrink-0"
             />
 
-            {/* Center: shadcn InputGroup Search */}
-            <div className="relative flex-1 min-w-32 max-w-full">
-              <InputGroup className="h-11 bg-black/5 dark:bg-black/40 border-black/10 dark:border-white/10 rounded-md focus-within:border-black/15 dark:focus-within:border-white/20 focus-within:bg-black/10 dark:focus-within:bg-black/70 transition-all">
-                <InputGroupAddon
-                  align="inline-start"
-                  className="pl-3 text-neutral-600 dark:text-neutral-400"
-                >
-                  <Search className="w-4 h-4 pointer-events-none" />
-                </InputGroupAddon>
-                <InputGroupInput
-                  value={filters.searchQuery || ""}
-                  onChange={(e) =>
-                    setFilters({ ...filters, searchQuery: e.target.value })
-                  }
-                  placeholder={
-                    viewMode === "photos"
-                      ? t.gallery.searchPhotosPlaceholder
-                      : viewMode === "stories"
-                        ? t.gallery.searchStoriesPlaceholder
-                        : t.gallery.searchMapPlaceholder
-                  }
-                  className="h-11 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-500"
-                />
-                {filters.searchQuery && (
-                  <InputGroupAddon align="inline-end" className="pr-2">
-                    <InputGroupButton
-                      size="icon-xs"
-                      variant="ghost"
-                      onClick={() =>
-                        setFilters({ ...filters, searchQuery: "" })
-                      }
-                      className="text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
-                      title={t.gallery.clearSearch}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                )}
-              </InputGroup>
-            </div>
+            <div className="hidden sm:block flex-1" />
 
             {/* Right: Grouped Controls (Images Per Page, Columns Dropdown & Sort by Time Button) */}
             <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
@@ -686,9 +615,6 @@ export function GalleryGrid() {
                   </Tooltip>
                 </div>
               )}
-
-              {/* Sort by time (desktop; on mobile it sits in the sticky bar) */}
-              <div className="hidden lg:flex">{sortButton}</div>
             </div>
           </div>
           {/* Cross-Fading View Modes */}
@@ -793,7 +719,7 @@ export function GalleryGrid() {
 
                     {/* Pagination Bar */}
                     {totalPages > 1 && (
-                      <div className="pt-8 pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-black/5 dark:border-white/5">
+                      <div className="pt-6 sm:pt-8 pb-2 sm:pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-t border-black/5 dark:border-white/5">
                         {/* Left: Summary text */}
                         <div className="text-xs text-neutral-600 dark:text-neutral-400">
                           <span>
@@ -810,7 +736,7 @@ export function GalleryGrid() {
                         </div>
 
                         {/* Center: KeyCap Pagination Buttons */}
-                        <KeyCapSocket className="flex-wrap items-center gap-1 p-1 max-w-full">
+                        <KeyCapSocket className="flex-nowrap items-center gap-1 p-1 max-w-full">
                           {/* Previous Page */}
                           <KeyCapButton
                             size="icon-sm"
@@ -829,7 +755,43 @@ export function GalleryGrid() {
                             <ChevronLeft className="w-4 h-4 text-neutral-700 dark:text-neutral-300" />
                           </KeyCapButton>
 
-                          {/* Numbered Pages & Ellipses */}
+                          {/* Numbered pages & ellipses: at most 5 on phones (one row), up to 7 from sm */}
+                          <div className="contents sm:hidden">
+                          {getCompactPageNumbers(validCurrentPage, totalPages).map(
+                            (p, idx) => {
+                              if (p === "ellipsis") {
+                                return (
+                                  <div
+                                    key={`ellipsis-${idx}`}
+                                    className="w-7 h-9 flex items-center justify-center text-neutral-500 text-xs select-none"
+                                  >
+                                    …
+                                  </div>
+                                );
+                              }
+
+                              const isCurrent = p === validCurrentPage;
+                              return (
+                                <KeyCapButton
+                                  key={`page-${p}`}
+                                  size="icon-sm"
+                                  withSocket={false}
+                                  variant={isCurrent ? "gold" : "dark"}
+                                  onClick={() => handlePageChange(p)}
+                                  aria-label={`Page ${p}`}
+                                  aria-current={isCurrent ? "page" : undefined}
+                                  className={cn(
+                                    "w-9 h-9 text-xs font-semibold",
+                                    isCurrent && "font-black",
+                                  )}
+                                >
+                                  <span>{p}</span>
+                                </KeyCapButton>
+                              );
+                            },
+                          )}
+                          </div>
+                          <div className="hidden sm:contents">
                           {getPageNumbers(validCurrentPage, totalPages).map(
                             (p, idx) => {
                               if (p === "ellipsis") {
@@ -863,6 +825,7 @@ export function GalleryGrid() {
                               );
                             },
                           )}
+                          </div>
 
                           {/* Next Page */}
                           <KeyCapButton
@@ -1089,6 +1052,8 @@ export function GalleryGrid() {
                   photos={photos}
                   posts={posts}
                   viewMode={viewMode}
+                  sortOrder={sortOrder}
+                  onSortChange={setSortOrder}
                   onCloseMobile={() => setIsMobileDrawerOpen(false)}
                 />
               </div>

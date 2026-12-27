@@ -1,5 +1,6 @@
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils";
+import { SlotFrame } from "@/components/ui/SlotFrame";
 import { FRAMES } from "./session";
 
 export type Message = { from: string; text: string };
@@ -16,7 +17,7 @@ export function ChatWindow({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-neutral-900/80">
+    <SlotFrame cardClassName="overflow-hidden">
       <div className="flex items-center gap-3 border-b border-black/10 dark:border-white/10 px-4 py-3">
         <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
           <SmartImage
@@ -45,11 +46,19 @@ export function ChatWindow({
         ))}
         {children}
       </ol>
-    </div>
+    </SlotFrame>
   );
 }
 
-export function Bubble({ from, label, children }: { from: string; label: string; children: React.ReactNode }) {
+export function Bubble({
+  from,
+  label,
+  children,
+}: {
+  from: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   const mine = from === "me";
   return (
     <li

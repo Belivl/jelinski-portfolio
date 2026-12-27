@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Coin2 } from "../ui/Coin2";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Blaze } from "@/components/canvasui/Blaze";
+import { useTheme } from "@/lib/ThemeContext";
 
 const BelialCoin3D = lazy(() =>
   import("@/components/ui/BelialCoin3D").then((m) => ({
@@ -32,6 +33,9 @@ function CoinToss() {
 
 export function AboutBelial() {
   const { t } = useLanguage();
+  // Bright sparks burn out to white, which vanishes on the light page; dimmer ones stay orange
+  const { theme } = useTheme();
+  const sparkBrightness = theme === "dark" ? 1.4 : 0.75;
 
   return (
     <section className="relative px-0 py-24">
@@ -54,9 +58,11 @@ export function AboutBelial() {
           className="opacity-10 dark:opacity-50 rotate-180 scale-50 md:scale-100 translate-x-1/8 md:translate-x-[10%] mix-blend-overlay"
         />
       </div>
-      {/* Ambient Blaze Canvas on the sides: rotated 90 degrees so fire & sparks shoot from sides towards center and vanish */}
+      {/* Ambient Blaze Canvas on the sides: rotated 90 degrees so fire & sparks shoot from sides towards center and vanish.
+          z-20 keeps the sparks above the flame-side art and the content (z-10); it takes no pointer
+          events, so the coin underneath stays clickable. */}
       <div
-        className="z-0 absolute inset-0 flex justify-between pointer-events-none"
+        className="z-20 absolute inset-0 flex justify-between pointer-events-none"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
@@ -86,7 +92,7 @@ export function AboutBelial() {
           <Blaze
             height={1}
             speed={5}
-            sparks={1.4}
+            sparks={sparkBrightness}
             sparkDensity={1.6}
             sparkSize={6}
             layers={8}
@@ -117,7 +123,7 @@ export function AboutBelial() {
           <Blaze
             height={1}
             speed={5}
-            sparks={1.4}
+            sparks={sparkBrightness}
             sparkDensity={1.6}
             sparkSize={6}
             layers={8}

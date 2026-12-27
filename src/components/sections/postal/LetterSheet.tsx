@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { SopotPierSketch, GdanskCraneSketch, RealSopotPostageStamp } from "@/components/ui/LetterSketches";
 import type { LetterDraft } from "./useLetterDraft";
 import { currencySymbol, type InquiryForm, type LetterContent, type PostalCopy } from "./inquiry";
@@ -28,27 +28,29 @@ export function LetterTop({ copy, draft, location, date }: { copy: PostalCopy; d
   const loc = location.toLowerCase();
   const isGdansk = loc.includes("gdańsk") || loc.includes("gdansk");
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-2">
-        <div className="pt-1 sm:pt-3 flex-1 min-w-[200px] max-w-md">
-          <input
-            type="text"
-            value={draft.salutation}
-            onChange={(e) => draft.setSalutation(e.target.value)}
-            aria-label={copy.letter.salutationAria}
-            className="w-full bg-transparent border-b border-transparent hover:border-neutral-400 focus:border-neutral-800 text-neutral-900 font-editorial font-semibold text-2xl sm:text-3xl lg:text-4xl focus:outline-none transition-colors py-0.5 tracking-tight"
-          />
+    // Phones stack salutation, art, intro. From sm the art takes the top-right corner and the
+    // salutation and intro share a narrower column beside it, so the intro starts right under the
+    // salutation instead of below the art. The last, flexible row takes up any height the art has
+    // beyond the text, so it never pushes the intro down.
+    <div className="grid grid-cols-1 gap-y-3 [grid-template-areas:'hello'_'art'_'intro'] sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[auto_auto_1fr] sm:gap-x-6 sm:gap-y-2 sm:[grid-template-areas:'hello_art'_'intro_art'_'._art']">
+      <div className="[grid-area:hello] pt-1 sm:pt-3 min-w-0">
+        <input
+          type="text"
+          value={draft.salutation}
+          onChange={(e) => draft.setSalutation(e.target.value)}
+          aria-label={copy.letter.salutationAria}
+          className="w-full bg-transparent border-b border-transparent hover:border-neutral-400 focus:border-neutral-800 text-neutral-900 font-editorial font-semibold text-2xl sm:text-3xl lg:text-4xl focus:outline-none transition-colors py-0.5 tracking-tight"
+        />
+      </div>
+      <div className="[grid-area:art] flex items-start justify-end gap-2 sm:gap-4 self-end sm:self-start">
+        <div className="w-28 sm:w-40 md:w-48 opacity-85 shrink-0 pt-1">
+          {isGdansk ? <GdanskCraneSketch className="w-full" /> : <SopotPierSketch className="w-full" />}
         </div>
-        <div className="flex items-start justify-end gap-2 sm:gap-4 shrink-0 self-end sm:self-start">
-          <div className="w-28 sm:w-40 md:w-48 opacity-85 shrink-0 pt-1">
-            {isGdansk ? <GdanskCraneSketch className="w-full" /> : <SopotPierSketch className="w-full" />}
-          </div>
-          <div className="shrink-0 -mt-1 sm:-mt-2">
-            <RealSopotPostageStamp city={isGdansk ? "GDAŃSK" : "SOPOT"} date={date.trim() || "14.08.2027"} price="4,50 zł" />
-          </div>
+        <div className="shrink-0 -mt-1 sm:-mt-2">
+          <RealSopotPostageStamp city={isGdansk ? "GDAŃSK" : "SOPOT"} date={date.trim() || "14.08.2027"} price="4,50 zł" />
         </div>
       </div>
-      <div className="pt-1">
+      <div className="[grid-area:intro] min-w-0">
         <AutoGrowTextarea
           value={draft.intro}
           onChange={(e) => draft.setIntro(e.target.value)}
@@ -141,14 +143,6 @@ export function LetterBody({
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={draft.addQuestion}
-          className="font-editorial italic text-sm text-neutral-500 hover:text-neutral-900 inline-flex items-center gap-1 pl-4 pt-1 cursor-pointer transition-colors"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>{L.addQuestionBtn}</span>
-        </button>
       </div>
     </div>
   );
